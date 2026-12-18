@@ -8,12 +8,12 @@ version = "0.1.1"
 source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/0a/40/e7562def356e12964ae90f31cba20e03cf9e47bc68ff8e44c7adf7388ad1/jsongreipr-0.1.1.tar.gz", hash = "sha256:fee7dacd7ee4078dc52ad11f4d5940cc862fd1dfbc1ac7746c3270df37f16e65", size = 190562, upload-time = "2026-12-18T04:29:04.449Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/2a/16/e4f0432cba960dce87e41a5dcede9945e23c7c793118539221c9e6572eca/jsongreipr-0.1.1-py3-none-any.whl", hash = "sha256:de7bead2290d67a04f8af0bff262070155ee9503ab89cf334c222124ebd2840c", size = 13833, upload-time = "2026-12-18T04:29:03.450Z" },
+    { url = "https://files.pythonhosted.org/packages/2a/16/e4f0432cba960dce87e41a5dcede9945e23c7c793118539221c9e6572eca/jsongreipr-0.1.1-py3-none-any.whl", hash = "sha256:de7bead2290d67a04f8af0bff262070155ee9503ab89cf334c222124ebd2840c", size = 13833, upload-time = "2026-12-18T04:29:03.45Z" },
 ]
 
 [[package]]
 name = "mal-markdown"
-version = "0.1.0.dev21"
+version = "0.1.0"
 source = { editable = "." }
 dependencies = [
     { name = "jsongreipr" },
