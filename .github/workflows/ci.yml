@@ -7,13 +7,12 @@ on:
 permissions:
   contents: read
 jobs:
-  test:
+  linux:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
         python: ['3.11', '3.12', '3.13', '3.14']
-    runs-on: ${{ matrix.os }}
+    runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v6
@@ -26,6 +25,37 @@ jobs:
       - run: uv sync --locked
       - run: uv run --locked python -m unittest discover -s tests -t . -q
       - run: uv run --locked mal-markdown parse --help
+      - run: uv run --locked mal-markdown render --help
+  platform:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-15-intel]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v7
+        with:
+          version: '0.10.0'
+      - name: Check installed CLI and platform I/O on each Python version
+        shell: bash
+        run: |
+          status=0
+          for version in 3.11 3.12 3.13 3.14; do
+            echo "::group::Python $version"
+            export UV_PYTHON="$version" UV_PROJECT_ENVIRONMENT=".venv-$version"
+            if ! uv run --locked --no-editable python -m unittest tests.platform_suite -v ||
+               ! uv run --locked --no-editable mal-markdown parse --help ||
+               ! uv run --locked --no-editable mal-markdown render --help; then
+              echo "::error::Platform checks failed on Python $version"
+              status=1
+            fi
+            echo "::endgroup::"
+          done
+          exit "$status"
   quality:
     strategy:
       fail-fast: false

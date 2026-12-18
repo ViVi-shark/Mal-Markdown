@@ -11,7 +11,19 @@ uv run --locked mal-markdown parse --help
 uv run --locked mal-markdown render --help
 ```
 
-CI の対象は Python 3.11、3.12、3.13、3.14 と Linux、macOS、Windows です。
+CI は Python 3.11、3.12、3.13、3.14 を対象にします。
+
+- Linux では Python のバージョンごとに全テストを実行します。静的検査も Linux で行います。
+- Windows と macOS（Intel）では OS ごとに 1 ジョブを使い、4 バージョンを順に検証します。各環境にパッケージをインストールし、CLI の起動、標準入出力、ファイル操作、文字コード、改行処理を確認します。
+
+OS に依存するテストを追加したときは、`tests/platform_suite.py` の対象にも含めてください。次のコマンドで 1 バージョン分を再現できます。
+
+```sh
+uv run --locked --no-editable --python 3.14 python -m unittest tests.platform_suite -v
+uv run --locked --no-editable --python 3.14 mal-markdown parse --help
+uv run --locked --no-editable --python 3.14 mal-markdown render --help
+```
+
 個別の検証方法はソースツリーの `tests/conformance/README.md` と `audits/code_quality/README.md` にまとめています。
 
 ## 静的検査
