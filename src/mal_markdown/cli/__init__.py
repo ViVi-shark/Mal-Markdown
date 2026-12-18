@@ -3,27 +3,33 @@ import argparse
 import os
 import sys
 from collections.abc import Sequence
+from functools import partial
+from typing import Any
 
 from .parse import configure as configure_parse
 from .render import configure as configure_render
 
 
-def _argument_parser() -> argparse.ArgumentParser:
+def _argument_parser(*, process: bool) -> argparse.ArgumentParser:
+    options: dict[str, Any] = {'allow_abbrev': False}
+    if not process and sys.version_info >= (3, 14):
+        # The formatter probes stdout.fileno() before argparse applies parser.color.
+        options.update(color=False, formatter_class=partial(argparse.HelpFormatter, color=False))
     parser = argparse.ArgumentParser(
         prog='mal-markdown',
         description='Mal Markdown: tools for semantic Markdown documents.',
-        allow_abbrev=False,
+        **options,
     )
     commands = parser.add_subparsers(dest='command', required=True)
     configure_parse(commands.add_parser(
         'parse', help='parse Markdown into AST JSON',
         description='Parse CommonMark or GFM and write its semantic AST as JSON.',
-        allow_abbrev=False,
+        **options,
     ))
     configure_render(commands.add_parser(
         'render', help='render Markdown as HTML',
         description='Render Markdown as a full HTML document or an HTML fragment.',
-        allow_abbrev=False,
+        **options,
     ))
     return parser
 
@@ -43,7 +49,7 @@ def entrypoint() -> int:
 
 
 def _dispatch(argv: Sequence[str] | None, *, process: bool) -> int:
-    args = _argument_parser().parse_args(argv)
+    args = _argument_parser(process=process).parse_args(argv)
     try:
         return args.handler(args) or 0
     except BrokenPipeError as exc:

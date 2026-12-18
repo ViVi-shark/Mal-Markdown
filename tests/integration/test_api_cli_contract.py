@@ -102,6 +102,7 @@ class ContextContractTests(unittest.TestCase):
         self.assertEqual(mm.parse_inlines('[r]'), (Text('[r]'),))
 
 
+@patch.dict('os.environ', TERM='xterm', NO_COLOR='', FORCE_COLOR='', PYTHON_COLORS='')
 class EmbeddedCliTests(unittest.TestCase):
     def test_broken_stdout_does_not_touch_host_descriptor(self):
         for phase in ('write', 'flush'):
