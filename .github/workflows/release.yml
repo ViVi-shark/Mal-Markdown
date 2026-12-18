@@ -49,7 +49,7 @@ jobs:
             .venv-release/bin/python -m unittest discover -s tests -t . -q
             .venv-release/bin/mal-markdown parse --help
           done
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: distributions
           path: dist/*
