@@ -30,6 +30,9 @@ wheel とソース配布物（sdist）の双方に、実行コード、ライセ
 1. 公開対象のコミットに `v<version>` 形式のタグを付けて GitHub に送信します。`<version>` は `pyproject.toml` と一致させます。
 2. 既定ブランチに `.github/workflows/release.yml` があることを確認し、GitHub Actions の「Publish to PyPI」を対象タグで手動実行します。タグの作成だけでは公開されません。
 3. タグ検証、CI、ビルド、インストール試験が成功したら、`publish` ジョブの結果を確認します。OIDC による公開権限はこのジョブだけに付与します。
-4. PyPI の配布ファイルと説明を確認し、同じタグで GitHub Release を作成します。
+4. PyPI の配布ファイルと説明を確認し、同じタグで GitHub Release を公開します。
+5. 「Attach wheel to GitHub Release」が PyPI の wheel を取得し、SHA-256 を検証して GitHub Release の「Assets」に添付します。公開後に `.whl` が表示されることを確認します。
+
+既存のリリースに wheel を追加する場合や、自動実行されなかった場合は、GitHub Actions で「Attach wheel to GitHub Release」を `main` から手動実行し、`tag` に公開済みのタグを指定します。同名のファイルがすでにある場合は上書きせず、ハッシュが異なれば失敗します。
 
 同じ配布ファイル名は再使用できません。公開するバージョン番号と対象コミットは実行前に確認してください。

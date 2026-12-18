@@ -1,0 +1,52 @@
+name: Attach wheel to GitHub Release
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing release tag (e.g. v0.1.0)
+        required: true
+        type: string
+permissions:
+  contents: write
+jobs:
+  wheel:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      TAG: ${{ github.event.release.tag_name || inputs.tag }}
+    steps:
+      - name: Download and verify the published PyPI wheel
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$TAG" =~ ^v[0-9][0-9a-zA-Z.]*$ ]]
+          version="${TAG#v}"
+          name="mal_markdown-${version}-py3-none-any.whl"
+          curl -fsS --retry 3 "https://pypi.org/pypi/mal-markdown/$version/json" > metadata.json
+          wheel=$(jq -ce --arg name "$name" '.urls[] | select(
+            .filename == $name and .packagetype == "bdist_wheel" and .yanked == false
+          )' metadata.json)
+          url=$(jq -er '.url' <<< "$wheel")
+          digest=$(jq -er '.digests.sha256' <<< "$wheel")
+          [[ "$url" == https://files.pythonhosted.org/* && "$digest" =~ ^[0-9a-f]{64}$ ]]
+          curl -fsS --retry 3 "$url" -o "$name"
+          echo "$digest  $name" | sha256sum --check
+          echo "WHEEL=$name" >> "$GITHUB_ENV"
+          echo "DIGEST=sha256:$digest" >> "$GITHUB_ENV"
+      - name: Attach wheel without replacing existing assets
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          release="repos/$GITHUB_REPOSITORY/releases/tags/$TAG"
+          asset_digest() {
+            gh api "$release" | jq -r --arg name "$WHEEL" '.assets[] | select(.name == $name) | .digest'
+          }
+          existing=$(asset_digest)
+          if [[ -z "$existing" ]]; then
+            gh release upload "$TAG" "$WHEEL" --repo "$GITHUB_REPOSITORY"
+          fi
+          test "$(asset_digest)" = "$DIGEST"

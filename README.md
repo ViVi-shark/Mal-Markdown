@@ -10,13 +10,15 @@ Mal Markdown は Markdown を解析し、文書の構造を Python オブジェ�
 
 Python 3.11 以上が必要です。JSON の出力には [Jsongreipr](https://pypi.org/project/jsongreipr/) を使用します。
 
-ソースからインストールする場合は、プロジェクトのルートで次のコマンドを実行します。
+PyPI からインストールする場合は、次のコマンドを実行します。
 
 ```sh
-python -m pip install .
+python -m pip install mal-markdown
 ```
 
-wheel からインストールする場合は、`.` の代わりに `.whl` ファイルのパスを指定します。
+[GitHub Releases](https://github.com/ViVi-shark/Mal-Markdown/releases) の「Assets」から wheel を直接ダウンロードすることもできます。`mal-markdown` の代わりにダウンロードした `.whl` ファイルのパスを指定してください。
+
+ソースからインストールする場合は、プロジェクトのルートで `python -m pip install .` を実行します。
 [uv](https://docs.astral.sh/uv/) を使う開発環境の準備は [CONTRIBUTING.md](CONTRIBUTING.md) を参照してください。
 
 ## クイックスタート
