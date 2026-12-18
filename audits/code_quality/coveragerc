@@ -1,0 +1,5 @@
+[run]
+branch = True
+source = mal_markdown
+patch = subprocess
+parallel = True

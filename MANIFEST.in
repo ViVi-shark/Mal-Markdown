@@ -1,0 +1,9 @@
+include LICENSE NOTICE README.md CONTRIBUTING.md SECURITY.md
+include pyproject.toml
+recursive-include docs *.json *.md
+recursive-include src/mal_markdown *.py py.typed
+prune tests
+prune audits
+prune .github
+prune scripts
+global-exclude __pycache__ *.py[cod] .DS_Store

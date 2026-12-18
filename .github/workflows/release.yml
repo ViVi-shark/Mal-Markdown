@@ -1,0 +1,72 @@
+name: Publish to PyPI
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: pypi-release
+  cancel-in-progress: false
+jobs:
+  verify-tag:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v7
+        with:
+          version: '0.10.0'
+          python-version: '3.13'
+      - name: Require a tag matching the package version
+        shell: bash
+        run: |
+          test "$GITHUB_REF_TYPE" = tag
+          uv run --no-project python scripts/check_release.py --tag "$GITHUB_REF_NAME"
+  checks:
+    needs: verify-tag
+    uses: ./.github/workflows/ci.yml
+  build:
+    needs: checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v7
+        with:
+          version: '0.10.0'
+          python-version: '3.13'
+      - run: uv lock --check
+      - run: uv build --no-sources
+      - run: uv run --no-project python scripts/check_release.py --dist dist
+      - run: uvx --from twine==6.2.0 twine check --strict dist/*
+      - name: Test installed wheel and sdist
+        shell: bash
+        run: |
+          for artifact in dist/*.whl dist/*.tar.gz; do
+            uv venv --clear --python 3.13 .venv-release
+            uv pip install --python .venv-release/bin/python "$artifact"
+            .venv-release/bin/python -m unittest discover -s tests -t . -q
+            .venv-release/bin/mal-markdown parse --help
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: distributions
+          path: dist/*
+          if-no-files-found: error
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      id-token: write
+      contents: read
+    steps:
+      - uses: astral-sh/setup-uv@v7
+        with:
+          version: '0.10.0'
+      - uses: actions/download-artifact@v4
+        with:
+          name: distributions
+          path: dist
+      - run: uv publish --trusted-publishing always dist/*

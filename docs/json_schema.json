@@ -1,0 +1,1372 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Mal Markdown semantic AST (draft 5)",
+  "type": "object",
+  "properties": {
+    "type": {
+      "const": "root"
+    },
+    "line": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "contents": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/block"
+      }
+    },
+    "footnotes": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/footnote_definition"
+      }
+    },
+    "link_definitions": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/link_definition"
+      }
+    }
+  },
+  "required": [
+    "type",
+    "contents"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "text": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "text"
+        },
+        "text": {
+          "type": "string"
+        },
+        "line": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "type",
+        "text"
+      ],
+      "additionalProperties": false
+    },
+    "code_span": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "code_span"
+        },
+        "text": {
+          "type": "string"
+        },
+        "line": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "type",
+        "text"
+      ],
+      "additionalProperties": false
+    },
+    "html_inline": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "html_inline"
+        },
+        "text": {
+          "type": "string"
+        },
+        "tagfilter": {
+          "const": true
+        },
+        "line": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "type",
+        "text"
+      ],
+      "additionalProperties": false
+    },
+    "html_block": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "html_block"
+        },
+        "text": {
+          "type": "string"
+        },
+        "tagfilter": {
+          "const": true
+        },
+        "line": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "type",
+        "text"
+      ],
+      "additionalProperties": false
+    },
+    "emphasis": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "emphasis"
+        },
+        "contents": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/inline"
+          }
+        },
+        "line": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "type",
+        "contents"
+      ],
+      "additionalProperties": false
+    },
+    "strong_emphasis": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "strong_emphasis"
+        },
+        "contents": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/inline"
+          }
+        },
+        "line": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "type",
+        "contents"
+      ],
+      "additionalProperties": false
+    },
+    "paragraph": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "paragraph"
+        },
+        "contents": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/inline"
+          }
+        },
+        "line": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "type",
+        "contents"
+      ],
+      "additionalProperties": false
+    },
+    "hard_break": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "hard_break"
+        },
+        "line": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "additionalProperties": false
+    },
+    "soft_break": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "soft_break"
+        },
+        "line": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "additionalProperties": false
+    },
+    "thematic_break": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "thematic_break"
+        },
+        "line": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "additionalProperties": false
+    },
+    "link": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "link"
+        },
+        "destination": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "contents": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/inline"
+          }
+        },
+        "line": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "type",
+        "destination",
+        "contents"
+      ],
+      "additionalProperties": false
+    },
+    "image": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "image"
+        },
+        "destination": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "contents": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/inline"
+          }
+        },
+        "line": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "type",
+        "destination",
+        "contents"
+      ],
+      "additionalProperties": false
+    },
+    "heading": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "heading"
+        },
+        "level": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 6
+        },
+        "contents": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/inline"
+          }
+        },
+        "line": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "type",
+        "level",
+        "contents"
+      ],
+      "additionalProperties": false
+    },
+    "block_quote": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "block_quote"
+        },
+        "contents": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/block",
+            "not": {
+              "properties": {
+                "type": {
+                  "const": "section"
+                }
+              }
+            }
+          }
+        },
+        "line": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "type",
+        "contents"
+      ],
+      "additionalProperties": false
+    },
+    "list_item": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "list_item"
+        },
+        "contents": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/block",
+            "not": {
+              "properties": {
+                "type": {
+                  "const": "section"
+                }
+              }
+            }
+          }
+        },
+        "checked": {
+          "type": "boolean"
+        },
+        "line": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "type",
+        "contents"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "checked"
+            ]
+          },
+          "then": {
+            "properties": {
+              "contents": {
+                "minItems": 1,
+                "prefixItems": [
+                  {
+                    "properties": {
+                      "type": {
+                        "const": "paragraph"
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    "list": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "list"
+        },
+        "ordered": {
+          "type": "boolean"
+        },
+        "tight": {
+          "type": "boolean"
+        },
+        "start": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 999999999
+        },
+        "contents": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/list_item"
+          },
+          "minItems": 1
+        },
+        "line": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "type",
+        "ordered",
+        "tight",
+        "contents"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "ordered": {
+                "const": true
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "start"
+            ]
+          },
+          "else": {
+            "not": {
+              "required": [
+                "start"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "code_block": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "code_block"
+        },
+        "text": {
+          "type": "string"
+        },
+        "info": {
+          "type": "string"
+        },
+        "line": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "type",
+        "text"
+      ],
+      "additionalProperties": false
+    },
+    "inline": {
+      "type": "object",
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "type": {
+          "enum": [
+            "text",
+            "emphasis",
+            "strong_emphasis",
+            "code_span",
+            "link",
+            "image",
+            "html_inline",
+            "hard_break",
+            "soft_break",
+            "strikethrough",
+            "emoji",
+            "footnote_reference",
+            "inline_math"
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "text"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/text"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "emphasis"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/emphasis"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "strong_emphasis"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/strong_emphasis"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "code_span"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/code_span"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "link"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/link"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "image"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/image"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "html_inline"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/html_inline"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "hard_break"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/hard_break"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "soft_break"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/soft_break"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "strikethrough"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/strikethrough"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "emoji"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/emoji"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "footnote_reference"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/footnote_reference"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "inline_math"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/inline_math"
+          }
+        }
+      ]
+    },
+    "block": {
+      "type": "object",
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "type": {
+          "enum": [
+            "paragraph",
+            "heading",
+            "thematic_break",
+            "block_quote",
+            "list",
+            "code_block",
+            "html_block",
+            "section",
+            "table",
+            "alert",
+            "math_block"
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "paragraph"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/paragraph"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "heading"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/heading"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "thematic_break"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/thematic_break"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "block_quote"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/block_quote"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "list"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/list"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "code_block"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/code_block"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "html_block"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/html_block"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "section"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/section"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "table"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/table"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "alert"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/alert"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "math_block"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/math_block"
+          }
+        }
+      ]
+    },
+    "section": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "section"
+        },
+        "level": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 6
+        },
+        "heading": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/inline"
+          }
+        },
+        "contents": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/block",
+            "not": {
+              "properties": {
+                "type": {
+                  "const": "heading"
+                }
+              }
+            }
+          }
+        },
+        "line": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "type",
+        "level",
+        "heading",
+        "contents"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "level": {
+                "const": 1
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "contents": {
+                "items": {
+                  "if": {
+                    "properties": {
+                      "type": {
+                        "const": "section"
+                      }
+                    }
+                  },
+                  "then": {
+                    "properties": {
+                      "level": {
+                        "minimum": 2
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "level": {
+                "const": 2
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "contents": {
+                "items": {
+                  "if": {
+                    "properties": {
+                      "type": {
+                        "const": "section"
+                      }
+                    }
+                  },
+                  "then": {
+                    "properties": {
+                      "level": {
+                        "minimum": 3
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "level": {
+                "const": 3
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "contents": {
+                "items": {
+                  "if": {
+                    "properties": {
+                      "type": {
+                        "const": "section"
+                      }
+                    }
+                  },
+                  "then": {
+                    "properties": {
+                      "level": {
+                        "minimum": 4
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "level": {
+                "const": 4
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "contents": {
+                "items": {
+                  "if": {
+                    "properties": {
+                      "type": {
+                        "const": "section"
+                      }
+                    }
+                  },
+                  "then": {
+                    "properties": {
+                      "level": {
+                        "minimum": 5
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "level": {
+                "const": 5
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "contents": {
+                "items": {
+                  "if": {
+                    "properties": {
+                      "type": {
+                        "const": "section"
+                      }
+                    }
+                  },
+                  "then": {
+                    "properties": {
+                      "level": {
+                        "minimum": 6
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "level": {
+                "const": 6
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "contents": {
+                "items": {
+                  "if": {
+                    "properties": {
+                      "type": {
+                        "const": "section"
+                      }
+                    }
+                  },
+                  "then": {
+                    "properties": {
+                      "level": {
+                        "minimum": 7
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "strikethrough": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "strikethrough"
+        },
+        "contents": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/inline"
+          }
+        },
+        "line": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "type",
+        "contents"
+      ],
+      "additionalProperties": false
+    },
+    "table": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "table"
+        },
+        "contents": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/table_row"
+          },
+          "minItems": 1
+        },
+        "alignments": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "enum": [
+              "none",
+              "left",
+              "center",
+              "right"
+            ]
+          }
+        },
+        "line": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "type",
+        "contents",
+        "alignments"
+      ],
+      "additionalProperties": false
+    },
+    "table_row": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "table_row"
+        },
+        "contents": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/table_cell"
+          },
+          "minItems": 1
+        },
+        "line": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "type",
+        "contents"
+      ],
+      "additionalProperties": false
+    },
+    "table_cell": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "table_cell"
+        },
+        "contents": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/inline"
+          }
+        },
+        "line": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "type",
+        "contents"
+      ],
+      "additionalProperties": false
+    },
+    "alert": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "alert"
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "note",
+            "tip",
+            "important",
+            "warning",
+            "caution"
+          ]
+        },
+        "contents": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/block",
+            "not": {
+              "properties": {
+                "type": {
+                  "enum": [
+                    "section",
+                    "alert"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "line": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "type",
+        "kind",
+        "contents"
+      ],
+      "additionalProperties": false
+    },
+    "footnote_definition": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "footnote_definition"
+        },
+        "label": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "contents": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/block",
+            "not": {
+              "properties": {
+                "type": {
+                  "enum": [
+                    "section",
+                    "alert"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "line": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "type",
+        "label",
+        "contents"
+      ],
+      "additionalProperties": false
+    },
+    "math_block": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "math_block"
+        },
+        "text": {
+          "type": "string"
+        },
+        "line": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "type",
+        "text"
+      ],
+      "additionalProperties": false
+    },
+    "emoji": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "emoji"
+        },
+        "name": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "line": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "type",
+        "name"
+      ],
+      "additionalProperties": false
+    },
+    "footnote_reference": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "footnote_reference"
+        },
+        "label": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "line": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "type",
+        "label"
+      ],
+      "additionalProperties": false
+    },
+    "inline_math": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "inline_math"
+        },
+        "text": {
+          "type": "string"
+        },
+        "line": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "type",
+        "text"
+      ],
+      "additionalProperties": false
+    },
+    "link_definition": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "link_definition"
+        },
+        "label": {
+          "type": "string",
+          "pattern": "[^ \\t\\r\\n]"
+        },
+        "destination": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "line": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "type",
+        "label",
+        "destination"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

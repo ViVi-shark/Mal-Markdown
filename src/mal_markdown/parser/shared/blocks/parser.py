@@ -1,0 +1,301 @@
+"""Phase 1: line-oriented container stack with reusable leaf rules."""
+from collections.abc import Iterator
+from itertools import tee
+
+from ...gfm_on_github.alerts import alert_kind
+from ...gfm_on_github.footnotes import definition
+from ...gfm_on_github.math import display_math
+from ..common.references import normalize_label
+from ...spec import MarkdownSpec, uses_gfm, normalize_spec
+from ...context import ParseContext, check_line_numbers, resolve_context
+from ...source import LineScanner, SourceLine, SourceReader
+from ...gfm.tables import TableRule
+from .base import BlockRule, Continuation
+from .block_quote import quote_prefix
+from .code_block import FencedCodeRule, IndentedCodeRule, IndentedFrame, fence_match
+from .containers import ContainerFrame
+from .heading import AtxHeadingRule, try_setext, atx_match
+from .html_block import HtmlBlockRule, html_block_type
+from .list_block import ListMarker, list_marker
+from .model import BlockDocument, RawFootnoteDefinition
+from .paragraph import ParagraphRule
+from .state import BlockState, Frame
+from .thematic_break import ThematicBreakRule, is_thematic_break
+
+
+class BlockParser:
+    """Parse blocks for the selected specification; raw inline strings remain for phase 2."""
+
+    def __init__(self, *, spec: str | None = None, line_numbers: bool | None = None) -> None:
+        self.line_numbers = None if line_numbers is None else check_line_numbers(line_numbers)
+        self.spec = None if spec is None else normalize_spec(spec)
+
+    def parse(
+        self, source: str, *, context: ParseContext | None = None, spec: str | None = None,
+        line_numbers: bool | None = None,
+    ) -> BlockDocument:
+        """Return raw block structure and the collected reference definitions.
+
+        Supply a context to share references; otherwise each call is isolated.
+        """
+        session = _BlockSession(resolve_context(
+            context, self.spec if spec is None else spec,
+            self.line_numbers if line_numbers is None else line_numbers,
+        ))
+        return session.parse(source)
+
+
+class _BlockSession:
+    """One document. Open containers are matched outermost to innermost."""
+
+    def __init__(self, context: ParseContext) -> None:
+        self.context = context
+        self.notes: list[RawFootnoteDefinition] = []
+        self.stack = [ContainerFrame('root', 0, 0)]
+        self.state = BlockState()
+        self.paragraph = ParagraphRule()
+        self.github = context.spec == MarkdownSpec.GFM_ON_GITHUB
+        self.lines: Iterator[SourceLine] = iter(())
+        self.gfm = uses_gfm(context.spec)
+        self.table = TableRule() if self.gfm else None
+        self.rules: tuple[BlockRule[BlockState, Frame], ...] = (
+            AtxHeadingRule(), FencedCodeRule(), HtmlBlockRule(),
+            ThematicBreakRule(), IndentedCodeRule(),
+        )
+        self.state.on_start = self._start_leaf
+        self._bind()
+
+    @property
+    def parent(self) -> ContainerFrame:
+        return self.stack[-1]
+
+    def _bind(self) -> None:
+        self.state.blocks = self.parent.children
+        self.state.task_item = self.parent if self.gfm and self.parent.kind == 'item' else None
+
+    def _start_leaf(self) -> None:
+        self.parent.start_child()
+
+    def _close_leaf(self) -> None:
+        frame = self.state.frame
+        if isinstance(frame, IndentedFrame) and frame.pending:
+            self.parent.pending_blank = True
+        self.state.close(self.context)
+
+    def _close_to(self, count: int) -> None:
+        self._close_leaf()
+        while len(self.stack) > count:
+            frame = self.stack.pop()
+            frame.finish(self.parent, self.context, self.notes)
+        self._bind()
+
+    def _push(self, frame: ContainerFrame) -> None:
+        self._close_leaf()
+        self.parent.start_child()
+        self.stack.append(frame)
+        self._bind()
+
+    def parse(self, source: str) -> BlockDocument:
+        try:
+            reader = SourceReader(source)
+            self.context.index_source(reader.text)
+            first_link = len(self.context.link_definitions)
+            self.lines = iter(reader)
+            while (line := next(self.lines, None)) is not None:
+                self._line(line)
+            self._close_to(1)
+            return BlockDocument(
+                self.parent.positioned(self.context), self.context.references.snapshot(),
+                footnotes=tuple(sorted(self.notes, key=lambda note: note.source.start)),
+                link_definitions=tuple(self.context.link_definitions[first_link:]),
+                line=self.context.line_at(0),
+            )
+        finally:
+            # Break the bound-method cycle even when a rule raises.
+            self.state.on_start = lambda: None
+
+    def _match(self, line: SourceLine) -> tuple[int, SourceLine]:
+        """Return count of matched containers and residual line at first failure."""
+        for i, frame in enumerate(self.stack[1:], 1):
+            if frame.kind == 'list':
+                continue
+            scanner = LineScanner(line)
+            if frame.kind == 'quote':
+                rest = quote_prefix(scanner)
+                if rest is None:
+                    return i, line
+                line = rest
+            elif frame.kind in ('item', 'footnote'):
+                if scanner.blank:
+                    line = scanner.after_columns(min(scanner.indent, frame.width))
+                elif not frame.has_child and frame.pending_blank:
+                    return i, line
+                elif scanner.indent >= frame.width:
+                    line = scanner.after_columns(frame.width)
+                else:
+                    return i, line
+        return len(self.stack), line
+
+    def _touch(self, line: SourceLine) -> None:
+        for frame in self.stack:
+            frame.end = line.end
+
+    def _sibling(self, line: LineScanner, parent: ContainerFrame) -> ListMarker | None:
+        if parent.kind != 'list' or is_thematic_break(line):
+            return None
+        marker = list_marker(line)
+        if (marker and marker.delimiter == parent.delimiter
+                and marker.ordered == (parent.number is not None)):
+            return marker
+        return None
+
+    def _interrupts(self, line: LineScanner) -> bool:
+        if line.blank:
+            return True
+        if line.indent >= 4:
+            return False
+        if self.github and (definition(line) or line.content.startswith('$$')):
+            return True
+        text = line.content
+        marker = list_marker(line)
+        return bool(quote_prefix(line) is not None or atx_match(line)
+                    or fence_match(line)
+                    or html_block_type(text, self.context.spec) in (1, 2, 3, 4, 5, 6)
+                    or is_thematic_break(line) or (marker and marker.interrupts()))
+
+    def _open_item(self, marker: ListMarker, line: SourceLine) -> SourceLine:
+        self._push(ContainerFrame('item', line.start, line.end, width=marker.width))
+        return marker.remainder
+
+    def _resume_containers(self, physical: SourceLine) -> bool:
+        """Match open containers; return True if lazy text consumed the line."""
+        matched, rest = self._match(physical)
+        scanner = LineScanner(rest)
+        if matched < len(self.stack):
+            sibling = self._sibling(scanner, self.stack[matched - 1])
+            if (self.state.rule is self.paragraph and sibling is None
+                    and not self._interrupts(scanner)
+                    and not (self.stack[matched - 1].kind == 'list' and list_marker(scanner))):
+                # A paragraph can omit any number of enclosing prefixes.
+                self.state.scanner = scanner
+                self.state.continue_open(self.context)
+                self._touch(physical)
+                return True
+            self._close_to(matched)
+            if self.parent.kind == 'list':
+                if sibling is None:
+                    self._close_to(matched - 1)
+                else:
+                    rest = self._open_item(sibling, rest)
+        self.state.scanner = scanner if scanner.line is rest else LineScanner(rest)
+        self._touch(physical)
+        return False
+
+    def _continue_literal(self) -> bool:
+        """An open literal block gets the residual line before new starts."""
+        if self.state.frame is None or self.state.rule is self.paragraph:
+            return False
+        if self.table is not None and self.state.rule is self.table:
+            line = self.state.line
+            if (self._interrupts(line) or line.indent >= 4 or list_marker(line)
+                    or html_block_type(line.content, self.context.spec) == 7):
+                self._close_leaf()
+                return False
+        result = self.state.continue_open(self.context)
+        if result is not Continuation.CONTINUE:
+            self._close_leaf()
+        return result is not Continuation.NO_MATCH
+
+    def _line(self, physical: SourceLine) -> None:
+        """Dispatch one physical line in CommonMark precedence order."""
+        if self._resume_containers(physical) or self._continue_literal():
+            return
+        self._start_blocks(physical)
+
+    def _residual(self, physical: SourceLine) -> SourceLine | None:
+        matched, rest = self._match(physical)
+        return rest if matched == len(self.stack) else None
+
+    def _math(self, line: LineScanner) -> bool:
+        if line.indent >= 4 or not line.content.startswith('$$'):
+            return False
+        # Buffer only lines inspected by this candidate. Commit on success.
+        self.lines, lookahead = tee(self.lines)
+        math = display_math(line, lookahead, self._residual)
+        if math is None:
+            return False
+        self.lines = lookahead
+        # A trailing hard-break marker separates the preceding paragraph
+        # from a display formula in the documented GitHub example.
+        frame = self.state.frame
+        if self.state.rule is self.paragraph and frame is not None and frame.lines:
+            last = frame.lines[-1]
+            if (len(last) - len(last.rstrip('\\'))) % 2:
+                frame.lines[-1] = last[:-1]
+        self.state.emit(math, self.context)
+        assert math.source is not None
+        for container in self.stack:
+            container.end = math.source.end
+        return True
+
+    def _start_blocks(self, physical: SourceLine) -> None:
+        """Open containers and dispatch the remaining leaf content."""
+        # Start containers repeatedly on the same physical line. A thematic
+        # break wins over a list marker, and Setext wins inside a paragraph.
+        while True:
+            line = self.state.line
+            if line.blank:
+                self._close_leaf()
+                # Empty item marker itself is not a separating blank line.
+                if self.parent.has_child or self.parent.start != physical.start:
+                    self.parent.pending_blank = True
+                return
+            if self.state.rule is self.paragraph and try_setext(self.state, self.context):
+                return
+            if (self.table is not None and self.state.rule is self.paragraph
+                    and self.table.try_start(self.state, self.context)):
+                return
+            if self.github:
+                if line.first == '$' and self._math(line):
+                    return
+                note = definition(line)
+                if note and self.parent.kind != 'footnote':
+                    key = normalize_label(note[1])
+                    self.context.footnotes.setdefault(key, note[1])
+                    self._push(ContainerFrame('footnote', physical.start, physical.end,
+                                              width=4, label=note[1]))
+                    rest = LineScanner(line.after_prefix(note.end()))
+                    self.state.scanner = LineScanner(rest.after_columns(rest.indent))
+                    if self.state.line.blank:
+                        return
+                    continue
+            quote = quote_prefix(line)
+            marker = None if is_thematic_break(line) else list_marker(line)
+            if quote is not None:
+                kind = alert_kind(quote) if self.github and self.parent.kind == 'root' else None
+                self._push(ContainerFrame('quote', physical.start, physical.end, alert=kind))
+                if kind is not None:
+                    return
+                self.state.scanner = LineScanner(quote)
+                continue
+            if (marker is not None
+                    and (self.state.rule is not self.paragraph or marker.interrupts())):
+                self._push(ContainerFrame('list', physical.start, physical.end,
+                                          delimiter=marker.delimiter, number=marker.start))
+                self.state.scanner = LineScanner(self._open_item(marker, line.line))
+                continue
+            if any(rule.try_start(self.state, self.context) for rule in self.rules):
+                return
+            if self.state.rule is self.paragraph:
+                self.state.continue_open(self.context)
+            else:
+                self.paragraph.try_start(self.state, self.context)
+            return
+
+
+def parse_blocks(
+    source: str, *, context: ParseContext | None = None, spec: str | None = None,
+    line_numbers: bool | None = None,
+) -> BlockDocument:
+    """Parse blocks without interpreting the raw inline content."""
+    return BlockParser().parse(source, context=context, spec=spec, line_numbers=line_numbers)

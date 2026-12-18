@@ -1,0 +1,50 @@
+"""Paragraph accumulation; continuation indentation is not inline content."""
+
+from ...context import ParseContext
+from ...gfm.tasks import task_marker
+from .base import Continuation
+from .model import RawParagraph
+from .link_reference import extract_definitions
+from .state import BlockState, Frame
+
+
+def paragraph_raw(frame: Frame) -> str:
+    return "\n".join(frame.lines).strip(" \t")
+
+
+class ParagraphRule:
+    def try_start(self, state: BlockState, context: ParseContext) -> bool:
+        if state.line.blank:
+            return False
+        state.begin(self, state.new_frame(), context)
+        state.consume(state.line.content)
+        return True
+
+    def try_continue(self, state: BlockState, frame: Frame, context: ParseContext) -> Continuation:
+        if state.line.blank:
+            return Continuation.NO_MATCH
+        state.consume(state.line.content)
+        return Continuation.CONTINUE
+
+    def finalize(self, state: BlockState, frame: Frame, context: ParseContext) -> None:
+        strip_definitions(frame, context)
+        if frame.lines:
+            skipped = 0
+            if state.task_item is not None and not state.blocks:
+                # Inspect before trimming: whitespace can follow an empty task.
+                text = "\n".join(frame.lines)
+                state.task_item.checked, body = task_marker(text)
+                skipped = text.count('\n', 0, len(text) - len(body))
+                raw = body.strip(" \t")
+            else:
+                raw = paragraph_raw(frame)
+            state.blocks.append(RawParagraph(raw, frame.span, skipped))
+
+
+def strip_definitions(frame: Frame, context: ParseContext) -> None:
+    count = extract_definitions(frame, context)
+    if count:
+        del frame.lines[:count]
+        del frame.line_starts[:count]
+        if frame.line_starts:
+            frame.start = frame.line_starts[0]

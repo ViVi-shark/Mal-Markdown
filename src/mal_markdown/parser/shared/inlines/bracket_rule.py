@@ -1,0 +1,47 @@
+"""Opening/closing brackets, link/image reduction and emphasis boundaries."""
+from ...context import ParseContext
+from ....nodes import Text
+from .bracket import Bracket
+from .image import resource_node
+from .link import resolve_target
+from .state import InlineState
+
+
+class BracketRule:
+    def try_parse(self, state: InlineState, context: ParseContext) -> bool:
+        scanner = state.scanner
+        text, start = scanner.text, scanner.position
+        image = text.startswith('![', start)
+        if image or scanner.current == '[':
+            end = start + (2 if image else 1)
+            # Without any later raw closing bracket, this opener cannot
+            # reduce. Keep it in the text buffer rather than creating anchors.
+            if scanner.last_closing_bracket < end:
+                state.add_text(text[start:end], end)
+                return True
+            token = state.emit(Text(text[start:end]), end)
+            state.brackets.push(Bracket(token, start, end, image))
+            return True
+        if scanner.current != ']':
+            return False
+        opening = state.brackets.peek()
+        if opening is None:
+            return False
+        state.brackets.pop()
+        target = (resolve_target(scanner, start, opening, context.references)
+                  if state.brackets.active(opening) else None)
+        if target is None:
+            # The closing bracket was recognized but no resource formed.
+            state.add_text(']', start + 1)
+            return True
+        state.flush_text()
+        state.delimiters.process(state.sequence, bottom=opening.position)
+        children = state.sequence.take_between(opening.token, state.sequence.tail)
+        assert isinstance(opening.token.node, Text)
+        opening.token.node = resource_node(
+            opening.image, target, children, opening.token.node.line,
+        )
+        scanner.advance_to(target.end)
+        if not opening.image:
+            state.brackets.deactivate_links(start)
+        return True

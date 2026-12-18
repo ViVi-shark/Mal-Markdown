@@ -1,0 +1,25 @@
+Mal Markdown — Copyright (c) 2026 ViVi; ISC License.
+
+Third-party material in the repository:
+The CommonMark official examples in tests/fixtures/commonmark/ are derived
+from CommonMark 0.31.2, Copyright (C) 2014-16 John MacFarlane, licensed under
+CC BY-SA 4.0. See tests/fixtures/commonmark/README.md and LICENSE in that
+same directory for source attribution and the original license notices.
+The examples in tests/fixtures/gfm/ are adapted from GitHub Flavored
+Markdown 0.29-gfm by GitHub and contributors, based on CommonMark by
+John MacFarlane. See tests/fixtures/gfm/README.md and LICENSE (CC BY-SA 4.0).
+The root ISC license does not relicense that material.
+The official examples are excluded from the PyPI wheel and sdist.
+
+Runtime dependency (not bundled): Jsongreipr 0.1.1, ISC License,
+Copyright (c) 2026 ViVi. https://github.com/ViVi-shark/Jsongreipr
+Installed separately from PyPI by uv or the package installer.
+
+The offline emoji name list in parser/gfm_on_github/emoji_names.py uses
+github/gemoji (Copyright (c) 2019 GitHub, Inc.) and GitHub-specific names
+from ikatyang/emoji-cheat-sheet (Copyright (c) Ika). Both MIT notices
+and the source blob identifiers are included in the module.
+
+The Unicode mapping in renderers/gfm_on_github/emoji_data.py is derived
+from github/gemoji, Copyright (c) 2019 GitHub, Inc. (MIT). The license and
+source blob identifier are included in the module.

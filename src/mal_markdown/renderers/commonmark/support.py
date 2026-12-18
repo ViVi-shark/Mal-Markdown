@@ -1,0 +1,36 @@
+"""Check output capabilities without descending into omitted subtrees."""
+from collections.abc import Iterator
+from dataclasses import dataclass
+
+from ...nodes import (
+    BlockQuote, CodeBlock, CodeSpan, Document, Emphasis, HardBreak, Heading,
+    HtmlBlock, HtmlInline, Image, Link, ListBlock, ListItem, Node, Paragraph,
+    Section, SoftBreak, StrongEmphasis, Text, ThematicBreak,
+)
+
+
+@dataclass(frozen=True, slots=True)
+class Capabilities:
+    containers: tuple[type[Node], ...] = (
+        Paragraph, Heading, BlockQuote, ListBlock, ListItem, Emphasis, StrongEmphasis, Link, Image,
+    )
+    leaves: tuple[type[Node], ...] = (
+        Text, CodeSpan, CodeBlock, HardBreak, SoftBreak, ThematicBreak, HtmlBlock, HtmlInline,
+    )
+    tasks: bool = False
+
+    def unsupported_nodes(self, document: Document) -> Iterator[tuple[Node, str]]:
+        stack: list[Iterator[Node]] = [iter(document.footnotes), iter(document.contents)]
+        while stack:
+            node = next(stack[-1], None)
+            if node is None:
+                stack.pop()
+            elif isinstance(node, Section):
+                stack.append(iter(node.contents))
+                stack.append(iter(node.heading))
+            elif isinstance(node, self.containers):
+                if not self.tasks and isinstance(node, ListItem) and node.checked is not None:
+                    yield node, 'ListItem.checked'
+                stack.append(iter(getattr(node, 'contents')))
+            elif not isinstance(node, self.leaves):
+                yield node, type(node).__name__

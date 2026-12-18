@@ -1,0 +1,229 @@
+{
+  "type": "root",
+  "contents": [
+    {
+      "type": "section",
+      "level": 1,
+      "heading": [
+        {
+          "type": "text",
+          "text": "日本語"
+        }
+      ],
+      "contents": [
+        {
+          "type": "paragraph",
+          "contents": [
+            {
+              "type": "text",
+              "text": "Example "
+            },
+            {
+              "type": "emphasis",
+              "contents": [
+                {
+                  "type": "strong_emphasis",
+                  "contents": [
+                    {
+                      "type": "text",
+                      "text": "nested"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "code_span",
+              "text": "x"
+            },
+            {
+              "type": "soft_break"
+            },
+            {
+              "type": "link",
+              "destination": "/path",
+              "title": "",
+              "contents": [
+                {
+                  "type": "text",
+                  "text": "link"
+                }
+              ]
+            },
+            {
+              "type": "image",
+              "destination": "img.png",
+              "contents": [
+                {
+                  "type": "text",
+                  "text": "alt"
+                }
+              ]
+            },
+            {
+              "type": "hard_break"
+            },
+            {
+              "type": "html_inline",
+              "text": "<br>"
+            }
+          ]
+        },
+        {
+          "type": "thematic_break"
+        },
+        {
+          "type": "block_quote",
+          "contents": [
+            {
+              "type": "heading",
+              "level": 2,
+              "contents": [
+                {
+                  "type": "text",
+                  "text": "Quote"
+                }
+              ]
+            },
+            {
+              "type": "list",
+              "ordered": true,
+              "start": 0,
+              "tight": false,
+              "contents": [
+                {
+                  "type": "list_item",
+                  "contents": [
+                    {
+                      "type": "paragraph",
+                      "contents": [
+                        {
+                          "type": "text",
+                          "text": "item"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "list_item",
+                  "contents": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "list",
+          "ordered": false,
+          "tight": true,
+          "contents": [
+            {
+              "type": "list_item",
+              "contents": []
+            }
+          ]
+        },
+        {
+          "type": "code_block",
+          "text": "print(1)\n",
+          "info": "python"
+        },
+        {
+          "type": "code_block",
+          "text": "x\n"
+        },
+        {
+          "type": "html_block",
+          "text": "<div>raw</div>\n"
+        },
+        {
+          "type": "table",
+          "alignments": [
+            "left"
+          ],
+          "contents": [
+            {
+              "type": "table_row",
+              "contents": [
+                {
+                  "type": "table_cell",
+                  "contents": [
+                    {
+                      "type": "strikethrough",
+                      "contents": [
+                        {
+                          "type": "text",
+                          "text": "old"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "alert",
+          "kind": "note",
+          "contents": [
+            {
+              "type": "paragraph",
+              "contents": [
+                {
+                  "type": "emoji",
+                  "name": "shipit"
+                },
+                {
+                  "type": "inline_math",
+                  "text": "x"
+                },
+                {
+                  "type": "footnote_reference",
+                  "label": "a"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "level": 2,
+          "heading": [
+            {
+              "type": "strong_emphasis",
+              "contents": [
+                {
+                  "type": "text",
+                  "text": "Subsection"
+                }
+              ]
+            }
+          ],
+          "contents": []
+        }
+      ]
+    }
+  ],
+  "footnotes": [
+    {
+      "type": "footnote_definition",
+      "label": "a",
+      "contents": [
+        {
+          "type": "math_block",
+          "text": "y"
+        }
+      ]
+    }
+  ],
+  "link_definitions": [
+    {
+      "type": "link_definition",
+      "label": "example",
+      "destination": "/demo",
+      "title": "Demo"
+    }
+  ]
+}
