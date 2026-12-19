@@ -12,32 +12,42 @@ def paragraph_raw(frame: Frame) -> str:
     return "\n".join(frame.lines).strip(" \t")
 
 
+def _consume(state: BlockState, context: ParseContext) -> None:
+    if context._syntax is not None:
+        line = state.line
+        context._syntax.content_starts[line.line.start] = context._syntax.content_start(line)
+    state.consume(state.line.content)
+
+
 class ParagraphRule:
     def try_start(self, state: BlockState, context: ParseContext) -> bool:
         if state.line.blank:
             return False
         state.begin(self, state.new_frame(), context)
-        state.consume(state.line.content)
+        _consume(state, context)
         return True
 
     def try_continue(self, state: BlockState, frame: Frame, context: ParseContext) -> Continuation:
         if state.line.blank:
             return Continuation.NO_MATCH
-        state.consume(state.line.content)
+        _consume(state, context)
         return Continuation.CONTINUE
 
     def finalize(self, state: BlockState, frame: Frame, context: ParseContext) -> None:
         strip_definitions(frame, context)
         if frame.lines:
-            skipped = 0
+            skipped = trim = 0
             if state.task_item is not None and not state.blocks:
                 # Inspect before trimming: whitespace can follow an empty task.
                 text = "\n".join(frame.lines)
                 state.task_item.checked, body = task_marker(text)
-                skipped = text.count('\n', 0, len(text) - len(body))
+                trim = len(text) - len(body)
+                skipped = text.count('\n', 0, trim)
                 raw = body.strip(" \t")
             else:
                 raw = paragraph_raw(frame)
+            if context._syntax is not None:
+                context._syntax.paragraph(frame.start, frame.lines, frame.line_starts, trim)
             state.blocks.append(RawParagraph(raw, frame.span, skipped))
 
 

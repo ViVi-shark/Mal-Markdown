@@ -23,5 +23,9 @@ class CodeSpanRule:
         literal = text[end:closing].replace('\n', ' ')
         if literal.startswith(' ') and literal.endswith(' ') and literal.strip(' '):
             literal = literal[1:-1]
+        if state.syntax is not None:
+            state.syntax.record('code', start, end, 'marker')
+            state.syntax.record('code.inline', end, closing)
+            state.syntax.record('code', closing, closing + length, 'marker')
         state.emit(CodeSpan(literal), closing + length)
         return True

@@ -2,6 +2,7 @@
 from ...gfm_on_github.emoji import EmojiRule
 from ...gfm_on_github.inlines import FootnoteRule, InlineMathRule
 from ...spec import MarkdownSpec, uses_gfm, normalize_spec
+from ..._syntax import FragmentKey
 from ...context import ParseContext, check_line_numbers, resolve_context
 from ....nodes.base import require_string
 from ....nodes import InlineNode
@@ -58,12 +59,19 @@ class InlineParser:
     def parse_at(self, source: str, context: ParseContext,
                  line: int | None) -> tuple[InlineNode, ...]:
         """Parse a fragment whose first physical line is already known."""
+        return self._parse_fragment(source, context, line, None)
+
+    def _parse_fragment(self, source: str, context: ParseContext, line: int | None,
+                        key: FragmentKey | None) -> tuple[InlineNode, ...]:
+        """Block inputs have already been trimmed and mapped by their producing rule."""
         require_string(source, "inline source")
         # BlockParser already normalizes these; support direct API calls too.
         source = source.replace('\r\n', '\n').replace('\r', '\n').replace('\x00', '\ufffd')
         if line is not None:
             line += source.count('\n', 0, len(source) - len(source.lstrip(' \t\n')))
         state = InlineState(InlineScanner(source.strip(' \t\n'), line=line))
+        if context._syntax is not None and key is not None:
+            state.syntax = context._syntax.fragments.pop(key)
         rules = self._gfm_rules if uses_gfm(context.spec) else self._rules
         if context.spec == MarkdownSpec.GFM_ON_GITHUB:
             rules = self._github_rules

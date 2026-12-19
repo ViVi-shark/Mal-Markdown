@@ -5,6 +5,7 @@ from typing import Protocol
 
 from ...nodes import InlineNode, Table, TableCell, TableRow
 
+from .._syntax import FragmentKey, Segment, SyntaxRecorder
 from ..context import ParseContext
 from ..shared.blocks.base import Continuation
 from ..shared.blocks.model import RawTable
@@ -13,15 +14,42 @@ from ..shared.blocks.state import BlockState, Frame
 
 
 class _InlineParser(Protocol):
-    def parse_at(self, source: str, context: ParseContext,
-                 line: int | None) -> tuple[InlineNode, ...]: ...
+    def _parse_fragment(self, source: str, context: ParseContext, line: int | None,
+                        key: FragmentKey | None) -> tuple[InlineNode, ...]: ...
 
 
 _DELIMITER = re.compile(r':?-+:?')
 
 
-def split_row(text: str) -> tuple[str, ...]:
+@dataclass(slots=True)
+class _RowMap:
+    """Collect candidate offsets during splitting. Commit only for an accepted row."""
+    start: int
+    cells: list[Segment] = field(default_factory=list)
+    pipes: list[int] = field(default_factory=list)
+    compressed: list[int] = field(default_factory=list)
+
+    def cell(self, value: str, end: int) -> None:
+        left = len(value) - len(value.lstrip(' \t'))
+        start = self.start + end - len(value) - len(self.compressed) + left
+        offsets = tuple(pos - left for pos in self.compressed)
+        self.cells.append(Segment(0, len(value.strip(' \t')), start, offsets))
+        self.compressed.clear()
+
+    def commit(self, syntax: SyntaxRecorder, table: int, row: int, width: int) -> None:
+        for pos in self.pipes:
+            syntax.marker('table.pipe', self.start + pos, self.start + pos + 1)
+        for column, part in enumerate(self.cells[:width]):
+            if part.end:
+                fragment = syntax.bind((table, row, column), (part,))
+                for pos in part.compressed:
+                    fragment.record('escape', pos, pos + 1)
+
+
+def split_row(text: str, *, positions: _RowMap | None = None) -> tuple[str, ...]:
     """Remove optional outside pipes and one escape from each escaped pipe."""
+    if positions is not None:
+        positions.start += len(text) - len(text.lstrip(' \t'))
     text = text.strip(' \t')
     cells = []
     cell: list[str] = []
@@ -30,16 +58,26 @@ def split_row(text: str) -> tuple[str, ...]:
     for i, ch in enumerate(text):
         boundary = ch == '|' and escapes % 2 == 0
         if boundary:
+            if positions is not None:
+                positions.pipes.append(i)
             if i:
-                cells.append(''.join(cell).strip(' \t'))
+                value = ''.join(cell)
+                cells.append(value.strip(' \t'))
+                if positions is not None:
+                    positions.cell(value, i)
             cell.clear()
         else:
             if ch == '|':
                 cell.pop()
+                if positions is not None:
+                    positions.compressed.append(len(cell))
             cell.append(ch)
         escapes = escapes + 1 if ch == '\\' else 0
     if not boundary or not cells:
-        cells.append(''.join(cell).strip(' \t'))
+        value = ''.join(cell)
+        cells.append(value.strip(' \t'))
+        if positions is not None:
+            positions.cell(value, len(text))
     return tuple(cells)
 
 
@@ -68,10 +106,16 @@ class TableRule:
         columns = split_row(delimiter)
         if not all(_DELIMITER.fullmatch(c) for c in columns):
             return False
-        header = split_row(frame.lines[-1])
+        start = frame.line_starts[-1]
+        syntax = context._syntax
+        positions = _RowMap(syntax.content_starts[start]) if syntax is not None else None
+        header = split_row(frame.lines[-1], positions=positions)
         if len(header) != len(columns):
             return False
-        start = frame.line_starts[-1]
+        if syntax is not None and positions is not None:
+            positions.commit(syntax, start, 0, len(columns))
+            pos = syntax.content_start(state.line)
+            syntax.marker('table.delimiter', pos, pos + len(delimiter.rstrip(' \t')))
         if len(frame.lines) > 1:
             frame.lines.pop()
             frame.line_starts.pop()
@@ -87,7 +131,11 @@ class TableRule:
     def try_continue(self, state: BlockState, frame: Frame, context: ParseContext) -> Continuation:
         assert isinstance(frame, TableFrame)
         width = len(frame.alignments)
-        row = split_row(state.line.content)[:width]
+        syntax = context._syntax
+        positions = _RowMap(syntax.content_start(state.line)) if syntax is not None else None
+        row = split_row(state.line.content, positions=positions)[:width]
+        if syntax is not None and positions is not None:
+            positions.commit(syntax, frame.start, len(frame.rows), width)
         frame.rows.append(row + ('',) * (width - len(row)))
         state.consume()
         return Continuation.CONTINUE
@@ -103,8 +151,11 @@ def resolve_table(raw: RawTable, inlines: _InlineParser, context: ParseContext) 
     for index, row in enumerate(raw.rows):
         # The delimiter occupies the line between the header and the body.
         line = None if raw.line is None else raw.line + index + int(index > 0)
-        cells = tuple(TableCell(inlines.parse_at(cell, context, line) if cell else (),
-                                line=line) for cell in row)
-        rows.append(TableRow(cells, line=line))
+        cells = []
+        for column, cell in enumerate(row):
+            key = (raw.source.start, index, column) if context._syntax is not None else None
+            contents = inlines._parse_fragment(cell, context, line, key) if cell else ()
+            cells.append(TableCell(contents, line=line))
+        rows.append(TableRow(tuple(cells), line=line))
     return Table(alignments=raw.alignments, contents=tuple(rows), source=raw.source,
                  line=raw.line)

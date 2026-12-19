@@ -14,6 +14,8 @@ class EscapeRule:
         following = scanner.text[pos + 1:pos + 2]
         if scanner.current != '\\' or not following or following not in string.punctuation:
             return False
+        if state.syntax is not None:
+            state.syntax.record('escape', pos, pos + 2)
         state.add_text(following, pos + 2)
         return True
 
@@ -26,6 +28,8 @@ class EntityRule:
         match = ENTITY_RE.match(scanner.text, scanner.position)
         if match is None:
             return False
+        if state.syntax is not None:
+            state.syntax.record('entity', match.start(), match.end())
         state.add_text(decode_entity(match[0]), match.end())
         return True
 

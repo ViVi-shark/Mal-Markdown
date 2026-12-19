@@ -1,6 +1,7 @@
 """Per-inline mutable state; semantic nodes become immutable on reduction."""
 from dataclasses import dataclass, field, replace
 
+from ..._syntax import Fragment
 from ....nodes import InlineNode, Link, Text
 from .bracket import BracketStack
 from .delimiter import DelimiterStack
@@ -14,6 +15,7 @@ class InlineState:
     sequence: InlineSequence = field(default_factory=InlineSequence)
     delimiters: DelimiterStack = field(default_factory=DelimiterStack)
     brackets: BracketStack = field(default_factory=BracketStack)
+    syntax: Fragment | None = None
     _text: list[str] = field(default_factory=list, repr=False)
     _text_line: int | None = field(default=None, init=False, repr=False)
 
@@ -47,7 +49,7 @@ class InlineState:
 
     def finish(self) -> tuple[InlineNode, ...]:
         self.flush_text()
-        self.delimiters.process(self.sequence)
+        self.delimiters.process(self.sequence, syntax=self.syntax)
         return self.sequence.finish()
 
     def close(self) -> None:
