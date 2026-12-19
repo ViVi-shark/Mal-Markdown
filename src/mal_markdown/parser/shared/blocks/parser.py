@@ -124,6 +124,9 @@ class _BlockSession:
                 rest = quote_prefix(scanner)
                 if rest is None:
                     return i, line
+                if (syntax := self.context._syntax) is not None:
+                    start = syntax.content_start(scanner)
+                    syntax.marker('quote', start, start + 1)
                 line = rest
             elif frame.kind in ('item', 'footnote'):
                 if scanner.blank:
@@ -221,8 +224,13 @@ class _BlockSession:
             return False
         # Buffer only lines inspected by this candidate. Commit on success.
         self.lines, lookahead = tee(self.lines)
+        syntax = self.context._syntax
+        checkpoint = len(syntax.captures) if syntax is not None else 0
         math = display_math(line, lookahead, self._residual)
         if math is None:
+            # Discard quote markers matched only by speculative lookahead.
+            if syntax is not None:
+                del syntax.captures[checkpoint:]
             return False
         self.lines = lookahead
         # A trailing hard-break marker separates the preceding paragraph
@@ -272,6 +280,9 @@ class _BlockSession:
             quote = quote_prefix(line)
             marker = None if is_thematic_break(line) else list_marker(line)
             if quote is not None:
+                if (syntax := self.context._syntax) is not None:
+                    start = syntax.content_start(line)
+                    syntax.marker('quote', start, start + 1)
                 kind = alert_kind(quote) if self.github and self.parent.kind == 'root' else None
                 self._push(ContainerFrame('quote', physical.start, physical.end, alert=kind))
                 if kind is not None:

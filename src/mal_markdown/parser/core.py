@@ -8,6 +8,7 @@ from .shared.blocks import (
 from .shared.blocks.model import (
     RawAlert, RawBlock, RawListItem, RawTable,
 )
+from ._syntax import Capture, SyntaxRecorder
 from .context import ParseContext, check_line_numbers
 from .spec import MarkdownSpec, normalize_spec
 from .sections import group_sections
@@ -37,6 +38,16 @@ class MarkdownParser:
             spec=self.spec if spec is None else spec,
             line_numbers=self.line_numbers if line_numbers is None else line_numbers,
         )
+        return self._parse(source, context)
+
+    def _parse_with_syntax(self, source: str) -> tuple[Document, tuple[Capture, ...]]:
+        """Internal entry point for testing source tracking with the normal parser."""
+        context = ParseContext(spec=self.spec, line_numbers=self.line_numbers)
+        context._syntax = SyntaxRecorder(source)
+        document = self._parse(source, context)
+        return document, context._syntax.finish()
+
+    def _parse(self, source: str, context: ParseContext) -> Document:
         blocks = self.blocks.parse(source, context=context)
         return self._document(blocks, context)
 
@@ -89,10 +100,12 @@ class MarkdownParser:
                 output.append(resolve_table(child, self.inlines, context))
             elif isinstance(child, RawParagraph):
                 first = None if child.line is None else child.line + child.skipped_lines
-                output.append(Paragraph(self.inlines.parse_at(child.raw, context, first),
-                                        source=child.source, line=child.line))
+                body = self.inlines._parse_fragment(child.raw, context, first,
+                                                    child.source.start)
+                output.append(Paragraph(body, source=child.source, line=child.line))
             elif isinstance(child, RawHeading):
-                title = self.inlines.parse_at(child.raw, context, child.line)
+                title = self.inlines._parse_fragment(child.raw, context, child.line,
+                                                     child.source.start)
                 output.append(Heading(level=child.level, contents=title,
                                       source=child.source, line=child.line))
             else:

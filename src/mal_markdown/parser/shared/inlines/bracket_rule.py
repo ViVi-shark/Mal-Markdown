@@ -35,7 +35,7 @@ class BracketRule:
             state.add_text(']', start + 1)
             return True
         state.flush_text()
-        state.delimiters.process(state.sequence, bottom=opening.position)
+        state.delimiters.process(state.sequence, bottom=opening.position, syntax=state.syntax)
         children = state.sequence.take_between(opening.token, state.sequence.tail)
         assert isinstance(opening.token.node, Text)
         opening.token.node = resource_node(

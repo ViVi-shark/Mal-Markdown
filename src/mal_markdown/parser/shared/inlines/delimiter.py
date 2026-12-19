@@ -1,6 +1,7 @@
 """Delimiter stack and CommonMark emphasis reduction (original run lengths)."""
 from dataclasses import dataclass
 
+from ..._syntax import Fragment
 from ....nodes import Emphasis, StrongEmphasis, Strikethrough
 from .sequence import DelimiterRun, InlineSequence, Token
 
@@ -8,7 +9,7 @@ from .sequence import DelimiterRun, InlineSequence, Token
 @dataclass(slots=True, eq=False)
 class Delimiter:
     token: Token
-    position: int
+    position: int  # first unconsumed character, independent of the original length
     marker: str
     length: int
     can_open: bool
@@ -78,12 +79,21 @@ class DelimiterStack:
 
     def _wrap(
         self, opener: Delimiter, closer: Delimiter, sequence: InlineSequence,
+        syntax: Fragment | None,
     ) -> Delimiter | None:
         """Reduce a matched pair and return the next closer candidate."""
         count = 2 if min(opener.remaining, closer.remaining) >= 2 else 1
-        children = sequence.take_between(opener.token, closer.token)
         node_type = (Strikethrough if opener.marker == '~'
                      else StrongEmphasis if count == 2 else Emphasis)
+        if syntax is not None:
+            # Openers lose characters from the right, closers from the left.
+            left = opener.position + opener.remaining
+            right = closer.position
+            kind = 'strong' if node_type is StrongEmphasis else node_type.type
+            syntax.record(kind, left - count, left, 'marker')
+            syntax.record(kind, left, right)
+            syntax.record(kind, right, right + count, 'marker')
+        children = sequence.take_between(opener.token, closer.token)
         assert isinstance(opener.token.node, DelimiterRun)
         sequence.insert_after(opener.token, node_type(children, line=opener.token.node.line))
         while opener.following is not closer:
@@ -92,9 +102,13 @@ class DelimiterStack:
         following = closer.following
         self._consume(opener, count, sequence)
         self._consume(closer, count, sequence)
+        if closer.remaining:
+            # A run may close one node and open the next, as in **a***b*.
+            closer.position += count
         return following
 
-    def process(self, sequence: InlineSequence, *, bottom: int = -1) -> None:
+    def process(self, sequence: InlineSequence, *, bottom: int = -1,
+                syntax: Fragment | None = None) -> None:
         """Resolve only runs after bottom; leave outer runs available for later.
 
         Failed searches advance a lower bound by marker, closer flanking and
@@ -121,7 +135,7 @@ class DelimiterStack:
                 current = following
                 continue
             assert opener is not None
-            following = self._wrap(opener, current, sequence)
+            following = self._wrap(opener, current, sequence, syntax)
             if current.remaining == 0:
                 current = following
         while self.last is not None and self.last.position > bottom:
