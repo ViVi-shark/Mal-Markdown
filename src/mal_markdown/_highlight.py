@@ -1,12 +1,15 @@
 """Map parser captures to editor-neutral spans in original source coordinates."""
-from collections.abc import Iterable
+from collections.abc import Iterable, Iterator
 from dataclasses import dataclass
+from functools import lru_cache
+from heapq import heappop, heappush
 from typing import Literal
 
 from .nodes import Document
 from .nodes.base import require_string
 from .parser import MarkdownParser, MarkdownSpec
-from .parser._syntax import Capture
+from .parser._syntax import Capture, Window
+from .parser.core import InlineCache
 
 
 @dataclass(frozen=True, slots=True)
@@ -34,9 +37,9 @@ class Analysis:
     highlights: tuple[HighlightSpan, ...]
 
 
-def _tag(capture: Capture) -> str:
-    kind = capture.kind
-    if capture.role == 'marker':
+@lru_cache(maxsize=128)
+def _tag(kind: str, role: str) -> str:
+    if role == 'marker':
         if kind in ('table.pipe', 'table.delimiter'):
             return 'punctuation.table'
         if kind == 'alert':
@@ -47,47 +50,117 @@ def _tag(capture: Capture) -> str:
     return kind
 
 
-def _flatten(captures: tuple[Capture, ...]) -> tuple[HighlightSpan, ...]:
-    # The recorder orders openings outside-in. Preserve that order even when
-    # several nested ranges project to the exact same part of a physical line.
-    events: list[tuple[int, bool, int, str]] = []
-    for index, capture in enumerate(captures):
-        tag = _tag(capture)
-        events.append((capture.start, True, index, tag))
-        events.append((capture.end, False, index, tag))
-    # Each tag keeps its active occurrences in opening order. Only the innermost
-    # occurrence is visible. Work per boundary depends on distinct tags, not depth.
-    active: dict[str, dict[int, None]] = {}
-    spans: list[HighlightSpan] = []
-    previous = 0
-    for pos, opening, index, tag in sorted(events):
-        if previous < pos and active:
-            tags = tuple(sorted(active, key=lambda name: next(reversed(active[name]))))
-            start = previous
-            if spans and spans[-1].end == start and spans[-1].tags == tags:
-                start = spans.pop().start
-            spans.append(HighlightSpan(start, pos, tags))
-        if opening:
-            active.setdefault(tag, {})[index] = None
+def _ranges(
+    captures: tuple[Capture, ...],
+) -> Iterator[tuple[int, int, tuple[str, ...]]]:
+    """Merge sorted openings with pending endings without a second event array."""
+    active: dict[str, list[int]] = {}
+    endings: list[tuple[int, str]] = []
+    i = previous = 0
+    while i < len(captures) or endings:
+        if not endings:
+            # Most markers and literal lines have no overlapping context.
+            capture = captures[i]
+            if i + 1 == len(captures) or captures[i + 1].start >= capture.end:
+                yield capture.start, capture.end, (_tag(capture.kind, capture.role),)
+                i += 1
+                continue
+        if i == len(captures) or (endings and endings[0][0] <= captures[i].start):
+            pos = endings[0][0]
         else:
-            del active[tag][index]
-            if not active[tag]:
-                del active[tag]
+            pos = captures[i].start
+        if previous < pos and active:
+            yield previous, pos, tuple(sorted(active, key=lambda name: active[name][-1]))
+        # Finish before opening at the same point. The last live occurrence
+        # determines each tag's position, including repeated nested tags.
+        while endings and endings[0][0] == pos:
+            _, tag = heappop(endings)
+            stack = active.get(tag)
+            if stack:
+                while stack and captures[stack[-1]].end <= pos:
+                    stack.pop()
+                if not stack:
+                    del active[tag]
+        while i < len(captures) and captures[i].start == pos:
+            capture = captures[i]
+            tag = _tag(capture.kind, capture.role)
+            active.setdefault(tag, []).append(i)
+            heappush(endings, (capture.end, tag))
+            i += 1
         previous = pos
+
+
+def _flatten(captures: tuple[Capture, ...], window: Window | None) -> tuple[HighlightSpan, ...]:
+    spans: list[HighlightSpan] = []
+    for left, right, tags in _ranges(captures):
+        if window is not None:
+            left, right = max(left, window[0]), min(right, window[1])
+            if left >= right:
+                continue
+        if spans and spans[-1].end == left and spans[-1].tags == tags:
+            left = spans.pop().start
+        spans.append(HighlightSpan(left, right, tags))
     return tuple(spans)
 
 
-def analyze(source: str, *, spec: str = MarkdownSpec.COMMONMARK,
-            line_numbers: bool = False) -> Analysis:
-    """Parse once. Line numbers affect the document only, never the spans."""
+def _window(source: str, start: int, end: int | None) -> Window | None:
+    if not isinstance(source, str):
+        raise TypeError('Markdown source must be a string')
+    if end is None:
+        end = len(source)
+    if type(start) is not int or type(end) is not int:
+        raise TypeError('start and end must be integers')
+    if not 0 <= start <= end <= len(source):
+        raise ValueError('highlight range must satisfy 0 <= start <= end <= len(source)')
+    return None if start == 0 and end == len(source) else (start, end)
+
+
+def analyze(source: str, *, spec: str = MarkdownSpec.COMMONMARK, line_numbers: bool = False,
+            start: int = 0, end: int | None = None) -> Analysis:
+    """Return the entire document and highlights clipped to [start, end)."""
     parser = MarkdownParser(spec=spec, line_numbers=line_numbers)
-    document, captures = parser._parse_with_syntax(source)
-    return Analysis(document, _flatten(captures))
+    window = _window(source, start, end)
+    document, captures = parser._parse_with_syntax(source, window)
+    return Analysis(document, _flatten(captures, window))
 
 
-def highlight(source: str, *, spec: str = MarkdownSpec.COMMONMARK) -> tuple[HighlightSpan, ...]:
-    """Return sorted, disjoint spans indexed by Unicode code point in source."""
-    return analyze(source, spec=spec).highlights
+def highlight(source: str, *, spec: str = MarkdownSpec.COMMONMARK,
+              start: int = 0, end: int | None = None) -> tuple[HighlightSpan, ...]:
+    """Return disjoint spans in original code points, clipped to [start, end)."""
+    parser = MarkdownParser(spec=spec)
+    window = _window(source, start, end)
+    if start == end:
+        require_string(source, 'Markdown source')
+        return ()
+    return _flatten(parser._syntax_only(source, window), window)
+
+
+class HighlightSession:
+    """Reuse unchanged inline parses between edits to one document.
+
+    Supply the complete current source each time. Each call reads all block
+    structure and definitions, and reprojects syntax using the new offsets.
+    Use one session per editor buffer and call it sequentially.
+    """
+
+    def __init__(self, *, spec: str = MarkdownSpec.COMMONMARK) -> None:
+        self._parser = MarkdownParser(spec=spec)
+        self._cache = InlineCache()
+
+    def clear(self) -> None:
+        """Drop the previous revision's text, definitions and syntax records."""
+        self._cache = InlineCache()
+
+    def highlight(self, source: str, *, start: int = 0,
+                  end: int | None = None) -> tuple[HighlightSpan, ...]:
+        """Get the same spans as highlight() with this session's specification."""
+        window = _window(source, start, end)
+        if start == end:
+            require_string(source, 'Markdown source')
+            self.clear()
+            return ()
+        captures = self._parser._syntax_only(source, window, self._cache)
+        return _flatten(captures, window)
 
 
 def convert_offsets(

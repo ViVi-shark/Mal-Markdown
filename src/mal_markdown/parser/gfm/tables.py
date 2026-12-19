@@ -36,12 +36,13 @@ class _RowMap:
         self.cells.append(Segment(0, len(value.strip(' \t')), start, offsets))
         self.compressed.clear()
 
-    def commit(self, syntax: SyntaxRecorder, table: int, row: int, width: int) -> None:
+    def commit(self, syntax: SyntaxRecorder, table: int, row: int,
+               values: tuple[str, ...]) -> None:
         for pos in self.pipes:
             syntax.marker('table.pipe', self.start + pos, self.start + pos + 1)
-        for column, part in enumerate(self.cells[:width]):
+        for column, part in enumerate(self.cells[:len(values)]):
             if part.end:
-                fragment = syntax.bind((table, row, column), (part,))
+                fragment = syntax.bind((table, row, column), (part,), values[column])
                 if row == 0:
                     fragment.record('table.header', 0, part.end)
                 for pos in part.compressed:
@@ -115,7 +116,7 @@ class TableRule:
         if len(header) != len(columns):
             return False
         if syntax is not None and positions is not None:
-            positions.commit(syntax, start, 0, len(columns))
+            positions.commit(syntax, start, 0, header)
             pos = syntax.content_start(state.line)
             syntax.marker('table.delimiter', pos, pos + len(delimiter.rstrip(' \t')))
         if len(frame.lines) > 1:
@@ -137,7 +138,7 @@ class TableRule:
         positions = _RowMap(syntax.content_start(state.line)) if syntax is not None else None
         row = split_row(state.line.content, positions=positions)[:width]
         if syntax is not None and positions is not None:
-            positions.commit(syntax, frame.start, len(frame.rows), width)
+            positions.commit(syntax, frame.start, len(frame.rows), row)
         frame.rows.append(row + ('',) * (width - len(row)))
         state.consume()
         return Continuation.CONTINUE
