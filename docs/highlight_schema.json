@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Mal Markdown syntax highlights (version 1)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "spec", "offset_unit", "spans"],
+  "properties": {
+    "version": {"const": 1},
+    "spec": {"enum": ["commonmark", "gfm", "gfm-on-github"]},
+    "offset_unit": {"const": "codepoint"},
+    "spans": {
+      "description": "Sorted disjoint half-open ranges in the original input, with start < end.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["start", "end", "tags"],
+        "properties": {
+          "start": {"type": "integer", "minimum": 0},
+          "end": {"type": "integer", "minimum": 1},
+          "tags": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {"type": "string", "minLength": 1}
+          }
+        }
+      }
+    }
+  }
+}

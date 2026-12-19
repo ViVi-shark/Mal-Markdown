@@ -6,6 +6,7 @@ def load_tests(loader, tests, pattern):
     return loader.loadTestsFromNames([
         'tests.unit.test_source.SourceReaderTests',
         'tests.integration.test_cli',
+        'tests.integration.test_highlight.HighlightCliTests',
         'tests.integration.test_api_cli_contract.EmbeddedCliTests',
         'tests.integration.test_code_quality.ResourceTests',
         'tests.integration.test_code_quality.TypeContractTests.test_typed_package_marker',

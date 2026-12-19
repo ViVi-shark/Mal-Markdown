@@ -6,6 +6,7 @@ from collections.abc import Sequence
 from functools import partial
 from typing import Any
 
+from .highlight import configure as configure_highlight
 from .parse import configure as configure_parse
 from .render import configure as configure_render
 
@@ -29,6 +30,11 @@ def _argument_parser(*, process: bool) -> argparse.ArgumentParser:
     configure_render(commands.add_parser(
         'render', help='render Markdown as HTML',
         description='Render Markdown as a full HTML document or an HTML fragment.',
+        **options,
+    ))
+    configure_highlight(commands.add_parser(
+        'highlight', help='write Markdown syntax highlights as JSON',
+        description='Write disjoint source ranges with syntax tags as JSON.',
         **options,
     ))
     return parser

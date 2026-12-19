@@ -41,7 +41,7 @@ class MarkdownParser:
         return self._parse(source, context)
 
     def _parse_with_syntax(self, source: str) -> tuple[Document, tuple[Capture, ...]]:
-        """Internal entry point for testing source tracking with the normal parser."""
+        """Collect source ranges and the semantic document in a single parse."""
         context = ParseContext(spec=self.spec, line_numbers=self.line_numbers)
         context._syntax = SyntaxRecorder(source)
         document = self._parse(source, context)

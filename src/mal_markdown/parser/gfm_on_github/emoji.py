@@ -18,5 +18,7 @@ class EmojiRule:
 
         if match[1] not in NAMES:
             return False
+        if state.syntax is not None:
+            state.syntax.record('emoji', match.start(), match.end())
         state.emit(Emoji(match[1]), match.end())
         return True

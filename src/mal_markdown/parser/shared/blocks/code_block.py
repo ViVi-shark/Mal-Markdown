@@ -22,6 +22,10 @@ class FencedFrame(Frame):
     info: str | None = None
 
 
+def _is_math(frame: FencedFrame, context: ParseContext) -> bool:
+    return context.spec == MarkdownSpec.GFM_ON_GITHUB and frame.info == 'math'
+
+
 def fence_match(line: LineScanner) -> re.Match[str] | None:
     if line.indent >= 4:
         return None
@@ -43,6 +47,13 @@ class FencedCodeRule:
             length=len(match[1]), indent=line.indent,
             info=decode_escapes_and_entities(info) if info else None,
         )
+        if (syntax := context._syntax) is not None:
+            start = syntax.content_start(line)
+            kind = 'math' if _is_math(frame, context) else 'code'
+            syntax.marker(kind, start, start + frame.length)
+            if info:
+                end = start + len(line.content.rstrip(' \t'))
+                syntax.content('code.info', end - len(info), end)
         state.begin(self, frame, context)
         state.consume()
         return True
@@ -53,14 +64,21 @@ class FencedCodeRule:
         candidate = line.content.rstrip(" \t")
         if (line.indent < 4 and len(candidate) >= frame.length
                 and all(c == frame.marker for c in candidate)):
+            if (syntax := context._syntax) is not None:
+                start = syntax.content_start(line)
+                kind = 'math' if _is_math(frame, context) else 'code'
+                syntax.marker(kind, start, start + len(candidate))
             state.consume()
             return Continuation.CLOSE_CONSUMED
+        if context._syntax is not None:
+            kind = 'math.block' if _is_math(frame, context) else 'code.block'
+            context._syntax.literal(kind, line, frame.indent)
         state.consume(line.strip_indent(frame.indent) + "\n")
         return Continuation.CONTINUE
 
     def finalize(self, state: BlockState, frame: Frame, context: ParseContext) -> None:
         assert isinstance(frame, FencedFrame)
-        if context.spec == MarkdownSpec.GFM_ON_GITHUB and frame.info == 'math':
+        if _is_math(frame, context):
             text = ''.join(frame.lines).removesuffix('\n')
             state.blocks.append(MathBlock(text, source=frame.span))
             return
@@ -82,6 +100,8 @@ class IndentedCodeRule:
             return False
         frame = IndentedFrame(line.line.start, line.line.start, last_content_end=line.line.end)
         state.begin(self, frame, context)
+        if context._syntax is not None:
+            context._syntax.literal('code.block', line, 4)
         state.consume(line.strip_indent(4) + "\n")
         return True
 
@@ -97,6 +117,8 @@ class IndentedCodeRule:
         frame.lines.extend(frame.pending)
         frame.pending.clear()
         frame.last_content_end = line.line.end
+        if context._syntax is not None:
+            context._syntax.literal('code.block', line, 4)
         state.consume(line.strip_indent(4) + "\n")
         return Continuation.CONTINUE
 
