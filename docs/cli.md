@@ -23,10 +23,13 @@ mal-markdown parse --spec gfm-on-github --line-numbers document.md
 mal-markdown highlight document.md
 mal-markdown highlight --spec gfm-on-github --pretty document.md -o highlights.json
 echo "# 案内" | mal-markdown highlight --spec gfm
+echo "# **猫🐈**" | mal-markdown highlight --start 4 --end 6
 ```
 
 `--spec` の既定値は `commonmark` です。`--pretty` で2スペース単位に整形します。
 範囲は改行を変換する前の入力を基準とした Unicode コードポイント単位です。
+`--start`（既定値 0）と `--end`（既定値は入力の長さ）で出力する半開区間を指定できます。
+原文全体を入力し、指定範囲内の装飾を原文先頭からの位置で取得します。範囲が不正なときは終了コード 2 を返します。
 出力形式とタグの一覧は [シンタックスハイライト](highlight.md) を参照してください。
 
 ## HTML を出力する

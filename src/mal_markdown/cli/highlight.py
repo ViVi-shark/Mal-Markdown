@@ -9,14 +9,21 @@ def configure(subparser: argparse.ArgumentParser) -> None:
     add_io(subparser, 'highlight JSON')
     add_spec(subparser, '--spec')
     subparser.add_argument('--pretty', action='store_true', help='indent JSON by two spaces')
-    subparser.set_defaults(handler=run)
+    subparser.add_argument('--start', type=int, default=0,
+                           help='first code point to include (default: 0)')
+    subparser.add_argument('--end', type=int, help='exclusive end (default: end of input)')
+    subparser.set_defaults(handler=run, command_parser=subparser)
 
 
 def run(args: argparse.Namespace) -> None:
     from .._highlight_json import highlight_json
 
-    result = highlight_json(_read_source(args.input), spec=args.spec,
-                            indent=2 if args.pretty else None)
+    source = _read_source(args.input)
+    try:
+        result = highlight_json(source, spec=args.spec, start=args.start, end=args.end,
+                                indent=2 if args.pretty else None)
+    except ValueError as exc:
+        args.command_parser.error(str(exc))
     with _open_output(args.output) as stream:
         writer = _Utf8Writer(stream)
         writer.write(result)

@@ -51,7 +51,7 @@ class ParagraphRule:
             else:
                 raw = paragraph_raw(frame)
             if context._syntax is not None:
-                context._syntax.paragraph(frame.start, frame.lines, frame.line_starts, trim)
+                context._syntax.paragraph(frame.start, frame.lines, frame.line_starts, raw, trim)
             state.blocks.append(RawParagraph(raw, frame.span, skipped))
 
 

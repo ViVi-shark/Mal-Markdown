@@ -20,14 +20,61 @@ assert result.highlights == highlight(source, spec="gfm-on-github")
 
 | 関数 | 戻り値 |
 |---|---|
-| `highlight(source, *, spec="commonmark")` | `HighlightSpan` のタプル |
-| `analyze(source, *, spec="commonmark", line_numbers=False)` | 1回の文書解析で得た `Analysis`。属性 `document` に意味 AST、`highlights` に同じ形式の範囲を格納 |
-| `highlight_json(source, *, spec="commonmark", indent=None)` | 末尾の改行を含まない JSON 文字列。非負の整数を `indent` に渡すと整形 |
+| `highlight(source, *, spec="commonmark", start=0, end=None)` | `HighlightSpan` のタプル |
+| `analyze(source, *, spec="commonmark", line_numbers=False, start=0, end=None)` | 1回の文書解析で得た `Analysis`。属性 `document` に意味 AST、`highlights` に同じ形式の範囲を格納 |
+| `highlight_json(source, *, spec="commonmark", indent=None, start=0, end=None)` | 末尾の改行を含まない JSON 文字列。非負の整数を `indent` に渡すと整形 |
 | `convert_offsets(source, spans, *, unit)` | コードポイント単位の範囲を `"utf-16"` または `"utf-8"` に変換したタプル |
 
 `spec` は[パーサーの仕様](specs.md)と同じです。`line_numbers` は AST の行番号だけを制御します。
-ハイライトだけを取得するときも文書全体を解析します。離れた位置の定義の追加や削除で参照元の結果が変わるため、
-編集後には新しい原文に対して取得し直してください。
+編集後は新しい原文全体を渡します。非同期処理では、利用側で原文のリビジョンと結果を対応付け、古い結果を破棄してください。
+
+## 表示範囲だけを取得する
+
+```python
+from mal_markdown import analyze, highlight
+
+source = "# **猫🐈**"
+spans = highlight(source, start=5, end=6)
+assert (spans[0].start, spans[0].end) == (5, 6)
+assert spans[0].tags == ("markup.heading.1", "markup.strong")
+result = analyze(source, start=5, end=6)
+assert result.highlights == spans
+assert result.document.contents[0].heading[0].contents[0].text == "猫🐈"
+```
+
+`start` と `end` は原文の Unicode コードポイント単位で指定します。既定の範囲は文書全体です。
+`0 <= start <= end <= len(source)` を満たす整数を指定してください。`end=None` は文書末尾です。
+空の範囲には空の結果を返します。境界をまたぐ装飾は指定範囲で切り取り、原文先頭からの位置を返します。
+
+`highlight` と `highlight_json` は文書全体のブロック構造と定義を確認し、
+表示範囲にかかる段落、見出し、表のセルを各入力の先頭から末尾まで解析します。
+範囲外の強調記号、コードフェンス、参照定義も結果に反映されます。
+`analyze` は範囲を指定しても文書全体の意味 AST を構築します。
+
+## 編集を繰り返す場合
+
+```python
+from mal_markdown import HighlightSession, highlight
+
+session = HighlightSession(spec="gfm-on-github")
+source = "[案内][id]\n\n**本文**"
+first = session.highlight(source)
+updated = source + "\n\n[id]: /guide"
+second = session.highlight(updated, start=0, end=8)
+assert second == highlight(updated, spec="gfm-on-github", start=0, end=8)
+assert any("link.text" in span.tags for span in second)
+session.clear()
+```
+
+`HighlightSession(*, spec="commonmark")` は仕様を固定します。編集する文書ごとに一つ作り、
+`session.highlight(source, *, start=0, end=None)` を順番に呼び出します。
+直前の呼び出しで解析したインライン入力の文字列と構文範囲、参照解決に使う情報をメモリに保持します。
+文書を閉じる際は `clear()` で破棄するか、セッションを解放できます。
+通常の `highlight` では呼び出しをまたいで原文を保持しません。
+
+各回でブロック構造と定義を再確認し、同じ入力に対するインライン解析だけを再利用します。
+リンクの参照表や脚注の識別子が変わると、以前の結果を使わず解析し直します。
+長い単一段落を編集した場合や定義が変化した場合は、再利用による短縮が小さくなります。
 
 ## 座標とタグの読み方
 
