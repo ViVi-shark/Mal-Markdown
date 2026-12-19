@@ -6,9 +6,9 @@ from .base import BlockNode, InlineNode, Node, children_tuple, require_string
 from .block import Section
 
 
-def _nonempty(value: str, field: str) -> None:
+def _nonempty(value: str, field: str, *, strip_chars: str | None = None) -> None:
     require_string(value, field)
-    if not value.strip():
+    if not value.strip(strip_chars):
         raise ValueError(f"{field} must not be empty")
 
 
@@ -19,7 +19,7 @@ class FootnoteReference(InlineNode):
 
     def __post_init__(self) -> None:
         Node.__post_init__(self)
-        _nonempty(self.label, "label")
+        _nonempty(self.label, "label", strip_chars=" \t\r\n")
 
 
 @dataclass(frozen=True, slots=True)
@@ -70,7 +70,7 @@ class FootnoteDefinition(_Container):
 
     def __post_init__(self) -> None:
         _Container.__post_init__(self)
-        _nonempty(self.label, "label")
+        _nonempty(self.label, "label", strip_chars=" \t\r\n")
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)

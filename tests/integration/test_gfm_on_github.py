@@ -80,6 +80,39 @@ class GitHubTests(unittest.TestCase):
         self.assertEqual(b.contents[0].contents, (FootnoteReference('n'),))
         self.assertEqual(blocks('[^n]'), (Paragraph((Text('[^n]'),)),))
 
+    def test_footnote_label_unicode_spaces(self):
+        for label in ('資料\u3000A', '資料\u00a0A', '資料\u2009A', '\u3000'):
+            with self.subTest(label=label):
+                source = f'[^{label}]\n\n[^{label}]: note'
+                doc = parse_ast(source, spec=SPEC)
+                self.assertEqual(doc.contents[0].contents, (FootnoteReference(label),))
+                self.assertEqual(doc.footnotes[0].label, label)
+                self.assertEqual(doc.link_definitions, ())
+                for mode in ('commonmark', 'gfm'):
+                    self.assertIsInstance(parse_ast(source, spec=mode).contents[0].contents[0], Link)
+
+    def test_footnote_label_ascii_whitespace(self):
+        for space in (' ', '\t', '\n', '\r', '\r\n'):
+            with self.subTest(space=space):
+                label = f'a{space}b'
+                source = f'[^{label}]\n\n[^{label}]: /url'
+                doc = parse_ast(source, spec=SPEC)
+                self.assertEqual(doc.footnotes, ())
+                self.assertEqual(doc, parse_ast(source, spec='gfm'))
+                self.assertEqual(doc.link_definitions[0].destination, '/url')
+
+    def test_footnote_reference_padding_and_distinct_spaces(self):
+        doc = parse_ast('[^ a\u3000b\t][^A\u00a0B]\n\n'
+                        '[^A\u3000B]: first\n\n[^A\u00a0B]: second', spec=SPEC)
+        self.assertEqual(doc.contents[0].contents, (
+            FootnoteReference('A\u3000B'), FootnoteReference('A\u00a0B')))
+
+    def test_footnote_definition_ends_at_first_closing_bracket(self):
+        doc = parse_ast('[^a[b]\n\n[^a[b]: note', spec=SPEC)
+        self.assertEqual(doc.footnotes[0].label, 'a[b')
+        self.assertEqual(doc.contents[0].contents, (Text('[^a[b]'),))
+        self.assertEqual(parse_ast('[^a]b]: note', spec=SPEC).footnotes, ())
+
     def test_footnote_body_and_multiline(self):
         text = ('Note[^注].\n\n[^注]: **one**  \ntwo\n\n    more $x$\n\n'
                 '    - [x] done\n\n[^2]: other\n\nend')
