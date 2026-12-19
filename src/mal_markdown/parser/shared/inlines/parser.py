@@ -71,7 +71,11 @@ class InlineParser:
             line += source.count('\n', 0, len(source) - len(source.lstrip(' \t\n')))
         state = InlineState(InlineScanner(source.strip(' \t\n'), line=line))
         if context._syntax is not None and key is not None:
-            state.syntax = context._syntax.fragments.pop(key)
+            fragments = context._syntax.fragments
+            if context._syntax.window is None:
+                state.syntax = fragments.pop(key)
+            else:
+                state.syntax = fragments.pop(key, None)
         rules = self._gfm_rules if uses_gfm(context.spec) else self._rules
         if context.spec == MarkdownSpec.GFM_ON_GITHUB:
             rules = self._github_rules
@@ -82,7 +86,10 @@ class InlineParser:
                         break
                 else:
                     raise AssertionError('no inline rule consumed input')
-            return state.finish()
+            result = state.finish()
+            if state.syntax is not None:
+                state.syntax.finish()
+            return result
         finally:
             state.close()
 

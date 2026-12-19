@@ -90,6 +90,8 @@ assert spans[2].tags == ("markup.heading.1", "markup.strong")
 ```
 
 プレビューにも使う場合は、`analyze` で意味 AST とハイライト範囲を一度に取得できます。
+エディターでは `start` と `end` で表示範囲を指定できます。文書を繰り返し編集する場合は、
+[HighlightSession](docs/highlight.md) で変更のないインライン入力の解析結果を再利用できます。
 
 ## コマンドライン
 

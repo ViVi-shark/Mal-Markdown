@@ -1,5 +1,6 @@
 """Compose the two parsing phases without introducing a rendering dependency."""
-from collections.abc import Iterator
+from collections.abc import Iterator, Mapping
+from dataclasses import dataclass, field
 from typing import cast
 
 from .shared.blocks import (
@@ -8,7 +9,8 @@ from .shared.blocks import (
 from .shared.blocks.model import (
     RawAlert, RawBlock, RawListItem, RawTable,
 )
-from ._syntax import Capture, SyntaxRecorder
+from ._syntax import Capture, LocalCapture, SyntaxRecorder, Window
+from .shared.common.references import ReferenceDefinition
 from .context import ParseContext, check_line_numbers
 from .spec import MarkdownSpec, normalize_spec
 from .sections import group_sections
@@ -19,6 +21,14 @@ from ..nodes import BlockNode, BlockQuote, Document, Heading, ListBlock, ListIte
 
 
 _Container = RawBlockQuote | RawList | RawListItem | RawAlert
+
+
+@dataclass(slots=True)
+class InlineCache:
+    """One session's preceding inputs, with all document-wide inline dependencies."""
+    references: Mapping[str, ReferenceDefinition] = field(default_factory=dict)
+    footnotes: dict[str, str] = field(default_factory=dict)
+    entries: dict[str, tuple[LocalCapture, ...]] = field(default_factory=dict)
 
 
 class MarkdownParser:
@@ -40,10 +50,48 @@ class MarkdownParser:
         )
         return self._parse(source, context)
 
-    def _parse_with_syntax(self, source: str) -> tuple[Document, tuple[Capture, ...]]:
+    def _syntax_only(self, source: str, window: Window | None,
+                     cache: InlineCache | None = None) -> tuple[Capture, ...]:
+        """Resolve references globally, then scan only requested inline inputs."""
+        context = ParseContext(spec=self.spec)
+        syntax = context._syntax = SyntaxRecorder(source, window)
+        # All committed paragraphs, headings and cells are bound by the block
+        # rules. No semantic block tree or section grouping is needed here.
+        references = self.blocks.parse(source, context=context).references
+        syntax.content_starts.clear()
+        previous: dict[str, tuple[LocalCapture, ...]] = {}
+        current: dict[str, tuple[LocalCapture, ...]] = {}
+        if (cache is not None and references == cache.references
+                and context.footnotes == cache.footnotes):
+            previous = cache.entries
+        for key in list(syntax.fragments):
+            fragment = syntax.fragments[key]
+            raw = fragment.raw
+            saved = previous.get(raw) if cache is not None else None
+            if saved is not None:
+                del syntax.fragments[key]
+                for item in saved:
+                    fragment.record(*item)
+                fragment.finish()
+                current[raw] = saved
+            else:
+                if cache is not None:
+                    fragment.log = []
+                self.inlines._parse_fragment(raw, context, None, key)
+                if fragment.log is not None:
+                    current[raw] = tuple(fragment.log)
+        if cache is not None:
+            cache.references = references
+            cache.footnotes = context.footnotes
+            cache.entries = current
+        return syntax.finish()
+
+    def _parse_with_syntax(
+        self, source: str, window: Window | None = None,
+    ) -> tuple[Document, tuple[Capture, ...]]:
         """Collect source ranges and the semantic document in a single parse."""
         context = ParseContext(spec=self.spec, line_numbers=self.line_numbers)
-        context._syntax = SyntaxRecorder(source)
+        context._syntax = SyntaxRecorder(source, window)
         document = self._parse(source, context)
         return document, context._syntax.finish()
 

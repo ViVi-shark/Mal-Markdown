@@ -37,7 +37,7 @@ class AtxHeadingRule:
             if closing:
                 syntax.marker('heading', content + len(title), content + len(body))
             content += len(title) - len(title.lstrip(" \t"))
-            fragment = syntax.bind(state.line.line.start, (Segment(0, len(raw), content),))
+            fragment = syntax.bind(state.line.line.start, (Segment(0, len(raw), content),), raw)
             fragment.record(f'heading.{level}', 0, len(raw))
         state.emit(RawHeading(raw, level, state.line_span), context)
         return True
@@ -67,7 +67,7 @@ def try_setext(state: BlockState, context: ParseContext) -> bool:
     if (syntax := context._syntax) is not None:
         start = syntax.content_start(state.line)
         syntax.marker('heading', start, start + len(match[1]))
-        fragment = syntax.paragraph(frame.start, frame.lines, frame.line_starts)
+        fragment = syntax.paragraph(frame.start, frame.lines, frame.line_starts, raw)
         fragment.record(f'heading.{level}', 0, len(raw))
     state.blocks.append(RawHeading(raw, level, SourceSpan(frame.start, state.line.line.end)))
     state.frame = state.rule = None
