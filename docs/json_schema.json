@@ -1228,7 +1228,7 @@
         },
         "label": {
           "type": "string",
-          "pattern": "\\S"
+          "pattern": "[^ \\t\\r\\n]"
         },
         "contents": {
           "type": "array",
@@ -1307,7 +1307,7 @@
         },
         "label": {
           "type": "string",
-          "pattern": "\\S"
+          "pattern": "[^ \\t\\r\\n]"
         },
         "line": {
           "type": "integer",

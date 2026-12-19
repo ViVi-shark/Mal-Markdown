@@ -3,9 +3,12 @@ import re
 
 from ..source import LineScanner
 
-_LABEL = r'\[\^([^\[\]\s]+)\]'
-REFERENCE = re.compile(_LABEL)
-_DEFINITION = re.compile(_LABEL + r':')
+# cmark-gfm's _scan_footnote_definition excludes specific ASCII characters.
+# Unicode spaces such as U+3000 are part of the label.
+_DEFINITION = re.compile(r'\[\^([^\] \t\r\n\x00]+)\]:')
+# Inline brackets can nest. Leave an inner opener to the bracket parser.
+# Only the reference can have padding around the lookup key.
+REFERENCE = re.compile(r'\[\^[ \t]*([^\[\] \t\r\n\x00]+)[ \t]*\]')
 
 
 def definition(line: LineScanner) -> re.Match[str] | None:

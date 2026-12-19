@@ -108,6 +108,12 @@ class GfmRendering(unittest.TestCase):
 
 
 class GitHubRendering(unittest.TestCase):
+    def test_footnote_spaces_in_table(self):
+        html = github('A|B\n-|-\n[^a\u3000b]|[^a b]\n\n[^a\u3000b]: note\n\n[^a b]: /url')
+        self.assertIn('<td><sup><a href="#fn-1">1</a></sup></td>', html)
+        self.assertIn('<td><a href="/url">^a b</a></td>', html)
+        self.assertIn('<li id="fn-1"><p>note</p></li>', html)
+
     def test_footnote_numbering_scope_and_order(self):
         source = ('# Title\n\nx[^b] y[^a] z[^B]\n\n## Child\n\nend\n\n'
                   '[^a]: alpha\n[^b]: **beta**\n[^unused]: hidden')
