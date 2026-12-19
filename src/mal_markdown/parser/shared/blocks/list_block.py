@@ -13,6 +13,7 @@ class ListMarker:
     width: int
     remainder: SourceLine
     empty: bool
+    length: int
 
     @property
     def ordered(self) -> bool:
@@ -33,4 +34,4 @@ def list_marker(line: LineScanner) -> ListMarker | None:
     padding = rest.indent if not rest.blank and 1 <= rest.indent <= 4 else 1
     return ListMarker(marker[-1], int(marker[:-1]) if len(marker) > 1 else None,
                       line.indent + len(marker) + padding,
-                      rest.after_columns(padding), rest.blank)
+                      rest.after_columns(padding), rest.blank, len(marker))

@@ -26,6 +26,21 @@ uv run --locked --no-editable --python 3.14 mal-markdown render --help
 
 個別の検証方法はソースツリーの `tests/conformance/README.md` と `audits/code_quality/README.md` にまとめています。
 
+## ハイライトの性能測定
+
+```sh
+uv run --locked python audits/highlight.py --repeat 5
+```
+
+文書中央の編集、後方の参照定義の追加、先頭へのコードフェンスの挿入、複数行にまたがる深い強調を測ります。
+各回で編集前の文書を処理してから、編集後の処理時間の中央値（ミリ秒）を集計します。
+`tracemalloc` のピーク（KiB）は時間計測と別に、編集前の結果を解放して測ります。セッションが保持するデータは含みます。
+入力の準備、ファイル入出力、JSON への変換は含みません。
+
+`parse_ast`、`highlight`、`analyze` は文書全体の処理です。`session` はセッションでの全文ハイライト、
+`range` と `session_range` は表示範囲を指定したハイライトです。
+範囲指定やセッションを使用せずに比較する場合は `--full-only` を付けます。
+
 ## 静的検査
 
 ```sh

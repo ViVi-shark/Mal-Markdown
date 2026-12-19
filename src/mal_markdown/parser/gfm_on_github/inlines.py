@@ -33,6 +33,10 @@ class InlineMathRule:
             if (text[opening].isdigit() and text[end - 1].isspace()
                     and text[end + 1:end + 2].isalnum()):
                 return False
+        if (syntax := state.syntax) is not None:
+            syntax.record('math', start, opening, 'marker')
+            syntax.record('math.inline', opening, end)
+            syntax.record('math', end, end + len(marker), 'marker')
         state.emit(InlineMath(text[opening:end]), end + len(marker))
         return True
 
@@ -46,5 +50,9 @@ class FootnoteRule:
         label = context.footnotes.get(normalize_label(match[1]))
         if label is None:
             return False
+        if (syntax := state.syntax) is not None:
+            syntax.record('footnote', match.start(), match.start() + 2, 'marker')
+            syntax.record('footnote.reference', match.start(1), match.end(1))
+            syntax.record('footnote', match.end() - 1, match.end(), 'marker')
         state.emit(FootnoteReference(label), match.end())
         return True

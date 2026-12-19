@@ -41,13 +41,17 @@ class ParagraphRule:
                 # Inspect before trimming: whitespace can follow an empty task.
                 text = "\n".join(frame.lines)
                 state.task_item.checked, body = task_marker(text)
+                if state.task_item.checked is not None and context._syntax is not None:
+                    fragment = context._syntax.line_map(frame.lines, frame.line_starts)
+                    kind = 'task.checked' if state.task_item.checked else 'task.unchecked'
+                    fragment.record(kind, 0, 3)
                 trim = len(text) - len(body)
                 skipped = text.count('\n', 0, trim)
                 raw = body.strip(" \t")
             else:
                 raw = paragraph_raw(frame)
             if context._syntax is not None:
-                context._syntax.paragraph(frame.start, frame.lines, frame.line_starts, trim)
+                context._syntax.paragraph(frame.start, frame.lines, frame.line_starts, raw, trim)
             state.blocks.append(RawParagraph(raw, frame.span, skipped))
 
 

@@ -23,6 +23,10 @@ class AutolinkRule:
             prefix = 'mailto:'
         if match is None:
             return False
+        if (syntax := state.syntax) is not None:
+            syntax.record('link', match.start(), match.start(1), 'marker')
+            syntax.record('link.destination', match.start(1), match.end(1))
+            syntax.record('link', match.end(1), match.end(), 'marker')
         label = match[1]
         state.emit(Link(contents=(Text(label),), destination=prefix + label), match.end())
         return True
