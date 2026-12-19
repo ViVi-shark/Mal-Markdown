@@ -16,6 +16,9 @@ class ThematicBreakRule:
     def try_start(self, state: BlockState, context: ParseContext) -> bool:
         if not is_thematic_break(state.line):
             return False
+        if (syntax := context._syntax) is not None:
+            start = syntax.content_start(state.line)
+            syntax.marker('thematic_break', start, start + len(state.line.content.rstrip(' \t')))
         state.emit(ThematicBreak(source=state.line_span), context)
         return True
 

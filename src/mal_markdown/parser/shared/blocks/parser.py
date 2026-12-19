@@ -166,7 +166,11 @@ class _BlockSession:
                     or html_block_type(text, self.context.spec) in (1, 2, 3, 4, 5, 6)
                     or is_thematic_break(line) or (marker and marker.interrupts()))
 
-    def _open_item(self, marker: ListMarker, line: SourceLine) -> SourceLine:
+    def _open_item(self, marker: ListMarker, scanner: LineScanner) -> SourceLine:
+        line = scanner.line
+        if (syntax := self.context._syntax) is not None:
+            start = syntax.content_start(scanner)
+            syntax.marker('list', start, start + marker.length)
         self._push(ContainerFrame('item', line.start, line.end, width=marker.width))
         return marker.remainder
 
@@ -189,7 +193,7 @@ class _BlockSession:
                 if sibling is None:
                     self._close_to(matched - 1)
                 else:
-                    rest = self._open_item(sibling, rest)
+                    rest = self._open_item(sibling, scanner)
         self.state.scanner = scanner if scanner.line is rest else LineScanner(rest)
         self._touch(physical)
         return False
@@ -226,7 +230,7 @@ class _BlockSession:
         self.lines, lookahead = tee(self.lines)
         syntax = self.context._syntax
         checkpoint = len(syntax.captures) if syntax is not None else 0
-        math = display_math(line, lookahead, self._residual)
+        math = display_math(line, lookahead, self._residual, syntax)
         if math is None:
             # Discard quote markers matched only by speculative lookahead.
             if syntax is not None:
@@ -239,6 +243,9 @@ class _BlockSession:
         if self.state.rule is self.paragraph and frame is not None and frame.lines:
             last = frame.lines[-1]
             if (len(last) - len(last.rstrip('\\'))) % 2:
+                if syntax is not None:
+                    end = syntax.content_starts[frame.line_starts[-1]] + len(last)
+                    syntax.marker('hard_break', end - 1, end)
                 frame.lines[-1] = last[:-1]
         self.state.emit(math, self.context)
         assert math.source is not None
@@ -268,6 +275,12 @@ class _BlockSession:
                     return
                 note = definition(line)
                 if note and self.parent.kind != 'footnote':
+                    if (syntax := self.context._syntax) is not None:
+                        start = syntax.content_start(line)
+                        syntax.marker('footnote', start, start + note.start(1))
+                        syntax.content('footnote.definition', start + note.start(1),
+                                       start + note.end(1))
+                        syntax.marker('footnote', start + note.end(1), start + note.end())
                     key = normalize_label(note[1])
                     self.context.footnotes.setdefault(key, note[1])
                     self._push(ContainerFrame('footnote', physical.start, physical.end,
@@ -286,6 +299,9 @@ class _BlockSession:
                 kind = alert_kind(quote) if self.github and self.parent.kind == 'root' else None
                 self._push(ContainerFrame('quote', physical.start, physical.end, alert=kind))
                 if kind is not None:
+                    if syntax is not None:
+                        start = syntax.content_start(LineScanner(quote))
+                        syntax.marker('alert', start, start + len(kind) + 3)
                     return
                 self.state.scanner = LineScanner(quote)
                 continue
@@ -293,7 +309,7 @@ class _BlockSession:
                     and (self.state.rule is not self.paragraph or marker.interrupts())):
                 self._push(ContainerFrame('list', physical.start, physical.end,
                                           delimiter=marker.delimiter, number=marker.start))
-                self.state.scanner = LineScanner(self._open_item(marker, line.line))
+                self.state.scanner = LineScanner(self._open_item(marker, line))
                 continue
             if any(rule.try_start(self.state, self.context) for rule in self.rules):
                 return

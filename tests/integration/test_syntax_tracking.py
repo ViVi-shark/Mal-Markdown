@@ -1,4 +1,4 @@
-"""Stage 1: internal syntax captures slice the original Markdown, not the AST."""
+"""Internal syntax captures slice the original Markdown, not the AST."""
 from concurrent.futures import ThreadPoolExecutor
 from unittest import TestCase
 from unittest.mock import patch
@@ -56,7 +56,7 @@ class SyntaxTrackingTests(TestCase):
                                ('emphasis', ['*', '同じ', '同じ', '*']),
                                ('quote', ['>', '>', '>'])]:
             self.assertEqual([source[c.start:c.end] for c in spans if c.kind == kind], expected)
-        self.assertFalse(self.captures('---'))
+        self.assertEqual(self.captures('---'), (Capture(0, 3, 'thematic_break', 'marker'),))
 
     def test_tab_list_task_and_definition_order(self):
         source = '>\t- [x] \r\n>   **同**\n\n[^f]: **同**\n\n**同**[^f]'
@@ -69,7 +69,7 @@ class SyntaxTrackingTests(TestCase):
             ('***猫***', [(0, 1), (1, 3), (4, 6), (6, 7)]),
             ('**a***b*', [(0, 2), (3, 5), (5, 6), (7, 8)]),
             ('*a***b**', [(0, 1), (2, 3), (3, 5), (6, 8)]),
-            ('[***a**](url)', [(2, 4), (5, 7)]),
+            ('[***a**](url)', [(0, 1), (2, 4), (5, 7), (7, 8), (8, 9), (12, 13)]),
         ]:
             with self.subTest(source=source):
                 spans = self.captures(source)

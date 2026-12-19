@@ -3,9 +3,9 @@
 > **当面は後方互換性を保証しません。** オプションや出力形式が変わることがあります。
 
 `mal-markdown` と `python -m mal_markdown` は同じ引数を受け付けます。
-`parse` は Markdown を JSON に、`render` は Markdown を HTML に変換します。どちらの入力も UTF-8 の Markdown です。
+入力は UTF-8 の Markdown です。`parse` は AST を、`highlight` は原文の構文範囲を JSON で出力します。`render` は HTML を出力します。
 
-## JSON を出力する
+## AST を JSON で出力する
 
 ```sh
 mal-markdown parse document.md
@@ -16,6 +16,18 @@ mal-markdown parse --spec gfm-on-github --line-numbers document.md
 `--spec` は解析する [Markdown 仕様](specs.md) を指定します。
 `--line-numbers` で各ノードに開始行 `line` を追加します。`--pretty` は2スペース単位で整形します。
 既定の JSON はコンパクトで、CLI は末尾に LF を1文字付けます。構造は [AST ノード一覧と JSON 出力](json_schema.md) を参照してください。
+
+## ハイライト範囲を JSON で出力する
+
+```sh
+mal-markdown highlight document.md
+mal-markdown highlight --spec gfm-on-github --pretty document.md -o highlights.json
+echo "# 案内" | mal-markdown highlight --spec gfm
+```
+
+`--spec` の既定値は `commonmark` です。`--pretty` で2スペース単位に整形します。
+範囲は改行を変換する前の入力を基準とした Unicode コードポイント単位です。
+出力形式とタグの一覧は [シンタックスハイライト](highlight.md) を参照してください。
 
 ## HTML を出力する
 
@@ -40,6 +52,7 @@ mal-markdown render --full --parse-spec gfm-on-github --spec gfm-on-github --tit
 ```sh
 echo "# 案内" | mal-markdown render --fragment
 mal-markdown parse --help
+mal-markdown highlight --help
 mal-markdown render --help
 ```
 

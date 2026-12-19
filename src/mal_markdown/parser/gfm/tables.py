@@ -42,6 +42,8 @@ class _RowMap:
         for column, part in enumerate(self.cells[:width]):
             if part.end:
                 fragment = syntax.bind((table, row, column), (part,))
+                if row == 0:
+                    fragment.record('table.header', 0, part.end)
                 for pos in part.compressed:
                     fragment.record('escape', pos, pos + 1)
 

@@ -1,9 +1,10 @@
 """Optional parser-side captures. All output offsets slice the original Python str."""
 from bisect import bisect_left, bisect_right
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 import re
 from typing import Literal
 
+from ..nodes.base import require_string
 from .source import LineScanner
 
 
@@ -14,6 +15,8 @@ class Capture:
     end: int
     kind: str
     role: Literal['marker', 'content']
+    # Unclipped local bounds distinguish nesting on continuation lines.
+    local: tuple[int, int] = field(default=(0, 0), compare=False, repr=False)
 
 
 @dataclass(frozen=True, slots=True)
@@ -41,6 +44,7 @@ class Fragment:
 
     def record(self, kind: str, start: int, end: int,
                role: Literal['marker', 'content'] = 'content') -> None:
+        bounds = (start, -end)
         index = bisect_right(self.segments, start, key=lambda part: part.end)
         while index < len(self.segments):
             part = self.segments[index]
@@ -48,7 +52,8 @@ class Fragment:
                 break
             left, right = max(start, part.start), min(end, part.end)
             if left < right:
-                self.captures.append(Capture(part.offset(left), part.offset(right), kind, role))
+                self.captures.append(Capture(part.offset(left), part.offset(right),
+                                             kind, role, bounds))
             index += 1
 
 
@@ -56,10 +61,20 @@ class Fragment:
 FragmentKey = int | tuple[int, int, int]
 
 
+def _priority(kind: str) -> int:
+    # Context encloses inline content, which in turn encloses decoded text.
+    if kind.startswith('heading.') or kind == 'table.header':
+        return 0
+    if kind in ('escape', 'entity', 'emoji', 'html', 'link.destination'):
+        return 2
+    return 1
+
+
 class SyntaxRecorder:
     """Document-local side tables, discarded when the two parsing phases finish."""
 
     def __init__(self, source: str) -> None:
+        require_string(source, 'Markdown source')
         self._bom = int(source.startswith('\ufeff'))
         # Normalized boundaries immediately after each collapsed CRLF.
         # Lone CR and NUL replacement preserve the number of code points.
@@ -81,12 +96,28 @@ class SyntaxRecorder:
         if start < end:
             self.captures.append(Capture(start, end, kind, 'marker'))
 
+    def content(self, kind: str, start: int, end: int) -> None:
+        """Record a single-line body in original coordinates."""
+        if start < end:
+            self.captures.append(Capture(start, end, kind, 'content'))
+
+    def literal(self, kind: str, line: LineScanner, indent: int = 0) -> None:
+        """Exclude container prefixes, stripped indentation and synthetic padding."""
+        base = self.original(line.line.start)
+        self.content(kind, base + line.after_columns(indent).text_offset,
+                     base + len(line.raw_text))
+
     def bind(self, key: FragmentKey, segments: tuple[Segment, ...]) -> Fragment:
         fragment = Fragment(segments, self.captures)
         self.fragments[key] = fragment
         return fragment
 
     def paragraph(self, key: int, lines: list[str], starts: list[int], trim: int = 0) -> Fragment:
+        fragment = self.line_map(lines, starts, trim)
+        self.fragments[key] = fragment
+        return fragment
+
+    def line_map(self, lines: list[str], starts: list[int], trim: int = 0) -> Fragment:
         # Newlines are holes. A task marker can consume several initial lines.
         parts = []
         pos = -trim
@@ -95,9 +126,10 @@ class SyntaxRecorder:
             if end > 0:
                 parts.append(Segment(max(pos, 0), end, self.content_starts[start] - min(pos, 0)))
             pos = end + 1
-        return self.bind(key, tuple(parts))
+        return Fragment(tuple(parts), self.captures)
 
     def finish(self) -> tuple[Capture, ...]:
         # Block reclassification and definition resolution happen out of source order.
-        self.captures.sort(key=lambda c: (c.start, -c.end, c.role, c.kind))
+        self.captures.sort(key=lambda c: (c.start, -c.end, c.role, c.local,
+                                          _priority(c.kind), c.kind))
         return tuple(self.captures)

@@ -85,6 +85,8 @@ class HtmlBlockRule:
             return False
         frame = HtmlFrame(line.line.start, line.line.start, kind=kind)
         state.begin(self, frame, context)
+        if context._syntax is not None:
+            context._syntax.literal('html', line)
         state.consume(line.line.text + "\n")
         if ends_on_line(kind, line.line.text, context.spec):
             state.close(context)
@@ -95,6 +97,8 @@ class HtmlBlockRule:
         line = state.line
         if frame.kind in (6, 7) and line.blank:
             return Continuation.NO_MATCH
+        if context._syntax is not None:
+            context._syntax.literal('html', line)
         state.consume(line.line.text + "\n")
         if ends_on_line(frame.kind, line.line.text, context.spec):
             return Continuation.CLOSE_CONSUMED

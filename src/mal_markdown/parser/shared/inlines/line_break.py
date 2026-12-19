@@ -28,6 +28,8 @@ class LineBreakRule:
             hard = text[start:newline].endswith('  ')
         else:
             return False
+        if hard and state.syntax is not None:
+            state.syntax.record('hard_break', start, newline, 'marker')
         after = _HORIZONTAL.match(text, newline + 1)
         assert after is not None
         state.emit(HardBreak() if hard else SoftBreak(), after.end())
