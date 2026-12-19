@@ -80,6 +80,8 @@ class HtmlInlineRule:
         end = html_inline_end(scanner, start, gfm=gfm)
         if end is None:
             return False
+        if state.syntax is not None:
+            state.syntax.record('html', start, end)
         raw = scanner.text[start:end]
         state.emit(HtmlInline(raw, tagfilter=gfm_html.needs_filter(raw) if gfm else None), end)
         return True

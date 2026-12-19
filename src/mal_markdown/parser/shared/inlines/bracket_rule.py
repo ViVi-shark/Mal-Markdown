@@ -28,14 +28,24 @@ class BracketRule:
         if opening is None:
             return False
         state.brackets.pop()
-        target = (resolve_target(scanner, start, opening, context.references)
+        target = (resolve_target(scanner, start, opening, context.references, state.syntax)
                   if state.brackets.active(opening) else None)
         if target is None:
             # The closing bracket was recognized but no resource formed.
             state.add_text(']', start + 1)
             return True
+        if (syntax := state.syntax) is not None:
+            syntax.record('link', opening.position, opening.label_start, 'marker')
+            syntax.record('image.alt' if opening.image else 'link.text', opening.label_start,
+                          start)
+            syntax.record('link', start, start + 1, 'marker')
+            if target.end > start + 1:
+                syntax.record('link', start + 1, start + 2, 'marker')
+                if text[start + 1] == '[':
+                    syntax.record('link.label', start + 2, target.end - 1)
+                syntax.record('link', target.end - 1, target.end, 'marker')
         state.flush_text()
-        state.delimiters.process(state.sequence, bottom=opening.position)
+        state.delimiters.process(state.sequence, bottom=opening.position, syntax=state.syntax)
         children = state.sequence.take_between(opening.token, state.sequence.tail)
         assert isinstance(opening.token.node, Text)
         opening.token.node = resource_node(

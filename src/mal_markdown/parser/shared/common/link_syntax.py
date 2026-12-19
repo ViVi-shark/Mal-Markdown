@@ -3,6 +3,24 @@ import string
 import re
 from array import array
 
+from ..._syntax import Fragment
+
+
+def record_target(fragment: Fragment, text: str, begin: int, end: int,
+                  title: tuple[int, int] | None = None) -> None:
+    """Record accepted destination and title lexemes before decoding."""
+    if begin < end and text[begin] == '<':
+        fragment.record('link', begin, begin + 1, 'marker')
+        fragment.record('link', end - 1, end, 'marker')
+        begin += 1
+        end -= 1
+    fragment.record('link.destination', begin, end)
+    if title is not None:
+        left, right = title
+        fragment.record('link', left, left + 1, 'marker')
+        fragment.record('link.title', left + 1, right - 1)
+        fragment.record('link', right - 1, right, 'marker')
+
 
 def escaped(text: str, i: int) -> bool:
     return text[i] == '\\' and i + 1 < len(text) and text[i + 1] in string.punctuation

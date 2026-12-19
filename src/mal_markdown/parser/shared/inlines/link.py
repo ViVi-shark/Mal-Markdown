@@ -2,8 +2,9 @@
 import re
 from dataclasses import dataclass
 
+from ..._syntax import Fragment
 from ..common.escapes import decode_escapes_and_entities
-from ..common.link_syntax import scan_destination, scan_label, scan_title
+from ..common.link_syntax import record_target, scan_destination, scan_label, scan_title
 from ..common.references import ReferenceDefinition, ReferenceMap
 from .bracket import Bracket
 from .scanner import InlineScanner
@@ -18,7 +19,8 @@ class LinkTarget:
     end: int
 
 
-def scan_inline_target(scanner: InlineScanner, start: int) -> LinkTarget | None:
+def scan_inline_target(scanner: InlineScanner, start: int,
+                       syntax: Fragment | None = None) -> LinkTarget | None:
     text = scanner.text
     if text[start:start+1] != '(':
         return None
@@ -44,6 +46,8 @@ def scan_inline_target(scanner: InlineScanner, start: int) -> LinkTarget | None:
     for raw_start, raw_end, end in candidates:
         pos = space(text, end)
         if text[pos:pos+1] == ')':
+            if syntax is not None:
+                record_target(syntax, text, min(begin, end), end)
             destination_text = decode_escapes_and_entities(text[raw_start:raw_end])
             return LinkTarget(ReferenceDefinition(destination_text), pos + 1)
         if pos == end:
@@ -53,6 +57,8 @@ def scan_inline_target(scanner: InlineScanner, start: int) -> LinkTarget | None:
             continue
         close = space(text, title[1])
         if text[close:close+1] == ')':
+            if syntax is not None:
+                record_target(syntax, text, min(begin, end), end, (pos, title[1]))
             definition = ReferenceDefinition(
                 decode_escapes_and_entities(text[raw_start:raw_end]),
                 decode_escapes_and_entities(title[0]),
@@ -63,10 +69,11 @@ def scan_inline_target(scanner: InlineScanner, start: int) -> LinkTarget | None:
 
 def resolve_target(
     scanner: InlineScanner, close: int, opening: Bracket, references: ReferenceMap,
+    syntax: Fragment | None = None,
 ) -> LinkTarget | None:
     text = scanner.text
     end = close + 1
-    inline = scan_inline_target(scanner, end)
+    inline = scan_inline_target(scanner, end, syntax)
     if inline is not None:
         return inline
     # A syntactically valid full label suppresses shortcut fallback, even when

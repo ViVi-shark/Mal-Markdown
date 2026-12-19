@@ -76,12 +76,30 @@ assert html == "<p><s>下書き</s> <strong>確定</strong></p>"
 出力仕様が扱えないノードは、既定で警告を出して子ごと除外します。除外を許容しない場合は `unsupported="error"` を指定してください。
 Markdown に含まれる生 HTML は既定で除去します。
 
+## シンタックスハイライト
+
+`highlight` は、原文のどの範囲にどの構文があるかを返します。配色は利用側で指定できます。
+
+```python
+from mal_markdown import highlight
+
+source = "# **猫🐈**"
+spans = highlight(source)
+assert source[spans[2].start:spans[2].end] == "猫🐈"
+assert spans[2].tags == ("markup.heading.1", "markup.strong")
+```
+
+プレビューにも使う場合は、`analyze` で意味 AST とハイライト範囲を一度に取得できます。
+エディターでは `start` と `end` で表示範囲を指定できます。文書を繰り返し編集する場合は、
+[HighlightSession](docs/highlight.md) で変更のないインライン入力の解析結果を再利用できます。
+
 ## コマンドライン
 
-`parse` は AST を JSON で出力し、`render` は HTML を出力します。入力ファイルや出力先を省略すると、標準入力・標準出力を使います。
+`parse` は AST を、`highlight` は原文の構文範囲を JSON で出力します。`render` は HTML を出力します。入力ファイルや出力先を省略すると、標準入力・標準出力を使います。
 
 ```sh
 mal-markdown parse --pretty --line-numbers document.md -o document.json
+mal-markdown highlight --spec gfm-on-github document.md -o highlights.json
 mal-markdown render --fragment --parse-spec gfm --spec gfm document.md
 mal-markdown render --full --title "案内" --pretty document.md -o page.html
 ```
@@ -91,6 +109,7 @@ mal-markdown render --full --title "案内" --pretty document.md -o page.html
 | 目的 | 参照先 |
 |---|---|
 | Python で文書や断片を解析する | [パーサー](docs/parse.md) ・ [仕様の選択](docs/specs.md) ・ [GFM on GitHub](docs/gfm-on-github.md) |
+| エディターで原文を色分けする | [シンタックスハイライト](docs/highlight.md) ・ [JSON Schema](docs/highlight_schema.json) |
 | 見出しと本文をたどる | [セクション](docs/sections.md) |
 | ブロック・インラインの型や JSON の項目を調べる | [AST ノード一覧と JSON 出力](docs/json_schema.md) ・ [JSON Schema](docs/json_schema.json) |
 | ファイルに JSON を順次書き込む | [ストリーミング出力](docs/streaming-json.md) |

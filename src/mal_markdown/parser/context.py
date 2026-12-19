@@ -4,6 +4,7 @@ from dataclasses import dataclass, field
 import re
 
 from ..nodes import LinkDefinition
+from ._syntax import SyntaxRecorder
 from .spec import MarkdownSpec, normalize_spec
 from .shared.common.references import ReferenceMap
 
@@ -23,6 +24,7 @@ class ParseContext:
     line_numbers: bool = field(default=False, kw_only=True)
     footnotes: dict[str, str] = field(default_factory=dict, init=False, repr=False)
     link_definitions: list[LinkDefinition] = field(default_factory=list, init=False, repr=False)
+    _syntax: SyntaxRecorder | None = field(default=None, init=False, repr=False, compare=False)
     _starts: list[int] = field(default_factory=list, init=False, repr=False)
 
     def __post_init__(self) -> None:

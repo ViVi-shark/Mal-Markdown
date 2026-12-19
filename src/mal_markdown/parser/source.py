@@ -62,6 +62,11 @@ class SourceLine:
         object.__setattr__(self, 'column', column)
 
     @property
+    def text_offset(self) -> int:
+        """Offset of the first real character of this view in the physical line."""
+        return self._offset
+
+    @property
     def text(self) -> str:
         return ' ' * self._padding + self._buffer.text[self._offset:]
 

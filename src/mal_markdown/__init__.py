@@ -3,6 +3,12 @@ from importlib import import_module
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
+    from ._highlight import (
+        Analysis as Analysis, HighlightSpan as HighlightSpan, analyze as analyze,
+        HighlightSession as HighlightSession,
+        highlight as highlight, convert_offsets as convert_offsets,
+    )
+    from ._highlight_json import highlight_json as highlight_json
     from ._render import render as render
     from .renderers import (
         MathRenderer as MathRenderer, code_math as code_math,
@@ -23,6 +29,10 @@ if TYPE_CHECKING:
     from .serializers import JsonSerializer as JsonSerializer
 
 _EXPORTS = {
+    'HighlightSession': '._highlight',
+    'Analysis': '._highlight', 'HighlightSpan': '._highlight', 'analyze': '._highlight',
+    'highlight': '._highlight', 'convert_offsets': '._highlight',
+    'highlight_json': '._highlight_json',
     'MathRenderer': '.renderers', 'code_math': '.renderers',
     'UnsupportedPolicy': '.renderers', 'UnsupportedNodeError': '.renderers',
     'UnsupportedNodeWarning': '.renderers',
@@ -37,6 +47,8 @@ _EXPORTS = {
 }
 
 __all__ = [
+    'HighlightSession',
+    'Analysis', 'HighlightSpan', 'analyze', 'highlight', 'convert_offsets', 'highlight_json',
     'MathRenderer', 'code_math',
     'UnsupportedPolicy', 'UnsupportedNodeError', 'UnsupportedNodeWarning',
     'render', 'render_html', 'HtmlRenderer', 'RenderSpec',

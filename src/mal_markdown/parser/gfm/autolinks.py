@@ -90,6 +90,8 @@ class ExtendedAutolinkRule:
         if target is None:
             return False
         end, prefix = target
+        if state.syntax is not None:
+            state.syntax.record('link.destination', start, end)
         label = text[start:end]
         state.emit(Link(contents=(Text(label),), destination=prefix + label), end)
         return True

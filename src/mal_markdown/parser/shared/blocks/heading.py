@@ -2,6 +2,7 @@
 
 import re
 
+from ..._syntax import Segment
 from ...context import ParseContext
 from ....nodes import SourceSpan
 from ...source import LineScanner
@@ -23,12 +24,22 @@ class AtxHeadingRule:
         match = atx_match(state.line)
         if match is None:
             return False
-        raw = match[2].rstrip(" \t")
-        without_hashes = raw.rstrip("#")
-        if without_hashes != raw and without_hashes.endswith((" ", "\t")):
-            raw = without_hashes
-        raw = raw.strip(" \t")
-        state.emit(RawHeading(raw, len(match[1]), state.line_span), context)
+        level = len(match[1])
+        body = match[2].rstrip(" \t")
+        without_hashes = body.rstrip("#")
+        closing = without_hashes != body and without_hashes.endswith((" ", "\t"))
+        title = without_hashes if closing else body
+        raw = title.strip(" \t")
+        if (syntax := context._syntax) is not None:
+            start = syntax.content_start(state.line)
+            content = start + level
+            syntax.marker('heading', start, content)
+            if closing:
+                syntax.marker('heading', content + len(title), content + len(body))
+            content += len(title) - len(title.lstrip(" \t"))
+            fragment = syntax.bind(state.line.line.start, (Segment(0, len(raw), content),), raw)
+            fragment.record(f'heading.{level}', 0, len(raw))
+        state.emit(RawHeading(raw, level, state.line_span), context)
         return True
 
     def try_continue(self, state: BlockState, frame: Frame, context: ParseContext) -> Continuation:
@@ -51,8 +62,14 @@ def try_setext(state: BlockState, context: ParseContext) -> bool:
     if not frame.lines:
         state.frame = state.rule = None
         return False
-    state.blocks.append(RawHeading(paragraph_raw(frame), 1 if match[1][0] == "=" else 2,
-                                   SourceSpan(frame.start, state.line.line.end)))
+    raw = paragraph_raw(frame)
+    level = 1 if match[1][0] == "=" else 2
+    if (syntax := context._syntax) is not None:
+        start = syntax.content_start(state.line)
+        syntax.marker('heading', start, start + len(match[1]))
+        fragment = syntax.paragraph(frame.start, frame.lines, frame.line_starts, raw)
+        fragment.record(f'heading.{level}', 0, len(raw))
+    state.blocks.append(RawHeading(raw, level, SourceSpan(frame.start, state.line.line.end)))
     state.frame = state.rule = None
     state.advance()
     return True
