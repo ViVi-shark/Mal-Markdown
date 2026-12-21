@@ -1,0 +1,594 @@
+[
+  {
+    "id": "plain",
+    "group": "base",
+    "markdown": "Hello *world* and **book**.\n",
+    "options": {}
+  },
+  {
+    "id": "list",
+    "group": "base",
+    "markdown": "1. first\n2. second\n\n- [x] done\n- [ ] todo",
+    "options": {}
+  },
+  {
+    "id": "strikethrough",
+    "group": "base",
+    "markdown": "~one~ ~~two~~ ~~~three~~~",
+    "options": {}
+  },
+  {
+    "id": "autolinks",
+    "group": "base",
+    "markdown": "www.example.com https://example.org a@example.net",
+    "options": {}
+  },
+  {
+    "id": "table-align",
+    "group": "table",
+    "markdown": "| A | B | C |\n| :-- | :-: | --: |\n| x | y | z |",
+    "options": {}
+  },
+  {
+    "id": "table-class",
+    "group": "table",
+    "markdown": "| A | B |\n| :- | -: |\n| a | b |",
+    "options": {
+      "table": {
+        "cell": "align-class"
+      }
+    }
+  },
+  {
+    "id": "table-extra",
+    "group": "table",
+    "markdown": "a | b\n-- | --\n1 | 2 | 3\nx",
+    "options": {}
+  },
+  {
+    "id": "table-ruby",
+    "group": "table",
+    "markdown": "word | meaning\n--- | ---\n{漢字\\|かんじ} | text",
+    "options": {}
+  },
+  {
+    "id": "gfm-tagfilter",
+    "group": "base",
+    "markdown": "<script>alert(1)</script>\n\n<iframe src=\"about:blank\"></iframe>",
+    "options": {}
+  },
+  {
+    "id": "github-only",
+    "group": "base",
+    "markdown": "> [!NOTE]\n> :smile:\n\n:shipit:",
+    "options": {}
+  },
+  {
+    "id": "cjk-emphasis",
+    "group": "base",
+    "markdown": "日本語**太字**です。\n単語*強調*続き。\nあ_い_う",
+    "options": {}
+  },
+  {
+    "id": "link-reference",
+    "group": "base",
+    "markdown": "[ref][a]\n\n[a]: /target \"title\"",
+    "options": {}
+  },
+  {
+    "id": "heading",
+    "group": "section",
+    "markdown": "# Chapter\n\nText\n\n## Details\n\n# Chapter",
+    "options": {}
+  },
+  {
+    "id": "skip-heading",
+    "group": "section",
+    "markdown": "# A\n\n### C\n\n## B\n\ntext",
+    "options": {}
+  },
+  {
+    "id": "section-close",
+    "group": "section",
+    "markdown": "# A\n\n## B\n\n### C\n\n##\n\nOutside",
+    "options": {}
+  },
+  {
+    "id": "standalone-heading",
+    "group": "section",
+    "markdown": "# A\n\n## B {.standalone} ##\n\ntext\n\n> # Quoted",
+    "options": {}
+  },
+  {
+    "id": "slug-collision",
+    "group": "section",
+    "markdown": "# A B\n\n# A B\n\n# 日本語！\n\n# A-B {#a-b}\n\n# A B",
+    "options": {}
+  },
+  {
+    "id": "ruby",
+    "group": "ruby",
+    "markdown": "{漢字|かんじ} and {a\\|b|c}",
+    "options": {}
+  },
+  {
+    "id": "ruby-format",
+    "group": "ruby",
+    "markdown": "{**word**|*reading*} and [{字|じ}](./a)",
+    "options": {}
+  },
+  {
+    "id": "ruby-invalid",
+    "group": "ruby",
+    "markdown": "{a|} {|b} {a|b|c} {unclosed|x",
+    "options": {}
+  },
+  {
+    "id": "ruby-newline",
+    "group": "ruby",
+    "markdown": "{語\n句|ごく}\n\n{a|b\nc}",
+    "options": {}
+  },
+  {
+    "id": "ruby-code",
+    "group": "ruby",
+    "markdown": "`{a|b}` \\{a|b} {a|b}",
+    "options": {}
+  },
+  {
+    "id": "attr-heading",
+    "group": "attribute",
+    "markdown": "# Heading {#foo}",
+    "options": {},
+    "upstream": "packages/vfm/tests/attr.test.ts — Heading with attributes",
+    "upstream_html": "<section class=\"level1\"><h1 id=\"foo\">Heading</h1></section>"
+  },
+  {
+    "id": "attr-next-line",
+    "group": "attribute",
+    "markdown": "# Heading\n{#foo}",
+    "options": {},
+    "upstream": "packages/vfm/tests/attr.test.ts — Heading with attributes, specification by line break",
+    "upstream_html": "<section class=\"level1\"><h1 id=\"foo\">Heading</h1></section>"
+  },
+  {
+    "id": "attr-inline",
+    "group": "attribute",
+    "markdown": "[link](./a){#link .x data-key=\"A B\"} and *em*{.stronger}",
+    "options": {}
+  },
+  {
+    "id": "attr-code",
+    "group": "attribute",
+    "markdown": "`literal`{.inline} **text**{.bold}",
+    "options": {}
+  },
+  {
+    "id": "attr-malformed",
+    "group": "attribute",
+    "markdown": "# A {#a\n\ntext {.foo} {#}",
+    "options": {}
+  },
+  {
+    "id": "attr-dangerous",
+    "group": "attribute",
+    "markdown": "[text](./a){onclick=\"example()\" title=\"&lt;x&gt;\"}",
+    "options": {}
+  },
+  {
+    "id": "image-caption",
+    "group": "figure",
+    "markdown": "![caption](./img.png)",
+    "options": {},
+    "upstream": "packages/vfm/tests/figure.test.ts — simple figure output",
+    "upstream_html": "<figure><img src=\"./img.png\" alt=\"caption\"><figcaption aria-hidden=\"true\">caption</figcaption></figure>"
+  },
+  {
+    "id": "image-comment",
+    "group": "figure",
+    "markdown": "![caption](./img.png)<!-- comment -->",
+    "options": {},
+    "upstream": "packages/vfm/tests/figure.test.ts — adjacent HTML comment does not suppress figure and is kept right after the img",
+    "upstream_html": "<figure><img src=\"./img.png\" alt=\"caption\"><!-- comment --><figcaption aria-hidden=\"true\">caption</figcaption></figure>"
+  },
+  {
+    "id": "image-inline",
+    "group": "figure",
+    "markdown": "Text ![caption](./img.png \"title\") end.",
+    "options": {}
+  },
+  {
+    "id": "image-empty-paragraph",
+    "group": "figure",
+    "markdown": "![](./image.svg)",
+    "options": {
+      "captionlessImagePolicy": "paragraph"
+    }
+  },
+  {
+    "id": "image-empty-figure",
+    "group": "figure",
+    "markdown": "![](./image.svg)",
+    "options": {
+      "captionlessImagePolicy": "figure"
+    }
+  },
+  {
+    "id": "image-empty-figure-with-figcaption",
+    "group": "figure",
+    "markdown": "![](./image.svg)",
+    "options": {
+      "captionlessImagePolicy": "figure-with-figcaption"
+    }
+  },
+  {
+    "id": "image-caption-first",
+    "group": "figure",
+    "markdown": "![caption](./img.png){#fig}",
+    "options": {
+      "imgFigcaptionOrder": "figcaption-img",
+      "assignIdToFigcaption": true
+    }
+  },
+  {
+    "id": "image-caption-markdown",
+    "group": "figure",
+    "markdown": "![**Figure** {字|じ} $x$](./img.png)",
+    "options": {
+      "parseFigcaptionAsInline": true
+    }
+  },
+  {
+    "id": "image-multiple",
+    "group": "figure",
+    "markdown": "![one](./a.png) ![two](./b.png)",
+    "options": {}
+  },
+  {
+    "id": "code-plain",
+    "group": "code",
+    "markdown": "```js\nconst x = 1\n```",
+    "options": {}
+  },
+  {
+    "id": "code-colon",
+    "group": "code",
+    "markdown": "```js:example.js\nconst x = 1\n```",
+    "options": {}
+  },
+  {
+    "id": "code-title",
+    "group": "code",
+    "markdown": "```js title=\"example file.js\"\nconst x = 1\n```",
+    "options": {}
+  },
+  {
+    "id": "code-unknown",
+    "group": "code",
+    "markdown": "```unknown:x\n<unsafe>&\n```",
+    "options": {}
+  },
+  {
+    "id": "footnote",
+    "group": "footnote",
+    "markdown": "A[^n]. Again[^n]. Missing[^u].\n\n[^n]: **note**",
+    "options": {}
+  },
+  {
+    "id": "inline-footnote",
+    "group": "footnote",
+    "markdown": "Text^[A *note*] then another^[B].",
+    "options": {}
+  },
+  {
+    "id": "footnote-unicode",
+    "group": "footnote",
+    "markdown": "参照[^資料]と[^a b]。\n\n[^資料]: 日本語\n[^a b]: spaced",
+    "options": {}
+  },
+  {
+    "id": "footnote-nested",
+    "group": "footnote",
+    "markdown": "Text[^a].\n\n[^a]: Para\n\n    Next paragraph\n\n    - list",
+    "options": {}
+  },
+  {
+    "id": "footnote-pandoc",
+    "group": "footnote",
+    "markdown": "A[^x] and B[^x].\n\n[^x]: Note.",
+    "options": {
+      "footnote": "pandoc"
+    }
+  },
+  {
+    "id": "footnote-dpub",
+    "group": "footnote",
+    "markdown": "A[^x] and B[^x].\n\n[^x]: Note.",
+    "options": {
+      "footnote": "dpub"
+    }
+  },
+  {
+    "id": "footnote-gcpm",
+    "group": "footnote",
+    "markdown": "A[^x] and B[^x].\n\n[^x]: Note.",
+    "options": {
+      "footnote": "gcpm"
+    }
+  },
+  {
+    "id": "math",
+    "group": "math",
+    "markdown": "inline $x^2$.\n\n$$\nx + y\n$$",
+    "options": {}
+  },
+  {
+    "id": "math-midline",
+    "group": "math",
+    "markdown": "text $$x$$ after\n\n$multi\nline$",
+    "options": {}
+  },
+  {
+    "id": "math-boundaries",
+    "group": "math",
+    "markdown": "$ x$ $x $ $x$5 $x\\$y$ $x$$",
+    "options": {}
+  },
+  {
+    "id": "math-code",
+    "group": "math",
+    "markdown": "`$x$`\n\n```math\nx\n```",
+    "options": {}
+  },
+  {
+    "id": "math-disabled",
+    "group": "math",
+    "markdown": "$x$ and $$y$$",
+    "options": {
+      "math": false
+    }
+  },
+  {
+    "id": "mathml",
+    "group": "math",
+    "markdown": "$x^2$\n\n$$x+y$$",
+    "options": {
+      "mathRenderer": "mathml"
+    }
+  },
+  {
+    "id": "line-break-default",
+    "group": "break",
+    "markdown": "a\nb  \nc\\\nd",
+    "options": {}
+  },
+  {
+    "id": "line-break-option",
+    "group": "break",
+    "markdown": "a\nb  \nc\\\nd",
+    "options": {
+      "hardLineBreaks": true
+    }
+  },
+  {
+    "id": "html-raw",
+    "group": "html",
+    "markdown": "<div class=\"note\">\n**bold**\n</div>",
+    "options": {}
+  },
+  {
+    "id": "html-blank",
+    "group": "html",
+    "markdown": "<div class=\"note\">\n\n**bold**\n\n</div>",
+    "options": {}
+  },
+  {
+    "id": "html-inline",
+    "group": "html",
+    "markdown": "<span>*em*</span>\n\n<pre>\n*x*\n</pre>",
+    "options": {}
+  },
+  {
+    "id": "toc",
+    "group": "toc",
+    "markdown": "[[toc]]\n\n# Title\n\n## Chapter\n\n### Part",
+    "options": {}
+  },
+  {
+    "id": "unknown-shortcode",
+    "group": "toc",
+    "markdown": "[[unknown]]\n\nText",
+    "options": {}
+  },
+  {
+    "id": "rewrite-default",
+    "group": "link",
+    "markdown": "[a](./a.md) [b](../b.md#section) [c](https://example.org/c.md)",
+    "options": {}
+  },
+  {
+    "id": "rewrite-option",
+    "group": "link",
+    "markdown": "[a](./a.md) [b](../b.md#section) [c](https://example.org/c.md)",
+    "options": {
+      "rewriteRelativeHrefExtensions": true
+    }
+  },
+  {
+    "id": "rewrite-upstream",
+    "group": "link",
+    "markdown": "[sibling](./sibling.md)",
+    "options": {
+      "rewriteRelativeHrefExtensions": true
+    },
+    "upstream": "packages/vfm/tests/rewrite-relative-href-extensions.test.ts — E2E: relative *.md link is rewritten to *.html through the full pipeline",
+    "upstream_html": "<p><a href=\"./sibling.html\">sibling</a></p>"
+  },
+  {
+    "id": "metadata-fragment",
+    "group": "metadata",
+    "markdown": "---\ntitle: A book\ntags: [one, two]\n---\n# Body",
+    "options": {}
+  },
+  {
+    "id": "metadata-full",
+    "group": "metadata",
+    "markdown": "---\ntitle: A book\nlang: ja\nclass: book\ndir: rtl\nid: chapter\nhtml: {class: html-class}\nbody: {class: body-class}\nmeta: [{name: author, content: A}]\nlink: [{rel: stylesheet, href: book.css}]\n---\n# Body",
+    "options": {
+      "partial": false
+    }
+  },
+  {
+    "id": "metadata-title-option",
+    "group": "metadata",
+    "markdown": "---\ntitle: YAML title\nlang: ja\n---\n# Heading",
+    "options": {
+      "partial": false,
+      "title": "Option title",
+      "language": "en"
+    }
+  },
+  {
+    "id": "metadata-math-option",
+    "group": "metadata",
+    "markdown": "---\nvfm:\n  math: false\n  hardLineBreaks: true\n---\n$x$\nnext",
+    "options": {
+      "math": true,
+      "hardLineBreaks": false
+    }
+  },
+  {
+    "id": "metadata-invalid-option",
+    "group": "metadata",
+    "markdown": "---\nvfm:\n  math: nope\n  hardLineBreaks: true\n---\n$x$\nnext",
+    "options": {}
+  },
+  {
+    "id": "metadata-yaml-types",
+    "group": "metadata",
+    "markdown": "---\nword: hello\nyes: yes\nnumber: 012\nhex: 0x10\nboolean: true\nnullValue: null\ndate: 2026-01-01\n---\n# Body",
+    "options": {
+      "partial": false
+    }
+  },
+  {
+    "id": "metadata-invalid",
+    "group": "metadata",
+    "markdown": "---\na: [\n---\n# Body",
+    "options": {},
+    "expected_error": "YAMLException"
+  },
+  {
+    "id": "metadata-duplicate",
+    "group": "metadata",
+    "markdown": "---\na: 1\na: 2\n---\n# Body",
+    "options": {},
+    "expected_error": "YAMLException"
+  },
+  {
+    "id": "metadata-empty",
+    "group": "metadata",
+    "markdown": "---\n---\n# Body",
+    "options": {}
+  },
+  {
+    "id": "metadata-scalar",
+    "group": "metadata",
+    "markdown": "---\nplain\n---\n# Body",
+    "options": {}
+  },
+  {
+    "id": "metadata-unclosed",
+    "group": "metadata",
+    "markdown": "---\ntitle: Sample\n# Body",
+    "options": {}
+  },
+  {
+    "id": "metadata-not-start",
+    "group": "metadata",
+    "markdown": "\n---\ntitle: Sample\n---\n# Body",
+    "options": {}
+  },
+  {
+    "id": "metadata-bom-crlf",
+    "group": "metadata",
+    "markdown": "﻿---\r\ntitle: Sample\r\n---\r\n# Body",
+    "options": {}
+  },
+  {
+    "id": "metadata-script",
+    "group": "metadata",
+    "markdown": "---\nscript: [{src: example.js}]\nbase: {href: ./}\n---\n# Body",
+    "options": {
+      "partial": false
+    }
+  },
+  {
+    "id": "doc-ruby",
+    "group": "ruby",
+    "markdown": "This is {Ruby|ルビ}",
+    "options": {},
+    "upstream": "docs/ja/vfm.md — ルビ (Ruby)"
+  },
+  {
+    "id": "doc-ruby-escape",
+    "group": "ruby",
+    "markdown": "{a\\|b|c}",
+    "options": {},
+    "upstream": "docs/ja/vfm.md — ルビにおけるパイプのエスケープ"
+  },
+  {
+    "id": "doc-code-caption",
+    "group": "code",
+    "markdown": "```javascript:app.js\nfunction main() {}\n```",
+    "options": {},
+    "upstream": "docs/ja/vfm.md — キャプションをつける"
+  },
+  {
+    "id": "doc-math",
+    "group": "math",
+    "markdown": "inline:$x = y$\n\ndisplay: $$1 + 1 = 2$$",
+    "options": {},
+    "upstream": "docs/ja/vfm.md — 数式 (Math equation)"
+  },
+  {
+    "id": "doc-section",
+    "group": "section",
+    "markdown": "# Plain\n\n# Introduction {#intro}\n\n# Welcome {.title}\n\n# Level 1\n\n## Level 2\n\n### Level 3\n\n##\n\nLevel 2 was ended by `##`.\n\n## Not Sectionize {.just-a-heading} ##\n\n> # Not Sectionize in Blockquote",
+    "options": {},
+    "upstream": "docs/ja/vfm.md — セクション分け (Sectionization)"
+  },
+  {
+    "id": "toc-full",
+    "group": "toc",
+    "markdown": "[[toc]]\n\n# Title\n\n## Chapter",
+    "options": {
+      "partial": false
+    }
+  },
+  {
+    "id": "metadata-indent",
+    "group": "metadata",
+    "markdown": " ---\ntitle: Sample\n---\n# Body",
+    "options": {}
+  },
+  {
+    "id": "metadata-trailing",
+    "group": "metadata",
+    "markdown": "--- \t\ntitle: Sample\n--- \t\n# Body",
+    "options": {}
+  },
+  {
+    "id": "metadata-yaml-core",
+    "group": "metadata",
+    "markdown": "---\nzero: 012\nboolean: True\nhex: 0x10\ninfinity: .inf\nword: hello\n---\n# Body",
+    "options": {},
+    "custom_keys": [
+      "zero",
+      "boolean",
+      "hex",
+      "infinity",
+      "word"
+    ]
+  }
+]
