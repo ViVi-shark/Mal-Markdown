@@ -1,7 +1,10 @@
 """GitHub site extensions, with fresh reference state for every rendering."""
+from collections.abc import Mapping
+
+from ...nodes.front_matter import YamlValue
 from ...nodes import (
     Alert, Document, Emoji, FootnoteDefinition, FootnoteReference, InlineMath, InlineNode,
-    Link, MathBlock, Node,
+    Link, MathBlock, Node, YamlFrontMatter,
 )
 from ...nodes.base import require_string
 from ..commonmark.html import Parts
@@ -20,7 +23,9 @@ def _emoji(name: str) -> str:
 class GitHubOutput(GfmOutput):
     capabilities = Capabilities(
         containers=GfmOutput.capabilities.containers + (Alert, FootnoteDefinition),
-        leaves=GfmOutput.capabilities.leaves + (Emoji, FootnoteReference, InlineMath, MathBlock),
+        leaves=GfmOutput.capabilities.leaves + (
+            Emoji, FootnoteReference, InlineMath, MathBlock, YamlFrontMatter,
+        ),
         tasks=True,
     )
 
@@ -59,7 +64,40 @@ class GitHubOutput(GfmOutput):
         attr = self.location(node)
         return f'<sup{attr}><a href="#fn-{number}"{attr}>{number}</a></sup>'
 
+    def metadata(self, value: YamlValue, depth: int, attr: str = '') -> Parts:
+        """Mappings use one row per key. Sequences occupy a single nested row."""
+        if not isinstance(value, (Mapping, tuple)):
+            if isinstance(value, bool):
+                yield 'true' if value else 'false'
+            elif value is not None:
+                yield escaped(str(value))
+            return
+        if not value:
+            return
+        pad, row = self.indent(depth), self.indent(depth + 2)
+        cell = self.indent(depth + 3)
+        group = self.indent(depth + 1)
+        yield f'<table{attr}>{self.nl}{group}<tbody>{self.nl}'
+        if isinstance(value, Mapping):
+            for key, child in value.items():
+                yield f'{row}<tr>{self.nl}{cell}<th>{escaped(key)}</th>{self.nl}{cell}<td>'
+                yield from self.metadata(child, depth + 3)
+                yield f'</td>{self.nl}{row}</tr>{self.nl}'
+        else:
+            yield f'{row}<tr>{self.nl}'
+            for child in value:
+                yield f'{cell}<td>'
+                yield from self.metadata(child, depth + 3)
+                yield f'</td>{self.nl}'
+            yield f'{row}</tr>{self.nl}'
+        yield f'{group}</tbody>{self.nl}{pad}</table>'
+
     def body(self, document: Document, depth: int) -> Parts:
+        metadata = document.front_matter
+        if metadata is not None and metadata.data:
+            yield self.indent(depth)
+            yield from self.metadata(metadata.data, depth, self.location(metadata))
+            yield self.nl
         for definition in document.footnotes:
             self.definitions.setdefault(definition.label.casefold(), definition)
         yield from super().body(document, depth)

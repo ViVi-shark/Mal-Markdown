@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "Mal Markdown semantic AST (draft 5)",
+  "title": "Mal Markdown semantic AST (draft 6)",
   "type": "object",
   "properties": {
     "type": {
@@ -15,6 +15,9 @@
       "items": {
         "$ref": "#/$defs/block"
       }
+    },
+    "front_matter": {
+      "$ref": "#/$defs/yaml_front_matter"
     },
     "footnotes": {
       "type": "array",
@@ -35,6 +38,30 @@
   ],
   "additionalProperties": false,
   "$defs": {
+    "yaml_front_matter": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "yaml_front_matter"
+        },
+        "text": {
+          "type": "string"
+        },
+        "data": {
+          "type": "object"
+        },
+        "line": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "type",
+        "text",
+        "data"
+      ],
+      "additionalProperties": false
+    },
     "text": {
       "type": "object",
       "properties": {

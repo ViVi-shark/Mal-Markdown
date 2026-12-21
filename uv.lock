@@ -17,7 +17,20 @@ version = "0.2.0"
 source = { editable = "." }
 dependencies = [
     { name = "jsongreipr" },
+    { name = "yamlgreipr" },
 ]
 
 [package.metadata]
-requires-dist = [{ name = "jsongreipr", specifier = "==0.1.1" }]
+requires-dist = [
+    { name = "jsongreipr", specifier = "==0.1.1" },
+    { name = "yamlgreipr", specifier = "==0.2.0" },
+]
+
+[[package]]
+name = "yamlgreipr"
+version = "0.2.0"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/77/79/d4326def005fc423974c73a16f2b599e1cd965af5902956d6e280af4b7f1/yamlgreipr-0.2.0.tar.gz", hash = "sha256:607f79b98fb3bc76b397dff5c270335e2118d2ae136a71e20e599325f0849582" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/51/e0/244e85008f9e87d265ede5919315f8b001ff19f8f7914f93fec023df6fca/yamlgreipr-0.2.0-py3-none-any.whl", hash = "sha256:6ee6025f64db50131af07b1097547555642426ba8f69a778b53ad4ec55143055", size = 42489 },
+]

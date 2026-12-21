@@ -48,11 +48,20 @@ class GitHubTests(unittest.TestCase):
         self.assertEqual(section['contents'][2], {'type': 'math_block', 'text': 'z'})
         self.assertEqual(data['footnotes'][0]['label'], '1')
 
-    def test_all_published_gfm_examples_remain_identical(self):
+    def test_published_gfm_examples_and_empty_front_matter(self):
         for case in CASES:
             with self.subTest(example=case['example']):
                 source = case['markdown']
-                self.assertEqual(parse_json(source, spec=SPEC), parse_json(source, spec='gfm'))
+                if source == '---\n---\n':
+                    self.assertEqual(parse(source, spec='gfm')['contents'],
+                                     [{'type': 'thematic_break'}] * 2)
+                    self.assertEqual(parse(source, spec=SPEC), {
+                        'type': 'root', 'contents': [],
+                        'front_matter': {'type': 'yaml_front_matter', 'text': '', 'data': {}},
+                    })
+                else:
+                    self.assertEqual(parse_json(source, spec=SPEC),
+                                     parse_json(source, spec='gfm'))
 
     def test_modes_isolated(self):
         parser = MarkdownParser(spec=SPEC)

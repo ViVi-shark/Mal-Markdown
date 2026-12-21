@@ -2,8 +2,9 @@
 
 import jsongreipr
 from typing import Protocol, TypeAlias
-from collections.abc import Iterator
+from collections.abc import Iterator, Mapping
 
+from ..nodes.front_matter import YamlValue
 from ..nodes import (
     Alert, Emoji, FootnoteDefinition, FootnoteReference, InlineMath, MathBlock,
     BlockQuote, CodeBlock, CodeSpan, Document, Emphasis, HardBreak, Heading, LinkDefinition,
@@ -11,8 +12,16 @@ from ..nodes import (
     SoftBreak, Strikethrough, StrongEmphasis, Table, TableCell, TableRow, Text, ThematicBreak,
 )
 
-JsonValue: TypeAlias = 'str | int | bool | list[JsonValue] | dict[str, JsonValue]'
+JsonValue: TypeAlias = 'str | int | float | bool | None | list[JsonValue] | dict[str, JsonValue]'
 JsonObject: TypeAlias = dict[str, JsonValue]
+
+
+def _metadata(value: YamlValue) -> JsonValue:
+    if isinstance(value, Mapping):
+        return {key: _metadata(child) for key, child in value.items()}
+    if isinstance(value, tuple):
+        return [_metadata(child) for child in value]
+    return value
 
 
 class TextWriter(Protocol):
@@ -43,6 +52,13 @@ class JsonSerializer:
         root: JsonObject = {'type': document.type}
         if document.line is not None:
             root['line'] = document.line
+        if document.front_matter is not None:
+            metadata = document.front_matter
+            fields: JsonObject = {'type': metadata.type, 'text': metadata.text,
+                                  'data': _metadata(metadata.data)}
+            if metadata.line is not None:
+                fields['line'] = metadata.line
+            root['front_matter'] = fields
         stack: list[tuple[Iterator[Node], list[JsonValue]]] = []
         for name, nodes in (('contents', document.contents),
                             ('footnotes', document.footnotes),

@@ -108,7 +108,7 @@ class MarkdownParser:
         ) for note in blocks.footnotes)
         return Document(group_sections(self._convert(blocks.contents, context)),
                         footnotes=notes, link_definitions=blocks.link_definitions,
-                        line=blocks.line)
+                        front_matter=blocks.front_matter, line=blocks.line)
 
     def _convert(self, blocks: tuple[RawBlock, ...],
                  context: ParseContext) -> tuple[BlockNode, ...]:

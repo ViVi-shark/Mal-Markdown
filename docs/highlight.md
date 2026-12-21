@@ -118,6 +118,7 @@ assert (utf8[-1].start, utf8[-1].end) == (11, 13)
 | GFM の打ち消し線 | `markup.strikethrough` | `punctuation.strikethrough` |
 | GFM の表 | `table.header` | `punctuation.table` |
 | GFM のタスク | `task.checked`、`task.unchecked` | チェックボックス全体に付与 |
+| GitHub の YAML フロントマター | Yamlgreipr の各タグに `yaml.` を付加（例 `yaml.mapping.key`、`yaml.string.plain`） | `punctuation.front_matter` |
 | GitHub の脚注 | `footnote.reference`、`footnote.definition` | `punctuation.footnote` |
 | GitHub の注意・補足ブロック | — | `alert.marker` |
 | GitHub の数式 | `math.inline`、`math.block` | `punctuation.math` |

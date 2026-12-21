@@ -19,13 +19,13 @@ JSON シリアライザーと HTML レンダラーがそれぞれ同じ文書を
 | `parser/core.py`、`parser/sections.py` | ブロックとインラインの統合、文書直下のセクション化 |
 | `parser/commonmark/` | CommonMark 固有の HTML と句読点の判定 |
 | `parser/gfm/` | GFM 固有の規則、表、タスクリスト、打ち消し線、拡張自動リンク |
-| `parser/gfm_on_github/` | 脚注、注意・補足ブロック、数式、絵文字ショートコード |
+| `parser/gfm_on_github/` | Yamlgreipr によるフロントマター解析、脚注、注意・補足ブロック、数式、絵文字ショートコード |
 | `shared/gfm.py` | 解析と出力で共有する GFM の HTML タグフィルター |
 | `serializers/` | AST の辞書化と Jsongreipr による JSON 出力 |
 | `renderers/` | 出力仕様の選択、オプションの検証、未対応ノードの診断 |
 | `renderers/commonmark/` | 文書の走査、基本要素、タイトル、エスケープ、整形 |
 | `renderers/gfm/` | 表、打ち消し線、タスク項目、タグフィルターの出力 |
-| `renderers/gfm_on_github/` | 脚注番号、注意・補足ブロック、絵文字変換、差し替え可能な数式処理 |
+| `renderers/gfm_on_github/` | メタデータの表、脚注番号、注意・補足ブロック、絵文字変換、差し替え可能な数式処理 |
 | `_highlight.py`、`_highlight_json.py` | 構文範囲から公開タグへの変換、重なりの解消、座標変換、ハイライト JSON の生成 |
 | `api.py`、`_render.py` | Markdown 文字列から各出力を得るための関数 |
 | `cli/` | 引数、UTF-8 入出力、診断、ファイルの置換 |
