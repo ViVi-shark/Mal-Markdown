@@ -169,6 +169,12 @@ class SyntaxRecorder:
         if start < end and self._visible(start, end):
             self.captures.append(Capture(start, end, kind, 'content'))
 
+    def tagged(self, prefix: str, tags: tuple[str, ...], start: int, end: int) -> None:
+        """Preserve tag order when an embedded language supplies coincident spans."""
+        if self._visible(start, end):
+            for index, tag in enumerate(tags):
+                self.captures.append(Capture(start, end, prefix + tag, 'content', (index, 0)))
+
     def literal(self, kind: str, line: LineScanner, indent: int = 0) -> None:
         """Exclude container prefixes, stripped indentation and synthetic padding."""
         base = self.original(line.line.start)

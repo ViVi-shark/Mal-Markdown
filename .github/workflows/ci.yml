@@ -57,6 +57,7 @@ jobs:
           done
           exit "$status"
   quality:
+    name: quality (${{ matrix.command }})
     strategy:
       fail-fast: false
       matrix:
@@ -64,6 +65,10 @@ jobs:
           - uvx --from ruff==0.14.10 ruff check src/mal_markdown
           - uvx --from mypy==1.19.1 --with jsongreipr==0.1.1 mypy
           - uvx --from radon==6.0.1 radon cc -s src/mal_markdown
+        # Keep the required status name stable as runtime dependencies change.
+        include:
+          - command: uvx --from mypy==1.19.1 --with jsongreipr==0.1.1 mypy
+            run: uvx --from mypy==1.19.1 --with jsongreipr==0.1.1 --with yamlgreipr==0.2.0 mypy
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -74,4 +79,4 @@ jobs:
         with:
           version: '0.10.0'
           python-version: '3.13'
-      - run: ${{ matrix.command }}
+      - run: ${{ matrix.run || matrix.command }}

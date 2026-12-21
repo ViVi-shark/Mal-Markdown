@@ -20,7 +20,9 @@ class SchemaContractTests(unittest.TestCase):
 
     def test_document_envelope(self):
         self.assertEqual(self.schema['required'], ['type', 'contents'])
-        self.assertEqual(set(self.schema['properties']), {'type', 'line', 'contents', 'footnotes', 'link_definitions'})
+        self.assertEqual(set(self.schema['properties']), {
+            'type', 'line', 'contents', 'footnotes', 'link_definitions', 'front_matter',
+        })
         self.assertFalse(self.schema['additionalProperties'])
 
     def test_all_concrete_nodes_are_defined(self):
@@ -42,7 +44,8 @@ class SchemaContractTests(unittest.TestCase):
     def test_categories(self):
         blocks = set(self.defs['block']['properties']['type']['enum'])
         inlines = set(self.defs['inline']['properties']['type']['enum'])
-        special = {'list_item', 'table_row', 'table_cell', 'footnote_definition', 'link_definition'}
+        special = {'list_item', 'table_row', 'table_cell', 'footnote_definition',
+                   'link_definition', 'yaml_front_matter'}
         self.assertFalse(special & (blocks | inlines))
         self.assertFalse(blocks & inlines)
         self.assertEqual(blocks | inlines | special, set(self.defs) - {'block', 'inline'})
@@ -67,6 +70,8 @@ class SchemaContractTests(unittest.TestCase):
         def walk(node):
             if 'type' in node:
                 seen.add(node['type'])
+            if 'front_matter' in node:
+                walk(node['front_matter'])
             for field in ('heading', 'contents', 'footnotes', 'link_definitions'):
                 for child in node.get(field, []):
                     walk(child)

@@ -1,8 +1,8 @@
 # GFM on GitHub
 
-このプロジェクトでは、[GFM 0.29-gfm](https://github.github.com/gfm/) に以下の5種類の記法を加えたモードを GFM on GitHub と呼びます。
+このプロジェクトでは、[GFM 0.29-gfm](https://github.github.com/gfm/) に以下の6種類の記法を加えたモードを GFM on GitHub と呼びます。
 GitHub の [基本構文](https://docs.github.com/en/get-started/writing-on-github/getting-started-with-writing-and-formatting-on-github/basic-writing-and-formatting-syntax) と [数式記法](https://docs.github.com/en/get-started/writing-on-github/working-with-advanced-formatting/writing-mathematical-expressions) に基づく記法を扱います。
-GitHub 上の全機能の再現は対象外です。メンションや Issue 番号の展開は行いません。解析後の AST は [HTML レンダラー](render.md) に渡せます。`spec="gfm-on-github"` で脚注・数式・注意ブロック・絵文字を HTML に変換します。CommonMark と GFM ではこれらのノードは未対応です。
+GitHub 上の全機能の再現は対象外です。メンションや Issue 番号の展開は行いません。解析後の AST は [HTML レンダラー](render.md) に渡せます。`spec="gfm-on-github"` で YAML フロントマター・脚注・数式・注意ブロック・絵文字を HTML に変換します。CommonMark と GFM ではこれらのノードは未対応です。
 
 ```python
 from mal_markdown import MarkdownSpec, parse_ast, parse_json
@@ -34,6 +34,40 @@ mal-markdown parse --spec gfm-on-github --pretty document.md
 
 仕様名は大文字と小文字を区別せず、`"GFM on GitHub"` と `"gfm_on_github"` も受理します。
 既定は `commonmark` です。`gfm` は形式仕様だけを適用します。
+
+## YAML フロントマター
+
+[GitHub のメタデータ表示](https://blog.github.com/news-insights/product-news/viewing-yaml-metadata-in-your-documents/)に対応します。
+次の例では、記事のタイトルとタグを本文から分けて取得し、[HTML](render.md) では本文の前に表を出力します。
+
+```python
+from mal_markdown import parse_ast, render_html
+
+source = """---
+title: はじめての投稿
+tags: [Python, Markdown]
+draft: false
+---
+# 本文"""
+
+doc = parse_ast(source, spec="gfm-on-github", line_numbers=True)
+assert doc.front_matter is not None
+assert doc.front_matter.data["tags"] == ("Python", "Markdown")
+assert doc.front_matter.data["draft"] is False
+assert doc.contents[0].line == 6
+html = render_html(doc, spec="gfm-on-github", full_document=False)
+assert "<th>title</th><td>はじめての投稿</td>" in html
+```
+
+- [Jekyll](https://jekyllrb.com/docs/front-matter/) と同様に、文書の先頭にある `---` の行から、次の `---` の行までを1回だけ読みます。
+  [micromark の境界規則](https://github.com/micromark/micromark-extension-frontmatter#syntax) に合わせ、両区切りの末尾には半角スペースとタブを許します。行頭の字下げ、先行する空行、引用やリスト内の区切りは認めません。文頭の BOM は共通の入力正規化で取り除きます。
+- [Yamlgreipr](https://pypi.org/project/yamlgreipr/) が [YAML 1.2.2](https://yaml.org/spec/1.2.2/) の Core スキーマで解析します。
+  キーは各階層で文字列を使います。値には文字列、整数、有限の浮動小数点数、真偽値、null、配列、マッピングを使えます。
+  空またはコメントだけの場合は空のマッピングになります。`---\n---\n` は CommonMark と GFM では水平線2本です。
+- `parse_blocks` と `parse_ast` の結果では、`front_matter.text` が区切りを除く正規化後の原文（末尾の改行を含む）、`front_matter.data` が解析値です。
+  YAML 内の見出しや参照定義のように見える文字列は本文の解析に影響しません。本文の行番号には区切りと YAML の行も含めます。
+- 閉じ区切りがない場合、YAML が不正な場合、または上記の形式に変換できない場合は、先頭から通常の Markdown として解析します。
+  循環参照や過大なエイリアス展開を防ぐため、深さの上限は64、展開後の値の個数とキー・文字列・整数表記などの文字数の合計の上限は100万です。上限を超えた場合も同様です。
 
 ## 脚注
 

@@ -1,9 +1,10 @@
 """Phase 1: line-oriented container stack with reusable leaf rules."""
 from collections.abc import Iterator
-from itertools import tee
+from itertools import islice, tee
 
 from ...gfm_on_github.alerts import alert_kind
 from ...gfm_on_github.footnotes import definition
+from ...gfm_on_github.front_matter import front_matter
 from ...gfm_on_github.math import display_math
 from ..common.references import normalize_label
 from ...spec import MarkdownSpec, uses_gfm, normalize_spec
@@ -100,12 +101,16 @@ class _BlockSession:
             reader = SourceReader(source)
             self.context.index_source(reader.text)
             first_link = len(self.context.link_definitions)
+            metadata = front_matter(reader.text, self.context) if self.github else None
             self.lines = iter(reader)
+            if metadata is not None:
+                self.lines = islice(self.lines, metadata.text.count('\n') + 2, None)
             while (line := next(self.lines, None)) is not None:
                 self._line(line)
             self._close_to(1)
             return BlockDocument(
                 self.parent.positioned(self.context), self.context.references.snapshot(),
+                front_matter=metadata,
                 footnotes=tuple(sorted(self.notes, key=lambda note: note.source.start)),
                 link_definitions=tuple(self.context.link_definitions[first_link:]),
                 line=self.context.line_at(0),

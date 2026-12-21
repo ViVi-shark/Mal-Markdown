@@ -20,6 +20,9 @@ class Capabilities:
     tasks: bool = False
 
     def unsupported_nodes(self, document: Document) -> Iterator[tuple[Node, str]]:
+        metadata = document.front_matter
+        if metadata is not None and not isinstance(metadata, self.leaves):
+            yield metadata, type(metadata).__name__
         stack: list[Iterator[Node]] = [iter(document.footnotes), iter(document.contents)]
         while stack:
             node = next(stack[-1], None)

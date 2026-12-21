@@ -9,7 +9,7 @@ from mal_markdown.nodes import (
     BlockQuote, CodeBlock, CodeSpan, Document, Emphasis, HardBreak, Heading,
     HtmlBlock, HtmlInline, Image, Link, ListBlock, ListItem, Paragraph,
     Section, SoftBreak, SourceSpan, StrongEmphasis, Text, ThematicBreak,
-    Strikethrough, Table, TableCell, TableRow,
+    Strikethrough, Table, TableCell, TableRow, YamlFrontMatter,
 )
 from tests.conformance.test_stage2_blocks import CASES
 
@@ -48,6 +48,7 @@ class JsonApiTests(unittest.TestCase):
                         Section(level=2, heading=(StrongEmphasis((Text('Subsection'),)),)),
                     )),
         ), footnotes=(FootnoteDefinition(label='a', contents=(MathBlock('y'),)),),
+            front_matter=YamlFrontMatter('title: 日本語\n', {'title': '日本語'}),
             link_definitions=(LinkDefinition('example', '/demo', 'Demo'),))
         fixture = json.loads((ROOT / 'tests/fixtures/ast_example.json').read_text(encoding='utf-8'))
         serializer = JsonSerializer()

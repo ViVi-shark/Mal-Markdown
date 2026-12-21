@@ -45,7 +45,7 @@ uv run --locked python audits/highlight.py --repeat 5
 
 ```sh
 uvx --from ruff==0.14.10 ruff check src/mal_markdown
-uvx --from mypy==1.19.1 --with jsongreipr==0.1.1 mypy
+uvx --from mypy==1.19.1 --with jsongreipr==0.1.1 --with yamlgreipr==0.2.0 mypy
 uvx --from radon==6.0.1 radon cc -s src/mal_markdown
 ```
 

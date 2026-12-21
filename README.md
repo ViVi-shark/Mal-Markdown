@@ -8,7 +8,7 @@ Mal Markdown は Markdown を解析し、文書の構造を Python オブジェ�
 
 ## インストール
 
-Python 3.11 以上が必要です。JSON の出力には [Jsongreipr](https://pypi.org/project/jsongreipr/) を使用します。
+Python 3.11 以上が必要です。YAML フロントマターの解析には [Yamlgreipr](https://pypi.org/project/yamlgreipr/) を、JSON の出力には [Jsongreipr](https://pypi.org/project/jsongreipr/) を使用します。
 
 PyPI からインストールする場合は、次のコマンドを実行します。
 
@@ -56,7 +56,7 @@ HTML の出力範囲は必ず指定します。`full_document=False` は本文�
 |---|---|
 | `commonmark`（既定） | [CommonMark 0.31.2](https://spec.commonmark.org/0.31.2/) |
 | `gfm` | [GFM 0.29-gfm](https://github.github.com/gfm/) の形式仕様。表、タスクリスト、打ち消し線、拡張自動リンク、HTML タグフィルターを含む |
-| `gfm-on-github` | GFM に脚注、注意・補足ブロック、インライン数式、ブロック数式、絵文字ショートコードを追加 |
+| `gfm-on-github` | GFM に [YAML フロントマター](docs/gfm-on-github.md#yaml-フロントマター)、脚注、注意・補足ブロック、インライン数式、ブロック数式、絵文字ショートコードを追加 |
 
 パースとレンダリングの仕様は独立しています。`parse_ast` の `spec` は入力の仕様、`render_html` の `spec` は出力の仕様です。
 Markdown 文字列から直接 HTML を生成する `render` では、`parse_spec` が入力、`spec` が出力です。

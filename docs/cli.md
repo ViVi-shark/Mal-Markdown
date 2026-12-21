@@ -43,6 +43,7 @@ mal-markdown render --full --parse-spec gfm-on-github --spec gfm-on-github --tit
 `--full` と `--fragment` の一方だけを必ず指定します。完全 HTML では `--title`、文書直下の唯一のレベル1見出し、
 入力ファイル名（末尾の `.md` を除く）の順にタイトルを決定します。標準入力からの変換でタイトルを決められない場合は `--title` が必要です。
 
+[YAML フロントマター](gfm-on-github.md#yaml-フロントマター) を表にするには `--parse-spec gfm-on-github --spec gfm-on-github` を指定します。
 `--parse-spec` は入力、`--spec` は出力に適用します。どちらも `commonmark` が既定です。
 `--line-numbers` は生成した HTML 要素に `data-source-line` を付けます。`--pretty` はブロックを改行とインデントで整形します。
 生 HTML、未対応ノード、その他のオプションは [HTML レンダラー](render.md) を参照してください。

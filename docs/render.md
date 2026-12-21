@@ -74,7 +74,7 @@ assert html == "".join(renderer.iter_html(doc, full_document=True))
 |---|---|
 | `"commonmark"` | 基本のブロック、インライン、文書セクション |
 | `"gfm"` | CommonMark に加え、表、打ち消し線、タスクリスト、拡張自動リンク、HTML タグフィルター |
-| `"gfm-on-github"` | GFM に加え、脚注、注意・補足ブロック、インライン数式、ブロック数式、絵文字 |
+| `"gfm-on-github"` | GFM に加え、YAML フロントマター、脚注、注意・補足ブロック、インライン数式、ブロック数式、絵文字 |
 
 出力仕様には `RenderSpec.COMMONMARK`、`RenderSpec.GFM`、`RenderSpec.GFM_ON_GITHUB` も使えます。
 入力仕様は出力仕様から自動選択しません。Markdown を渡すときは `parse_spec` と `spec` を個別に選びます。
@@ -98,6 +98,10 @@ assert body == (
 - 生 HTML を有効にした場合、入力のパース仕様にかかわらず [GFM のタグフィルター](https://github.github.com/gfm/#disallowed-raw-html-extension-) を適用します。
 
 ### GFM on GitHub
+
+[YAML フロントマター](gfm-on-github.md#yaml-フロントマター) は本文の前に表として出力します。各行でキーを `th`、値を `td` に入れます。
+入れ子のマッピングも同じ形式で、配列は1行に要素を並べた表になります。真偽値は `true` と `false`、null は空欄です。空のフロントマターは表示しません。
+`allow_raw_html=True` の場合もキーと値をエスケープします。YAML の `title` はページタイトルの自動選択には使いません。
 
 脚注は本文で初めて参照された順に1から番号を振ります。同じラベルへの参照は同じ番号を使います。
 参照は `sup` 内の `a`、定義は独立した `<section class="footnotes">` 内の `ol` と `li` に変換します。
@@ -142,7 +146,7 @@ assert html == '<p>式 <span class="math">x&lt;y</span></p><div class="math">z</
 ## 未対応ノード
 
 入力のパース仕様と出力仕様は独立しています。CommonMark レンダラーは、表、打ち消し線、脚注参照・定義、
-注意・補足ブロック、インライン数式、ブロック数式、絵文字ショートコードの AST ノードを扱いません。
+YAML フロントマター、注意・補足ブロック、インライン数式、ブロック数式、絵文字ショートコードの AST ノードを扱いません。
 GFM レンダラーでも GitHub 独自のノードは未対応として処理します。
 元の文字列を CommonMark として解析した結果が通常の `Text` なら、そのまま文字を出力します。
 

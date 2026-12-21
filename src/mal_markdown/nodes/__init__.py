@@ -6,6 +6,7 @@ from .block import (
     ThematicBreak,
 )
 from .document import Document, LinkDefinition
+from .front_matter import YamlFrontMatter
 from .gfm import Strikethrough, Table, TableRow, TableCell
 from .gfm_on_github import (
     Alert, Emoji, FootnoteDefinition, FootnoteReference, InlineMath, MathBlock,
@@ -22,5 +23,5 @@ __all__ = [
     "LinkDefinition",
     "ListBlock", "ListItem", "Node", "Paragraph", "Section", "SoftBreak", "SourceSpan",
     "Strikethrough", "Table", "TableCell", "TableRow",
-    "StrongEmphasis", "Text", "ThematicBreak",
+    "StrongEmphasis", "Text", "ThematicBreak", "YamlFrontMatter",
 ]

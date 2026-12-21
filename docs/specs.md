@@ -4,7 +4,7 @@
 
 `spec` はパース時のキーワード引数です。既定は [CommonMark 0.31.2](https://spec.commonmark.org/0.31.2/) です。
 `gfm` は [GitHub Flavored Markdown 0.29-gfm](https://github.github.com/gfm/) の形式仕様を扱います。
-`gfm-on-github` は GFM に [GitHub 上の5種類の記法](gfm-on-github.md) を加えます。
+`gfm-on-github` は GFM に [GitHub 上の6種類の記法](gfm-on-github.md) を加えます。
 いずれもメンションや Issue 番号の展開には対応しません。
 
 ```python
