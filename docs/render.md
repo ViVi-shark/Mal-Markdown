@@ -36,7 +36,7 @@ assert render("前半\n後半", full_document=False) == "<p>前半<wbr>後半</p
 | `line_numbers` | `--line-numbers` | `False` | 対応する要素に `data-source-line` を追加 |
 | `allow_raw_html` | `--allow-raw-html` | `False` | 元の Markdown に含まれる生 HTML を有効化 |
 | `math_renderer` | Python のみ | `code_math` | GFM on GitHub / VFM の数式を HTML に変換する関数 |
-| `vfm_safety_options` | VFM 専用の安全解除フラグ | `None` | [VfmSafetyOptions](vfm.md#mal-markdown-固有の安全オプション)。信頼済み入力限定 |
+| `vfm_safety_overrides` | Mal-Markdown 固有の安全制限解除フラグ | `None` | [VfmSafetyOverrides](vfm.md#mal-markdown-固有の安全制限の解除)。信頼済み入力限定 |
 | `vfm_options` | VFM 専用フラグ | `None` | [VfmOptions](vfm.md#文書設定) による VFM の出力オプション |
 | `pretty` | `--pretty` | `False` | 改行と2スペース単位のインデントで整形 |
 

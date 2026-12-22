@@ -7,7 +7,7 @@ import unittest
 
 from mal_markdown import (
     HighlightSession, JsonSerializer, UnsupportedNodeError, VfmOptions,
-    VfmSafetyOptions, analyze, highlight, parse, parse_ast, render, render_html,
+    VfmSafetyOverrides, analyze, highlight, parse, parse_ast, render, render_html,
 )
 from mal_markdown.nodes import CodeBlock, Image
 from tests.integration.test_cli import invoke_raw
@@ -177,7 +177,7 @@ class VfmPhase4Tests(unittest.TestCase):
         self.assertNotIn('color:red', safe)
         self.assertIn('src=""', safe)
         self.assertIn('style="text-align: right"', safe)
-        trusted = output(source, vfm_options=options, vfm_safety_options=VfmSafetyOptions(
+        trusted = output(source, vfm_options=options, vfm_safety_overrides=VfmSafetyOverrides(
             allow_unsafe_attributes=True))
         self.assertIn('onclick="evil()"', trusted)
         self.assertEqual(trusted.count('onclick='), 1)

@@ -94,3 +94,9 @@ VFM の脚注は、定義本文を Document.footnotes、定義位置を Footnote
 ブロックパーサーは VFM かつブロック先頭のショートコードに専用の投機的先読みを行い、成功時だけ入力と構文範囲を確定します。
 設定は入力側 `ParseContext` と出力側 `VfmOptions` に分離し、有効な YAML を双方で優先します。
 ハイライトの再利用キーにも有効な math 設定を反映します。レンダラーは AST のみから原文マークアップを生成し、外部処理や再解析を行いません。
+
+### VFM の出力設定と安全制限の分離
+
+VFM 本来の出力設定は `renderers/vfm/options.py` の `VfmOptions`、
+Mal-Markdown 固有の信頼済み入力用の安全制限解除は独立した `renderers/vfm/safety.py` の
+`VfmSafetyOverrides` に置きます。YAML が上書きできるのは前者の実装済み VFM 設定のみです。

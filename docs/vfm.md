@@ -109,7 +109,7 @@ CLI でファイルから読み込む場合はファイル名を最後の候補�
 | base, meta, link | 許可された要素と属性。meta の配列順は維持 |
 | その他のキー | meta name/content。配列・マッピング・null は VFM に合わせて文字列化 |
 | style, head | 予約済み。HTML に直接挿入しない |
-| script | 解析値に保持。既定では出力せず、明示的な安全オプションで許可 |
+| script | 解析値に保持。既定では出力せず、明示的な安全制限の解除で許可 |
 | vfm | 有効な実装済みオプションを文書単位で適用 |
 
 `VfmOptions` は `render`、`render_html`、`HtmlRenderer` の
@@ -233,7 +233,7 @@ print("hello")
 | `align-style` | `<td style="text-align: left">` |
 
 ヘッダーと本文セルの left / center / right に適用し、指定なしのセルは属性を付けません。
-style は検証済みの配置値からだけ生成するため、任意の CSS を許可する安全オプションとは
+style は検証済みの配置値からだけ生成するため、任意の CSS を許可する安全制限の解除とは
 独立しています。JavaScript 関数を渡す拡張 API は対応しません。
 
 ### AST・設定・互換性
@@ -367,7 +367,7 @@ CLI は `--footnote pandoc|dpub|gcpm`（属性カスタマイザーは API ま�
 JavaScript の Factory / コールバック API、外部 CSS での組版は対象外です。
 属性のカスタマイズは HTML の class・ID・リンク先等を変更するため、設定によっては
 脚注のナビゲーションが成立しなくなることに注意してください。
-属性・URL の制限は従来の `VfmSafetyOptions` で独立して解除でき、
+属性・URL の制限は従来の `VfmSafetyOverrides` で独立して解除でき、
 YAML から安全制限を変更することはできません。
 
 ### 留保事項
@@ -424,8 +424,8 @@ $$
 `span class="math display"`（`$$...$$`）に入れ、`data-math-typeset="true"` を付けます。
 **MathJax の script は生成せず、外部通信・数式組版・Temml による MathML 変換は一切行いません。**
 これは安全制限による除去ではなく外部処理の対象外としたためであり、
-`VfmSafetyOptions(allow_scripts=True)` でも自動追加しません。
-明示的な YAML `script` は従来の安全オプションの範囲で指定できます。
+`VfmSafetyOverrides(allow_scripts=True)` でも自動追加しません。
+明示的な YAML `script` は従来の安全制限の解除範囲で指定できます。
 
 GFM on GitHub と同じ `math_renderer`（`MathRenderer` プロトコル）で原文の変換を差し替えられます。
 既定値 `code_math` のとき VFM は上記の raw-source span を利用します（GitHub は従来どおり code / pre）。
@@ -501,7 +501,7 @@ Python 側で外部の組版をしたい場合は上記の明示的な差し替�
 ### 留保事項
 
 - 公式の MathJax 自動挿入・MathML 変換は意図的な対象外です。生 HTML 内の math タグであっても
-  スクリプトを挿入しません。YAML スキーマおよび安全オプションの留保事項は変更していません。
+  スクリプトを挿入しません。YAML スキーマおよび安全制限の留保事項は変更していません。
 - VFM の旧 Remark の構文優先順位と本ライブラリの共通ブロック・インライン解析が異なるため、
   不正・未閉鎖のリンク括弧、複雑なインデント（特に部分タブ）、
   複合的な見出しと数式のタイトル抽出、ショートコード後の先頭空白、特殊なブロック境界には差が残り得ます。
@@ -509,11 +509,13 @@ Python 側で外部の組版をしたい場合は上記の明示的な差し替�
 - `mathRenderer` の指定によっても JavaScript のエンジンや外部プラグインは読み込みません。
   公式の MathML 参照ケースは今後の検証用として維持します。
 
-## Mal-Markdown 固有の安全オプション
+## Mal-Markdown 固有の安全制限の解除
 
-`VfmSafetyOptions` は `VfmOptions` とは別の不変設定です。
+`VfmOptions` は VFM 本来の出力設定です。これに対し、`VfmSafetyOverrides` は
+Mal-Markdown が設ける既定の安全制限を、信頼済み入力に限って明示的に解除するための不変設定です。
+VFM 本来のオプションではなく、`VfmOptions` の一部でもありません。
 VFM の出力仕様専用で、すべて既定値は False。
-`render`、`render_html`、`HtmlRenderer` の `vfm_safety_options` に渡すか、
+`render`、`render_html`、`HtmlRenderer` の `vfm_safety_overrides` に渡すか、
 CLI の対応する明示フラグで指定します。フロントマターからは設定できません。
 
 | Python のフィールド | CLI | True の効果 |
@@ -526,12 +528,12 @@ CLI の対応する明示フラグで指定します。フロントマターか�
 たとえば信頼済み入力の script メタデータだけを許可する場合:
 
 ```python
-from mal_markdown import VfmSafetyOptions, render
+from mal_markdown import VfmSafetyOverrides, render
 
 html = render(
     "---\nscript: [{src: app.js}]\n---\n# 本文",
     parse_spec="vfm", spec="vfm", full_document=True,
-    vfm_safety_options=VfmSafetyOptions(allow_scripts=True),
+    vfm_safety_overrides=VfmSafetyOverrides(allow_scripts=True),
 )
 ```
 
@@ -555,7 +557,7 @@ JavaScript プラグイン API は対象外です。
 Phase 2 ではさらに15件の参照ケースを採取し、既存87件を変更せず合計102件にしました。
 `tests/integration/test_vfm_phase2.py` では文書設定・改行・相対リンクの27件を HTML 比較し、
 ブロック間改行のみを比較対象から除き、見出し ID とセクションクラスも比較します。
-Phase 3 では15件追加し合計117件にしました。Phase 3 の主要構文・安全オプションを
+Phase 3 では15件追加し合計117件にしました。Phase 3 の主要構文・安全制限の解除を
 参照 HTML に照合し、YAML の意図的な差は別に検証します。
 Phase 4 は144件、Phase 5 は190件に拡張しました。
 Phase 6 は51件追加して241件（以前の190件の参照出力は不変）とし、

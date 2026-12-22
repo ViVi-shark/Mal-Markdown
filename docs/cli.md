@@ -92,4 +92,4 @@ Python から `mal_markdown.cli.main(argv)` を直接呼ぶ場合、標準入出
 VFM 出力の安全制限を信頼済み入力で解除する明示フラグ:
 `--vfm-allow-unfiltered-raw-html`（`--allow-raw-html` と併用）、
 `--vfm-allow-scripts`、`--vfm-allow-unsafe-attributes`、`--vfm-allow-unsafe-urls`。
-`--spec vfm` 専用です。詳細は [VFM](vfm.md#mal-markdown-固有の安全オプション)。
+`--spec vfm` 専用です。詳細は [VFM](vfm.md#mal-markdown-固有の安全制限の解除)。

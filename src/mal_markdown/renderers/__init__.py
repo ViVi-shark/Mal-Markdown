@@ -8,7 +8,7 @@ from ..nodes import Document, Node
 from ..nodes.base import require_optional_string
 from .commonmark import CommonMarkOutput
 from .gfm import GfmOutput
-from .vfm import VfmOptions, VfmOutput, VfmSafetyOptions
+from .vfm import VfmOptions, VfmOutput, VfmSafetyOverrides
 from .vfm.metadata import VfmMetadata
 from .gfm_on_github import GitHubOutput, MathRenderer, code_math
 
@@ -57,7 +57,7 @@ class HtmlRenderer:
     pretty: bool = False
     math_renderer: MathRenderer = code_math
     vfm_options: VfmOptions | None = None
-    vfm_safety_options: VfmSafetyOptions | None = None
+    vfm_safety_overrides: VfmSafetyOverrides | None = None
 
     def __post_init__(self) -> None:
         if not isinstance(self.spec, str):
@@ -69,11 +69,12 @@ class HtmlRenderer:
                 raise TypeError('vfm_options must be a VfmOptions or None')
             if self.spec != RenderSpec.VFM:
                 raise ValueError('vfm_options requires the VFM output specification')
-        if self.vfm_safety_options is not None:
-            if not isinstance(self.vfm_safety_options, VfmSafetyOptions):
-                raise TypeError('vfm_safety_options must be a VfmSafetyOptions or None')
+        if self.vfm_safety_overrides is not None:
+            if not isinstance(self.vfm_safety_overrides, VfmSafetyOverrides):
+                raise TypeError('vfm_safety_overrides must be a VfmSafetyOverrides '
+                                'instance or None')
             if self.spec != RenderSpec.VFM:
-                raise ValueError('vfm_safety_options requires the VFM output specification')
+                raise ValueError('vfm_safety_overrides requires the VFM output specification')
         if not callable(self.math_renderer):
             raise TypeError('math_renderer must be callable')
         if not isinstance(self.unsupported, str):
@@ -113,7 +114,7 @@ class HtmlRenderer:
                             allow_raw_html=self.allow_raw_html,
                             metadata=VfmMetadata.from_document(document),
                             options=self.vfm_options or VfmOptions(),
-                            safety=self.vfm_safety_options or VfmSafetyOptions(),
+                            safety=self.vfm_safety_overrides or VfmSafetyOverrides(),
                             full_document=full_document, math_renderer=self.math_renderer)
             return vfm.fragments(document, title)
         if full_document:
@@ -144,17 +145,17 @@ def render_html(document: Document, *, full_document: bool,
                 allow_raw_html: bool = False, pretty: bool = False,
                 math_renderer: MathRenderer = code_math,
                 vfm_options: VfmOptions | None = None,
-                vfm_safety_options: VfmSafetyOptions | None = None) -> str:
+                vfm_safety_overrides: VfmSafetyOverrides | None = None) -> str:
     """Render an AST. Raw HTML is removed unless explicitly enabled."""
     renderer = HtmlRenderer(spec=spec, unsupported=unsupported, line_numbers=line_numbers,
                             allow_raw_html=allow_raw_html, pretty=pretty,
                             math_renderer=math_renderer, vfm_options=vfm_options,
-                            vfm_safety_options=vfm_safety_options)
+                            vfm_safety_overrides=vfm_safety_overrides)
     return renderer.render(document, full_document=full_document, title=title)
 
 
 __all__ = [
     'HtmlRenderer', 'MathRenderer', 'code_math', 'RenderSpec', 'UnsupportedPolicy',
     'UnsupportedNodeError', 'UnsupportedNodeWarning', 'render_html',
-    'VfmOptions', 'VfmSafetyOptions',
+    'VfmOptions', 'VfmSafetyOverrides',
 ]

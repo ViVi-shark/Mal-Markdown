@@ -7,7 +7,7 @@ from urllib.parse import unquote
 
 from mal_markdown import (
     HighlightSession, HtmlRenderer, JsonSerializer, UnsupportedNodeError, VfmOptions,
-    VfmSafetyOptions, analyze, highlight, parse, parse_ast, parse_blocks, parse_inlines,
+    VfmSafetyOverrides, analyze, highlight, parse, parse_ast, parse_blocks, parse_inlines,
     render, render_html,
 )
 from mal_markdown.nodes import (
@@ -135,12 +135,12 @@ class VfmPhase5Tests(unittest.TestCase):
         self.assertNotIn('color:red', html)
         self.assertNotIn('javascript:', html)
         enabled = output(src, vfm_options=opts,
-                         vfm_safety_options=VfmSafetyOptions(allow_unsafe_attributes=True))
+                         vfm_safety_overrides=VfmSafetyOverrides(allow_unsafe_attributes=True))
         self.assertIn('onclick="evil()"', enabled)
         self.assertIn('style="color:red"', enabled)
         self.assertNotIn('javascript:', enabled)
         url_enabled = output(src, vfm_options=opts,
-                             vfm_safety_options=VfmSafetyOptions(allow_unsafe_urls=True))
+                             vfm_safety_overrides=VfmSafetyOverrides(allow_unsafe_urls=True))
         self.assertIn('href="javascript:evil"', url_enabled)
         self.assertNotIn('onclick=', url_enabled)
         yaml = ('---\nvfm: {footnote: {mode: gcpm, body: {class: custom, '

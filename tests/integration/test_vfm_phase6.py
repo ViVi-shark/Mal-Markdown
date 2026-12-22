@@ -6,7 +6,7 @@ import unittest
 
 from mal_markdown import (
     HighlightSession, HtmlRenderer, JsonSerializer, MarkdownParser, UnsupportedNodeError,
-    VfmOptions, VfmSafetyOptions, analyze, highlight, highlight_json, parse, parse_ast,
+    VfmOptions, VfmSafetyOverrides, analyze, highlight, highlight_json, parse, parse_ast,
     parse_blocks, parse_inlines, parse_json, dump_json, render, render_html,
 )
 from mal_markdown.nodes import CodeBlock, DisplayMath, InlineMath, MathBlock, Shortcode, Text
@@ -151,7 +151,7 @@ class VfmPhase6Tests(unittest.TestCase):
                          '<p>$x&lt;y$</p><p>$$\na&gt;b\n$$</p>')
         self.assertEqual(seen, [])
         html = output('$<script>alert(1)</script>$', full_document=True,
-                      vfm_safety_options=VfmSafetyOptions(allow_scripts=True))
+                      vfm_safety_overrides=VfmSafetyOverrides(allow_scripts=True))
         self.assertNotIn('<script', html)
         self.assertNotIn('MathJax.js', html)
         self.assertIn('&lt;script&gt;', html)

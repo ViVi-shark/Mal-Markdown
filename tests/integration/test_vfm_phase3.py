@@ -1,11 +1,11 @@
 """Pinned VFM 2.7.2 reference comparisons and Phase 3 extension contracts."""
-from dataclasses import replace
+from dataclasses import FrozenInstanceError, fields, replace
 import json
 import re
 import unittest
 
 from mal_markdown import (
-    HighlightSession, HtmlRenderer, UnsupportedNodeError, VfmSafetyOptions, VfmOptions,
+    HighlightSession, HtmlRenderer, UnsupportedNodeError, VfmSafetyOverrides, VfmOptions,
     analyze, highlight, parse, parse_ast, parse_inlines, render, render_html,
 )
 from mal_markdown.nodes import (
@@ -44,11 +44,11 @@ class VfmPhase3Tests(unittest.TestCase):
                                      compact(expected[name]))
             elif name == 'phase3-safety-opt-in':
                 with self.subTest(case=name):
-                    safety = VfmSafetyOptions(allow_unfiltered_raw_html=True, allow_scripts=True,
+                    safety = VfmSafetyOverrides(allow_unfiltered_raw_html=True, allow_scripts=True,
                                               allow_unsafe_attributes=True, allow_unsafe_urls=True)
                     self.assertEqual(compact(output(case['markdown'], full_document=True,
                                                     allow_raw_html=True,
-                                                    vfm_safety_options=safety)),
+                                                    vfm_safety_overrides=safety)),
                                      compact(expected[name]))
 
     def test_ruby_ast_highlights_and_profiles(self):
@@ -148,29 +148,63 @@ vfm: {allow_scripts: true, allow_unsafe_urls: true, allowRawHtml: true}
         self.assertNotIn('style=', safe)
         self.assertNotIn('http-equiv=', safe)
         self.assertIn('href=""', safe)
-        scripts = output(source, full_document=True, vfm_safety_options=VfmSafetyOptions(
+        scripts = output(source, full_document=True, vfm_safety_overrides=VfmSafetyOverrides(
             allow_scripts=True))
         self.assertIn('<script src="evil.js"></script>', scripts)
         self.assertNotIn('onload=', scripts)
         self.assertNotIn('<script>evil()</script>', scripts)
-        attrs = output(source, full_document=True, vfm_safety_options=VfmSafetyOptions(
+        attrs = output(source, full_document=True, vfm_safety_overrides=VfmSafetyOverrides(
             allow_unsafe_attributes=True))
         self.assertIn('onload="evil()"', attrs)
         self.assertIn('style="color:red"', attrs)
         self.assertIn('http-equiv="refresh"', attrs)
         self.assertNotIn('onclick=', attrs)  # rejected by upstream Markdown attribute parser
         self.assertNotIn('javascript:', attrs)
-        urls = output(source, vfm_safety_options=VfmSafetyOptions(allow_unsafe_urls=True))
+        urls = output(source, vfm_safety_overrides=VfmSafetyOverrides(allow_unsafe_urls=True))
         self.assertIn('href="javascript:evil"', urls)
-        raw = VfmSafetyOptions(allow_unfiltered_raw_html=True)
-        self.assertNotIn('<script>', output(source, vfm_safety_options=raw))
+        raw = VfmSafetyOverrides(allow_unfiltered_raw_html=True)
+        self.assertNotIn('<script>', output(source, vfm_safety_overrides=raw))
         self.assertIn('<script>evil()</script>', output(source, allow_raw_html=True,
-                                                       vfm_safety_options=raw))
+                                                       vfm_safety_overrides=raw))
         with self.assertRaises(ValueError):
-            HtmlRenderer(spec='gfm', vfm_safety_options=raw)
+            HtmlRenderer(spec='gfm', vfm_safety_overrides=raw)
         with self.assertRaises(TypeError):
-            VfmSafetyOptions(allow_scripts=1)
+            VfmSafetyOverrides(allow_scripts=1)
         self.assertIsInstance(VfmOptions(), VfmOptions)
+
+    def test_safety_overrides_public_contract(self):
+        import mal_markdown
+        from mal_markdown import renderers
+        from mal_markdown.renderers.vfm.safety import VfmSafetyOverrides as SafetyOverrides
+
+        self.assertIs(mal_markdown.VfmSafetyOverrides, SafetyOverrides)
+        self.assertIs(renderers.VfmSafetyOverrides, SafetyOverrides)
+        self.assertNotIn('VfmSafetyOptions', mal_markdown.__all__)
+        self.assertFalse(hasattr(mal_markdown, 'VfmSafetyOptions'))
+        self.assertFalse(hasattr(renderers, 'VfmSafetyOptions'))
+        configured = VfmSafetyOverrides()
+        self.assertTrue(all(getattr(configured, field.name) is False
+                            for field in fields(configured)))
+        with self.assertRaises(FrozenInstanceError):
+            configured.allow_scripts = True
+        with self.assertRaises(TypeError):
+            HtmlRenderer(spec='vfm', vfm_options=configured)
+        with self.assertRaises(TypeError):
+            HtmlRenderer(spec='vfm', vfm_safety_overrides=VfmOptions())
+        with self.assertRaises(TypeError):
+            HtmlRenderer(spec='vfm', vfm_safety_options=configured)
+        with self.assertRaises(TypeError):
+            render('x', spec='vfm', full_document=False, vfm_safety_options=configured)
+        with self.assertRaises(TypeError):
+            render_html(parse_ast('x'), spec='vfm', full_document=False,
+                        vfm_safety_options=configured)
+        source = ('---\nscript: [{src: script.js}]\n'
+                  'vfm: {safety_overrides: {allow_scripts: true}}\n'
+                  '---\nText')
+        self.assertNotIn('<script', output(source, full_document=True))
+        self.assertIn('<script src="script.js"></script>', output(
+            source, full_document=True, vfm_safety_overrides=VfmSafetyOverrides(
+                allow_scripts=True)))
 
     def test_cli_flags(self):
         cmd = ('render', '--fragment', '--parse-spec', 'vfm', '--spec', 'vfm')

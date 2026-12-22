@@ -19,9 +19,10 @@ from .metadata import VfmMetadata, attrs
 from .footnotes import FootnotePlan, Call, Note, NoteCall
 from .footnote_options import effective_footnote_option, customize
 from .options import (
-    VfmOptions, VfmSafetyOptions, choice, IMG_FIGCAPTION_ORDERS,
+    VfmOptions, choice, IMG_FIGCAPTION_ORDERS,
     CAPTIONLESS_IMAGE_POLICIES, TABLE_CELL_POLICIES,
 )
+from .safety import VfmSafetyOverrides
 from ...nodes.vfm import lone_image_index
 from ..commonmark.text import escaped, plain
 from ..gfm import GfmOutput
@@ -38,7 +39,7 @@ class VfmOutput(GfmOutput):
     )
 
     def __init__(self, *, pretty: bool, line_numbers: bool, allow_raw_html: bool,
-                 metadata: VfmMetadata, options: VfmOptions, safety: VfmSafetyOptions,
+                 metadata: VfmMetadata, options: VfmOptions, safety: VfmSafetyOverrides,
                  full_document: bool, math_renderer: MathRenderer = code_math) -> None:
         super().__init__(pretty=not metadata.boolean('disableFormatHtml', not pretty),
                          line_numbers=line_numbers, allow_raw_html=allow_raw_html)

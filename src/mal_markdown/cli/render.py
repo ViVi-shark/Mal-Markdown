@@ -60,7 +60,7 @@ def run(args: argparse.Namespace) -> int:
         args.command_parser.error('--title requires --full')
     from ..parser import parse_ast
     from ..renderers import (
-        HtmlRenderer, UnsupportedNodeError, UnsupportedNodeWarning, VfmOptions, VfmSafetyOptions,
+        HtmlRenderer, UnsupportedNodeError, UnsupportedNodeWarning, VfmOptions, VfmSafetyOverrides,
     )
 
     vfm_options = None
@@ -86,14 +86,14 @@ def run(args: argparse.Namespace) -> int:
                                               else args.rewrite_relative_href_extensions),
         )
 
-    safety = None
+    safety_overrides = None
     flags = {name: getattr(args, 'vfm_' + name) for name in (
         'allow_unfiltered_raw_html', 'allow_scripts',
         'allow_unsafe_attributes', 'allow_unsafe_urls')}
     if any(flags.values()):
         if args.spec != 'vfm':
-            args.command_parser.error('VFM safety options require --spec vfm')
-        safety = VfmSafetyOptions(**flags)
+            args.command_parser.error('VFM safety overrides require --spec vfm')
+        safety_overrides = VfmSafetyOverrides(**flags)
 
     diagnostics = (args.parse_spec != 'commonmark' and args.parse_spec != args.spec
                    and args.unsupported != 'ignore')
@@ -102,7 +102,8 @@ def run(args: argparse.Namespace) -> int:
                          vfm_math=(args.math is not False if args.parse_spec == "vfm" else True))
     renderer = HtmlRenderer(spec=args.spec, unsupported=args.unsupported,
                             line_numbers=args.line_numbers, allow_raw_html=args.allow_raw_html,
-                            pretty=args.pretty, vfm_options=vfm_options, vfm_safety_options=safety)
+                            pretty=args.pretty, vfm_options=vfm_options,
+                            vfm_safety_overrides=safety_overrides)
     title = args.title
     if args.full and title is None and args.input != '-':
         title = renderer.document_title(document) or Path(args.input).name.removesuffix('.md')

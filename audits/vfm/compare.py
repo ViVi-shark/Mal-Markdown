@@ -9,7 +9,7 @@ import json
 from collections import Counter
 from pathlib import Path
 
-from mal_markdown import VfmFrontMatterError, VfmOptions, VfmSafetyOptions, parse_ast, render_html
+from mal_markdown import VfmFrontMatterError, VfmOptions, VfmSafetyOverrides, parse_ast, render_html
 
 ROOT = Path(__file__).resolve().parents[2] / 'tests' / 'fixtures' / 'vfm'
 PROFILES = ('commonmark', 'gfm', 'gfm-on-github', 'vfm')
@@ -77,7 +77,7 @@ def compare(spec, *, trusted_vfm=False):
             try:
                 kwargs = output_options(options, spec)
                 if spec == 'vfm' and trusted_vfm:
-                    kwargs['vfm_safety_options'] = VfmSafetyOptions(
+                    kwargs['vfm_safety_overrides'] = VfmSafetyOverrides(
                         allow_unfiltered_raw_html=True, allow_scripts=True,
                         allow_unsafe_attributes=True, allow_unsafe_urls=True)
                 actual = render_html(doc, spec=spec, **kwargs)

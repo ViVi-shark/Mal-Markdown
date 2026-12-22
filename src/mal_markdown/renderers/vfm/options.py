@@ -79,18 +79,3 @@ class VfmOptions:
             return ('md',) if value else ()
         return tuple(ext.removeprefix('.') for ext in value)
 
-
-@dataclass(frozen=True, slots=True, kw_only=True)
-class VfmSafetyOptions:
-    """Mal-specific trusted-input opt-ins; never settable by front matter."""
-
-    allow_unfiltered_raw_html: bool = False
-    allow_scripts: bool = False
-    allow_unsafe_attributes: bool = False
-    allow_unsafe_urls: bool = False
-
-    def __post_init__(self) -> None:
-        for key in ('allow_unfiltered_raw_html', 'allow_scripts',
-                    'allow_unsafe_attributes', 'allow_unsafe_urls'):
-            if type(getattr(self, key)) is not bool:
-                raise TypeError(f'{key} must be a boolean')

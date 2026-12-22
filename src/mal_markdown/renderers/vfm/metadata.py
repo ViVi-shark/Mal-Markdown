@@ -7,7 +7,7 @@ from ...nodes import (
     BlockQuote, Document, Heading, ListBlock, ListItem, Section, VfmYamlFrontMatter,
 )
 from ...nodes.front_matter import YamlValue, pointer_parts
-from .options import VfmSafetyOptions
+from .safety import VfmSafetyOverrides
 from ..commonmark.text import PlainExtension, escaped, plain, url
 
 _RESERVED = frozenset(('id', 'lang', 'dir', 'class', 'title', 'html', 'body', 'base',
@@ -30,7 +30,7 @@ _SCHEME = re.compile(r'^([a-z][a-z0-9+.-]*):', re.IGNORECASE | re.ASCII)
 _CONTROLS = re.compile(r'[\x00-\x20]')
 
 
-def _resource(value: str, safety: VfmSafetyOptions) -> str | None:
+def _resource(value: str, safety: VfmSafetyOverrides) -> str | None:
     # Only HTTP(S) and relative resource references. The common URL encoder
     # also escapes the attribute and filters dangerous protocol spellings.
     match = _SCHEME.match(_CONTROLS.sub('', value))
@@ -39,7 +39,7 @@ def _resource(value: str, safety: VfmSafetyOptions) -> str | None:
     return url(value, allow_unsafe=safety.allow_unsafe_urls)
 
 
-def attrs(tag: str, properties: Mapping[str, str], safety: VfmSafetyOptions, *,
+def attrs(tag: str, properties: Mapping[str, str], safety: VfmSafetyOverrides, *,
           markdown: bool = False, allow_events: bool = False) -> str:
     """Only allow inert/explicitly supported attributes on generated elements."""
     result = []
@@ -158,7 +158,7 @@ class VfmMetadata:
                 if isinstance(value, (Mapping, tuple)):
                     yield self.properties(value, (key, str(index)))
 
-    def document_attributes(self, tag: str, safety: VfmSafetyOptions,
+    def document_attributes(self, tag: str, safety: VfmSafetyOverrides,
                             language: str | None = None) -> str:
         properties = {key.lower(): value for key, value in
                       self.properties(self.values.get(tag), (tag,)).items()}
@@ -176,7 +176,7 @@ class VfmMetadata:
         return attrs(tag, properties, safety)
 
     def head(self, styles: tuple[str, ...], title: str | None,
-             safety: VfmSafetyOptions) -> Iterator[str]:
+             safety: VfmSafetyOverrides) -> Iterator[str]:
         yield '<meta charset="utf-8">'
         if title is not None:
             yield '<title>' + escaped(title) + '</title>'

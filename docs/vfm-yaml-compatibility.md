@@ -53,8 +53,8 @@ Mal-Markdown は AST 値および HTML の meta content で確認した。
 - AST は JSON 互換の不変データで、YAML 原文は `text` に保持する。
   コメント、表記スタイル、タグ・アンカーの表現を AST の `data` だけから
   完全に復元することはできない。非有限数は `non_finite` で識別する。
-- この互換性留保は `VfmSafetyOptions` によって解除されない。
-  安全オプションは HTML 出力にのみ作用し、スキーマや YAML の受理範囲には影響しない。
+- この互換性留保は `VfmSafetyOverrides` によって解除されない。
+  安全制限の解除は HTML 出力にのみ作用し、スキーマや YAML の受理範囲には影響しない。
 
 ## 検証
 
