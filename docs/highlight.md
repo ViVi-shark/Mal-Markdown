@@ -73,7 +73,7 @@ session.clear()
 通常の `highlight` では呼び出しをまたいで原文を保持しません。
 
 各回でブロック構造と定義を再確認し、同じ入力に対するインライン解析だけを再利用します。
-リンクの参照表や脚注の識別子が変わると、以前の結果を使わず解析し直します。
+リンクの参照表、脚注の識別子、VFM の有効な数式設定が変わると、以前の結果を使わず解析し直します。
 長い単一段落を編集した場合や定義が変化した場合は、再利用による短縮が小さくなります。
 
 ## 座標とタグの読み方
@@ -119,14 +119,22 @@ assert (utf8[-1].start, utf8[-1].end) == (11, 13)
 | GFM の表 | `table.header` | `punctuation.table` |
 | GFM のタスク | `task.checked`、`task.unchecked` | チェックボックス全体に付与 |
 | GitHub の YAML フロントマター | Yamlgreipr の各タグに `yaml.` を付加（例 `yaml.mapping.key`、`yaml.string.plain`） | `punctuation.front_matter` |
-| GitHub の脚注 | `footnote.reference`、`footnote.definition` | `punctuation.footnote` |
+| GitHub / VFM の脚注 | `footnote.reference`、`footnote.definition`、`footnote.inline`（VFM のみ） | `punctuation.footnote` |
 | GitHub の注意・補足ブロック | — | `alert.marker` |
-| GitHub の数式 | `math.inline`、`math.block` | `punctuation.math` |
+| GitHub / VFM の数式 | `math.inline`、`math.block`（GitHub）、`math.display`（VFM） | `punctuation.math` |
+| VFM のショートコード | `shortcode.identifier`、`shortcode.arguments` | `punctuation.shortcode` |
 | GitHub の絵文字ショートコード | `emoji` | ショートコード全体に付与 |
 
 自動リンクは原文の URL やメールアドレスに `link.destination` が付きます。
-参照形式のリンクと脚注は文書内の定義を解決してから判定します。脚注タグは識別子に付き、定義本文は通常の Markdown として扱います。
-コードや数式の中の言語は解析しません。`math` を指定したフェンスは GFM on GitHub で数式として扱い、情報文字列は `code.info` で取得できます。
+参照形式のリンクと脚注は文書内の定義を解決してから判定します。GitHub の脚注タグは解決済みの参照と識別子に付きます。VFM は未定義の参照も認識し、
+インライン脚注の本文には `footnote.inline` と内部記法のタグを同時に付けます。
+定義本文は通常の Markdown として扱います。
+VFM の認識済み YAML フロントマターも Yamlgreipr のタグに `yaml.` を付けて返し、区切りを `punctuation.front_matter` とします。
+不正な VFM フロントマターは通常のパースと同じ `VfmFrontMatterError` になります。
+VFM の fenced code の言語とキャプションを `code.language`、`code.caption` で取得できます。
+属性リストは `punctuation.attribute`、コード本体は従来の `code.block` です。
+コードや数式の中の言語は解析しません。`math` を指定したフェンスは GFM on GitHub で数式として扱い、情報文字列は `code.info` で取得できます。VFM の math フェンスは通常のコードです。
+VFM の `vfm_math=False` は数式ハイライトを無効にし、有効な YAML の `vfm.math` を優先します。
 
 ## JSON と CLI
 
@@ -152,3 +160,8 @@ mal-markdown highlight --spec gfm-on-github --pretty input.md -o highlights.json
 
 [ハイライト用 JSON Schema](highlight_schema.json) は [AST 用 JSON Schema](json_schema.json) から独立しています。
 JSON の座標はコードポイント単位に固定しています。CLI の入出力は [コマンドライン](cli.md) を参照してください。
+
+
+VFM Phase 3 のタグ: `punctuation.ruby`（開閉波括弧・区切りパイプ）、
+`ruby.base`（親文字）、`ruby.reading`（読み）、`punctuation.attribute`（認識済みの属性リスト）。
+親文字内の強調・リンクなどのハイライトは元ソースのオフセットで重ねます。

@@ -35,7 +35,7 @@ class RenderTests(unittest.TestCase):
             HtmlRenderer(allow_raw_html=1)
 
     def test_profile_selection(self):
-        self.assertEqual(list(RenderSpec), ['commonmark', 'gfm', 'gfm-on-github'])
+        self.assertEqual(list(RenderSpec), ['commonmark', 'gfm', 'gfm-on-github', 'vfm'])
         for spec in ('CommonMark', RenderSpec.COMMONMARK, MarkdownSpec.COMMONMARK):
             self.assertEqual(render('hello', spec=spec, full_document=False), '<p>hello</p>')
         for bad in ('github', 'markdown', ''):

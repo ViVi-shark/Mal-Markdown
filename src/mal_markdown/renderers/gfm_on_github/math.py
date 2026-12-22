@@ -6,7 +6,11 @@ from ..commonmark.text import escaped
 
 class MathRenderer(Protocol):
     def __call__(self, text: str, /, *, display: bool, line: int | None) -> str:
-        """Return inline or block HTML. The caller supplies unescaped source text."""
+        """Return trusted HTML for unescaped formula text.
+
+        VFM double-dollar formulas request display style but are inline AST
+        nodes; return phrasing-compatible markup for that input profile.
+        """
         ...
 
 

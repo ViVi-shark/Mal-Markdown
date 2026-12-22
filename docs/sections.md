@@ -1,7 +1,7 @@
 # 見出しとセクション
 
 `parse_ast` は文書直下の ATX 見出し（`#` など）と Setext 見出し（下線形式）を `Section` にまとめます。
-すべての Markdown 仕様で同じ規則を使います。
+CommonMark・GFM・GFM on GitHub の規則は共通です。VFM は下記の拡張を持ちます。
 
 | `Section` の属性 | 内容 |
 |---|---|
@@ -31,7 +31,7 @@ assert appendix.level == 1
 ```
 
 最初の見出しより前のブロックは文書直下に残ります。文書直下に見出しがなければ `Section` は作りません。
-引用やリスト項目内の見出しは `Heading` のままで、見出しのインライン列は `Heading.contents` に入ります。
+VFM 以外では引用やリスト項目内の見出しは `Heading` のままで、見出しのインライン列は `Heading.contents` に入ります。
 脚注定義とリンク参照定義は、記述位置にかかわらず [文書ルート](json_schema.md) に属します。
 
 ## セクションを走査する
@@ -53,3 +53,11 @@ assert [(s.level, s.line) for s in sections(doc.contents)] == [(1, 1), (2, 5)]
 ```
 
 [HTML レンダラー](render.md) は `section` の先頭に `level` に対応した `h1` 〜 `h6` を置き、その後に本文と子セクションを出力します。
+
+
+## VFM の拡張
+
+VFM は見出し ID を生成し、Section の `heading_attributes` に保持します。
+閉じハッシュによる standalone 見出しと明示的なセクション終了を扱い、
+リスト項目内でもセクションを生成します。引用直下は Heading のままです。
+[Phase 3](vfm.md#phase-3-ルビ属性見出しセクション) を参照してください。

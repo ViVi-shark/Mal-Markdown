@@ -1,6 +1,8 @@
 """Opening/closing brackets, link/image reduction and emphasis boundaries."""
 from ...context import ParseContext
-from ....nodes import Text
+from ...spec import MarkdownSpec
+from ..common.escapes import decode_escapes_and_entities
+from ....nodes import Image, Text
 from .bracket import Bracket
 from .image import resource_node
 from .link import resolve_target
@@ -48,9 +50,23 @@ class BracketRule:
         state.delimiters.process(state.sequence, bottom=opening.position, syntax=state.syntax)
         children = state.sequence.take_between(opening.token, state.sequence.tail)
         assert isinstance(opening.token.node, Text)
-        opening.token.node = resource_node(
-            opening.image, target, children, opening.token.node.line,
-        )
+        line = opening.token.node.line
+        if opening.image and context.spec == MarkdownSpec.VFM:
+            # Visible image labels are disjoint. Bound additional duplicate
+            # literal text for deeply nested images (which are not rendered
+            # as images inside the alt attribute).
+            size = start - opening.label_start
+            alt = None
+            if not state.brackets.image_depth or state.nested_alt_size + size <= len(text) * 4:
+                alt = decode_escapes_and_entities(text[opening.label_start:start])
+                if state.brackets.image_depth:
+                    state.nested_alt_size += size
+            opening.token.node = Image(
+                contents=children, destination=target.definition.destination,
+                title=target.definition.title, line=line, alt_text=alt, reference=target.reference,
+            )
+        else:
+            opening.token.node = resource_node(opening.image, target, children, line)
         scanner.advance_to(target.end)
         if not opening.image:
             state.brackets.deactivate_links(start)

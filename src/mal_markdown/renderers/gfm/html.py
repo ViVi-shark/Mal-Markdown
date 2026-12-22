@@ -21,8 +21,7 @@ class GfmOutput(CommonMarkOutput):
             return node.contents
         return CommonMarkOutput.extra_text(node)
 
-    @staticmethod
-    def raw_html(node: HtmlBlock | HtmlInline) -> str:
+    def raw_html(self, node: HtmlBlock | HtmlInline) -> str:
         # Also filter raw HTML from manually constructed and CommonMark ASTs.
         return filter_html(node.text)
 
@@ -41,6 +40,9 @@ class GfmOutput(CommonMarkOutput):
         else:
             yield from super().inline(node)
 
+    def cell_alignment(self, align: str) -> str:
+        return '' if align == 'none' else f' align="{align}"'
+
     def expand(self, node: Node, depth: int) -> Parts:
         if not isinstance(node, Table):
             yield from super().expand(node, depth)
@@ -57,7 +59,7 @@ class GfmOutput(CommonMarkOutput):
             tag = 'th' if index == 0 else 'td'
             yield f'{row_pad}<tr{self.location(row)}>{self.nl}'
             for cell, align in zip(row.contents, node.alignments):
-                attr = '' if align == 'none' else f' align="{align}"'
+                attr = self.cell_alignment(align)
                 yield f'{cell_pad}<{tag}{attr}{self.location(cell)}>'
                 for child in cell.contents:
                     yield child, 0

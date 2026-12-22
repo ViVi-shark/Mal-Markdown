@@ -29,7 +29,7 @@ def assert_json_matches_ast(test, value, node, category='block'):
         if field.name == 'source':
             continue
         data = getattr(node, field.name)
-        if field.name in ('footnotes', 'link_definitions') and not data:
+        if field.name in ('footnotes', 'link_definitions', 'attributes', 'heading_attributes', 'standalone', 'reference') and not data:
             continue
         if data is not None:
             expected[field.name] = data
@@ -37,9 +37,11 @@ def assert_json_matches_ast(test, value, node, category='block'):
     test.assertLessEqual(set(definition['required']), set(value))
     test.assertLessEqual(set(value), set(definition['properties']))
     for name, data in expected.items():
-        if name == 'alignments':
+        if name in ('attributes', 'heading_attributes'):
+            test.assertEqual(value[name], dict(data))
+        elif name == 'alignments':
             test.assertEqual(value[name], list(data))
-        elif name in ('contents', 'heading', 'footnotes', 'link_definitions'):
+        elif name in ('contents', 'heading', 'footnotes', 'link_definitions', 'caption_contents'):
             test.assertIs(type(value[name]), list)
             test.assertEqual(len(value[name]), len(data))
             child_category = definition['properties'][name]['items']['$ref'].split('/')[-1]

@@ -10,9 +10,11 @@ def configure(subparser: argparse.ArgumentParser) -> None:
     add_io(subparser, 'AST JSON')
     subparser.add_argument('--pretty', action='store_true', help='indent JSON by two spaces')
     add_spec(subparser, '--spec')
+    subparser.add_argument('--no-math', action='store_true',
+                           help='disable VFM dollar math (YAML takes precedence)')
     subparser.add_argument('--line-numbers', action='store_true',
                            help='include the one-based source line of each AST node')
-    subparser.set_defaults(handler=run)
+    subparser.set_defaults(handler=run, command_parser=subparser)
 
 
 def run(args: argparse.Namespace) -> None:
@@ -20,8 +22,11 @@ def run(args: argparse.Namespace) -> None:
     from ..parser import parse_ast
     from ..serializers import JsonSerializer
 
+    if args.no_math and args.spec != 'vfm':
+        args.command_parser.error('--no-math requires --spec vfm')
     source = _read_source(args.input)
-    document = parse_ast(source, spec=args.spec, line_numbers=args.line_numbers)
+    document = parse_ast(source, spec=args.spec, line_numbers=args.line_numbers,
+                         vfm_math=not args.no_math)
     # Parse before opening the destination. Ordinary files commit only after
     # every fragment has been written, flushed and synchronized successfully.
     with _open_output(args.output) as stream:

@@ -57,7 +57,7 @@ class GitHubTests(unittest.TestCase):
                                      [{'type': 'thematic_break'}] * 2)
                     self.assertEqual(parse(source, spec=SPEC), {
                         'type': 'root', 'contents': [],
-                        'front_matter': {'type': 'yaml_front_matter', 'text': '', 'data': {}},
+                        'front_matter': {'type': 'github_yaml_front_matter', 'text': '', 'data': {}},
                     })
                 else:
                     self.assertEqual(parse_json(source, spec=SPEC),

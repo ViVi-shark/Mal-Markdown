@@ -1,0 +1,102 @@
+{
+  "type": "root",
+  "line": 1,
+  "contents": [
+    {
+      "type": "section",
+      "line": 1,
+      "heading_attributes": {
+        "id": "example"
+      },
+      "level": 1,
+      "heading": [
+        {
+          "type": "text",
+          "line": 1,
+          "text": "Example"
+        },
+        {
+          "type": "inline_footnote",
+          "line": 1,
+          "contents": [
+            {
+              "type": "text",
+              "line": 1,
+              "text": "title note"
+            }
+          ]
+        }
+      ],
+      "contents": [
+        {
+          "type": "paragraph",
+          "line": 3,
+          "contents": [
+            {
+              "type": "text",
+              "line": 3,
+              "text": "A"
+            },
+            {
+              "type": "footnote_reference",
+              "line": 3,
+              "label": "n"
+            },
+            {
+              "type": "text",
+              "line": 3,
+              "text": " and "
+            },
+            {
+              "type": "inline_footnote",
+              "line": 3,
+              "contents": [
+                {
+                  "type": "strong_emphasis",
+                  "line": 3,
+                  "contents": [
+                    {
+                      "type": "text",
+                      "line": 3,
+                      "text": "inline"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "line": 3,
+              "text": "."
+            }
+          ]
+        },
+        {
+          "type": "footnote_definition_position",
+          "line": 5,
+          "label": "n"
+        }
+      ]
+    }
+  ],
+  "footnotes": [
+    {
+      "type": "footnote_definition",
+      "line": 5,
+      "label": "n",
+      "contents": [
+        {
+          "type": "paragraph",
+          "line": 5,
+          "contents": [
+            {
+              "type": "text",
+              "line": 5,
+              "text": "Note."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

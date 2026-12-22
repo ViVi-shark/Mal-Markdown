@@ -1,0 +1,1841 @@
+[
+  {
+    "id": "plain",
+    "group": "base",
+    "markdown": "Hello *world* and **book**.\n",
+    "options": {}
+  },
+  {
+    "id": "list",
+    "group": "base",
+    "markdown": "1. first\n2. second\n\n- [x] done\n- [ ] todo",
+    "options": {}
+  },
+  {
+    "id": "strikethrough",
+    "group": "base",
+    "markdown": "~one~ ~~two~~ ~~~three~~~",
+    "options": {}
+  },
+  {
+    "id": "autolinks",
+    "group": "base",
+    "markdown": "www.example.com https://example.org a@example.net",
+    "options": {}
+  },
+  {
+    "id": "table-align",
+    "group": "table",
+    "markdown": "| A | B | C |\n| :-- | :-: | --: |\n| x | y | z |",
+    "options": {}
+  },
+  {
+    "id": "table-class",
+    "group": "table",
+    "markdown": "| A | B |\n| :- | -: |\n| a | b |",
+    "options": {
+      "table": {
+        "cell": "align-class"
+      }
+    }
+  },
+  {
+    "id": "table-extra",
+    "group": "table",
+    "markdown": "a | b\n-- | --\n1 | 2 | 3\nx",
+    "options": {}
+  },
+  {
+    "id": "table-ruby",
+    "group": "table",
+    "markdown": "word | meaning\n--- | ---\n{漢字\\|かんじ} | text",
+    "options": {}
+  },
+  {
+    "id": "gfm-tagfilter",
+    "group": "base",
+    "markdown": "<script>alert(1)</script>\n\n<iframe src=\"about:blank\"></iframe>",
+    "options": {}
+  },
+  {
+    "id": "github-only",
+    "group": "base",
+    "markdown": "> [!NOTE]\n> :smile:\n\n:shipit:",
+    "options": {}
+  },
+  {
+    "id": "cjk-emphasis",
+    "group": "base",
+    "markdown": "日本語**太字**です。\n単語*強調*続き。\nあ_い_う",
+    "options": {}
+  },
+  {
+    "id": "link-reference",
+    "group": "base",
+    "markdown": "[ref][a]\n\n[a]: /target \"title\"",
+    "options": {}
+  },
+  {
+    "id": "heading",
+    "group": "section",
+    "markdown": "# Chapter\n\nText\n\n## Details\n\n# Chapter",
+    "options": {}
+  },
+  {
+    "id": "skip-heading",
+    "group": "section",
+    "markdown": "# A\n\n### C\n\n## B\n\ntext",
+    "options": {}
+  },
+  {
+    "id": "section-close",
+    "group": "section",
+    "markdown": "# A\n\n## B\n\n### C\n\n##\n\nOutside",
+    "options": {}
+  },
+  {
+    "id": "standalone-heading",
+    "group": "section",
+    "markdown": "# A\n\n## B {.standalone} ##\n\ntext\n\n> # Quoted",
+    "options": {}
+  },
+  {
+    "id": "slug-collision",
+    "group": "section",
+    "markdown": "# A B\n\n# A B\n\n# 日本語！\n\n# A-B {#a-b}\n\n# A B",
+    "options": {}
+  },
+  {
+    "id": "ruby",
+    "group": "ruby",
+    "markdown": "{漢字|かんじ} and {a\\|b|c}",
+    "options": {}
+  },
+  {
+    "id": "ruby-format",
+    "group": "ruby",
+    "markdown": "{**word**|*reading*} and [{字|じ}](./a)",
+    "options": {}
+  },
+  {
+    "id": "ruby-invalid",
+    "group": "ruby",
+    "markdown": "{a|} {|b} {a|b|c} {unclosed|x",
+    "options": {}
+  },
+  {
+    "id": "ruby-newline",
+    "group": "ruby",
+    "markdown": "{語\n句|ごく}\n\n{a|b\nc}",
+    "options": {}
+  },
+  {
+    "id": "ruby-code",
+    "group": "ruby",
+    "markdown": "`{a|b}` \\{a|b} {a|b}",
+    "options": {}
+  },
+  {
+    "id": "attr-heading",
+    "group": "attribute",
+    "markdown": "# Heading {#foo}",
+    "options": {},
+    "upstream": "packages/vfm/tests/attr.test.ts — Heading with attributes",
+    "upstream_html": "<section class=\"level1\"><h1 id=\"foo\">Heading</h1></section>"
+  },
+  {
+    "id": "attr-next-line",
+    "group": "attribute",
+    "markdown": "# Heading\n{#foo}",
+    "options": {},
+    "upstream": "packages/vfm/tests/attr.test.ts — Heading with attributes, specification by line break",
+    "upstream_html": "<section class=\"level1\"><h1 id=\"foo\">Heading</h1></section>"
+  },
+  {
+    "id": "attr-inline",
+    "group": "attribute",
+    "markdown": "[link](./a){#link .x data-key=\"A B\"} and *em*{.stronger}",
+    "options": {}
+  },
+  {
+    "id": "attr-code",
+    "group": "attribute",
+    "markdown": "`literal`{.inline} **text**{.bold}",
+    "options": {}
+  },
+  {
+    "id": "attr-malformed",
+    "group": "attribute",
+    "markdown": "# A {#a\n\ntext {.foo} {#}",
+    "options": {}
+  },
+  {
+    "id": "attr-dangerous",
+    "group": "attribute",
+    "markdown": "[text](./a){onclick=\"example()\" title=\"&lt;x&gt;\"}",
+    "options": {}
+  },
+  {
+    "id": "image-caption",
+    "group": "figure",
+    "markdown": "![caption](./img.png)",
+    "options": {},
+    "upstream": "packages/vfm/tests/figure.test.ts — simple figure output",
+    "upstream_html": "<figure><img src=\"./img.png\" alt=\"caption\"><figcaption aria-hidden=\"true\">caption</figcaption></figure>"
+  },
+  {
+    "id": "image-comment",
+    "group": "figure",
+    "markdown": "![caption](./img.png)<!-- comment -->",
+    "options": {},
+    "upstream": "packages/vfm/tests/figure.test.ts — adjacent HTML comment does not suppress figure and is kept right after the img",
+    "upstream_html": "<figure><img src=\"./img.png\" alt=\"caption\"><!-- comment --><figcaption aria-hidden=\"true\">caption</figcaption></figure>"
+  },
+  {
+    "id": "image-inline",
+    "group": "figure",
+    "markdown": "Text ![caption](./img.png \"title\") end.",
+    "options": {}
+  },
+  {
+    "id": "image-empty-paragraph",
+    "group": "figure",
+    "markdown": "![](./image.svg)",
+    "options": {
+      "captionlessImagePolicy": "paragraph"
+    }
+  },
+  {
+    "id": "image-empty-figure",
+    "group": "figure",
+    "markdown": "![](./image.svg)",
+    "options": {
+      "captionlessImagePolicy": "figure"
+    }
+  },
+  {
+    "id": "image-empty-figure-with-figcaption",
+    "group": "figure",
+    "markdown": "![](./image.svg)",
+    "options": {
+      "captionlessImagePolicy": "figure-with-figcaption"
+    }
+  },
+  {
+    "id": "image-caption-first",
+    "group": "figure",
+    "markdown": "![caption](./img.png){#fig}",
+    "options": {
+      "imgFigcaptionOrder": "figcaption-img",
+      "assignIdToFigcaption": true
+    }
+  },
+  {
+    "id": "image-caption-markdown",
+    "group": "figure",
+    "markdown": "![**Figure** {字|じ} $x$](./img.png)",
+    "options": {
+      "parseFigcaptionAsInline": true
+    }
+  },
+  {
+    "id": "image-multiple",
+    "group": "figure",
+    "markdown": "![one](./a.png) ![two](./b.png)",
+    "options": {}
+  },
+  {
+    "id": "code-plain",
+    "group": "code",
+    "markdown": "```js\nconst x = 1\n```",
+    "options": {}
+  },
+  {
+    "id": "code-colon",
+    "group": "code",
+    "markdown": "```js:example.js\nconst x = 1\n```",
+    "options": {}
+  },
+  {
+    "id": "code-title",
+    "group": "code",
+    "markdown": "```js title=\"example file.js\"\nconst x = 1\n```",
+    "options": {}
+  },
+  {
+    "id": "code-unknown",
+    "group": "code",
+    "markdown": "```unknown:x\n<unsafe>&\n```",
+    "options": {}
+  },
+  {
+    "id": "footnote",
+    "group": "footnote",
+    "markdown": "A[^n]. Again[^n]. Missing[^u].\n\n[^n]: **note**",
+    "options": {}
+  },
+  {
+    "id": "inline-footnote",
+    "group": "footnote",
+    "markdown": "Text^[A *note*] then another^[B].",
+    "options": {}
+  },
+  {
+    "id": "footnote-unicode",
+    "group": "footnote",
+    "markdown": "参照[^資料]と[^a b]。\n\n[^資料]: 日本語\n[^a b]: spaced",
+    "options": {}
+  },
+  {
+    "id": "footnote-nested",
+    "group": "footnote",
+    "markdown": "Text[^a].\n\n[^a]: Para\n\n    Next paragraph\n\n    - list",
+    "options": {}
+  },
+  {
+    "id": "footnote-pandoc",
+    "group": "footnote",
+    "markdown": "A[^x] and B[^x].\n\n[^x]: Note.",
+    "options": {
+      "footnote": "pandoc"
+    }
+  },
+  {
+    "id": "footnote-dpub",
+    "group": "footnote",
+    "markdown": "A[^x] and B[^x].\n\n[^x]: Note.",
+    "options": {
+      "footnote": "dpub"
+    }
+  },
+  {
+    "id": "footnote-gcpm",
+    "group": "footnote",
+    "markdown": "A[^x] and B[^x].\n\n[^x]: Note.",
+    "options": {
+      "footnote": "gcpm"
+    }
+  },
+  {
+    "id": "math",
+    "group": "math",
+    "markdown": "inline $x^2$.\n\n$$\nx + y\n$$",
+    "options": {}
+  },
+  {
+    "id": "math-midline",
+    "group": "math",
+    "markdown": "text $$x$$ after\n\n$multi\nline$",
+    "options": {}
+  },
+  {
+    "id": "math-boundaries",
+    "group": "math",
+    "markdown": "$ x$ $x $ $x$5 $x\\$y$ $x$$",
+    "options": {}
+  },
+  {
+    "id": "math-code",
+    "group": "math",
+    "markdown": "`$x$`\n\n```math\nx\n```",
+    "options": {}
+  },
+  {
+    "id": "math-disabled",
+    "group": "math",
+    "markdown": "$x$ and $$y$$",
+    "options": {
+      "math": false
+    }
+  },
+  {
+    "id": "mathml",
+    "group": "math",
+    "markdown": "$x^2$\n\n$$x+y$$",
+    "options": {
+      "mathRenderer": "mathml"
+    }
+  },
+  {
+    "id": "line-break-default",
+    "group": "break",
+    "markdown": "a\nb  \nc\\\nd",
+    "options": {}
+  },
+  {
+    "id": "line-break-option",
+    "group": "break",
+    "markdown": "a\nb  \nc\\\nd",
+    "options": {
+      "hardLineBreaks": true
+    }
+  },
+  {
+    "id": "html-raw",
+    "group": "html",
+    "markdown": "<div class=\"note\">\n**bold**\n</div>",
+    "options": {}
+  },
+  {
+    "id": "html-blank",
+    "group": "html",
+    "markdown": "<div class=\"note\">\n\n**bold**\n\n</div>",
+    "options": {}
+  },
+  {
+    "id": "html-inline",
+    "group": "html",
+    "markdown": "<span>*em*</span>\n\n<pre>\n*x*\n</pre>",
+    "options": {}
+  },
+  {
+    "id": "toc",
+    "group": "toc",
+    "markdown": "[[toc]]\n\n# Title\n\n## Chapter\n\n### Part",
+    "options": {}
+  },
+  {
+    "id": "unknown-shortcode",
+    "group": "toc",
+    "markdown": "[[unknown]]\n\nText",
+    "options": {}
+  },
+  {
+    "id": "rewrite-default",
+    "group": "link",
+    "markdown": "[a](./a.md) [b](../b.md#section) [c](https://example.org/c.md)",
+    "options": {}
+  },
+  {
+    "id": "rewrite-option",
+    "group": "link",
+    "markdown": "[a](./a.md) [b](../b.md#section) [c](https://example.org/c.md)",
+    "options": {
+      "rewriteRelativeHrefExtensions": true
+    }
+  },
+  {
+    "id": "rewrite-upstream",
+    "group": "link",
+    "markdown": "[sibling](./sibling.md)",
+    "options": {
+      "rewriteRelativeHrefExtensions": true
+    },
+    "upstream": "packages/vfm/tests/rewrite-relative-href-extensions.test.ts — E2E: relative *.md link is rewritten to *.html through the full pipeline",
+    "upstream_html": "<p><a href=\"./sibling.html\">sibling</a></p>"
+  },
+  {
+    "id": "metadata-fragment",
+    "group": "metadata",
+    "markdown": "---\ntitle: A book\ntags: [one, two]\n---\n# Body",
+    "options": {}
+  },
+  {
+    "id": "metadata-full",
+    "group": "metadata",
+    "markdown": "---\ntitle: A book\nlang: ja\nclass: book\ndir: rtl\nid: chapter\nhtml: {class: html-class}\nbody: {class: body-class}\nmeta: [{name: author, content: A}]\nlink: [{rel: stylesheet, href: book.css}]\n---\n# Body",
+    "options": {
+      "partial": false
+    }
+  },
+  {
+    "id": "metadata-title-option",
+    "group": "metadata",
+    "markdown": "---\ntitle: YAML title\nlang: ja\n---\n# Heading",
+    "options": {
+      "partial": false,
+      "title": "Option title",
+      "language": "en"
+    }
+  },
+  {
+    "id": "metadata-math-option",
+    "group": "metadata",
+    "markdown": "---\nvfm:\n  math: false\n  hardLineBreaks: true\n---\n$x$\nnext",
+    "options": {
+      "math": true,
+      "hardLineBreaks": false
+    }
+  },
+  {
+    "id": "metadata-invalid-option",
+    "group": "metadata",
+    "markdown": "---\nvfm:\n  math: nope\n  hardLineBreaks: true\n---\n$x$\nnext",
+    "options": {}
+  },
+  {
+    "id": "metadata-yaml-types",
+    "group": "metadata",
+    "markdown": "---\nword: hello\nyes: yes\nnumber: 012\nhex: 0x10\nboolean: true\nnullValue: null\ndate: 2026-01-01\n---\n# Body",
+    "options": {
+      "partial": false
+    }
+  },
+  {
+    "id": "metadata-invalid",
+    "group": "metadata",
+    "markdown": "---\na: [\n---\n# Body",
+    "options": {},
+    "expected_error": "YAMLException"
+  },
+  {
+    "id": "metadata-duplicate",
+    "group": "metadata",
+    "markdown": "---\na: 1\na: 2\n---\n# Body",
+    "options": {},
+    "expected_error": "YAMLException"
+  },
+  {
+    "id": "metadata-empty",
+    "group": "metadata",
+    "markdown": "---\n---\n# Body",
+    "options": {}
+  },
+  {
+    "id": "metadata-scalar",
+    "group": "metadata",
+    "markdown": "---\nplain\n---\n# Body",
+    "options": {}
+  },
+  {
+    "id": "metadata-unclosed",
+    "group": "metadata",
+    "markdown": "---\ntitle: Sample\n# Body",
+    "options": {}
+  },
+  {
+    "id": "metadata-not-start",
+    "group": "metadata",
+    "markdown": "\n---\ntitle: Sample\n---\n# Body",
+    "options": {}
+  },
+  {
+    "id": "metadata-bom-crlf",
+    "group": "metadata",
+    "markdown": "﻿---\r\ntitle: Sample\r\n---\r\n# Body",
+    "options": {}
+  },
+  {
+    "id": "metadata-script",
+    "group": "metadata",
+    "markdown": "---\nscript: [{src: example.js}]\nbase: {href: ./}\n---\n# Body",
+    "options": {
+      "partial": false
+    }
+  },
+  {
+    "id": "doc-ruby",
+    "group": "ruby",
+    "markdown": "This is {Ruby|ルビ}",
+    "options": {},
+    "upstream": "docs/ja/vfm.md — ルビ (Ruby)"
+  },
+  {
+    "id": "doc-ruby-escape",
+    "group": "ruby",
+    "markdown": "{a\\|b|c}",
+    "options": {},
+    "upstream": "docs/ja/vfm.md — ルビにおけるパイプのエスケープ"
+  },
+  {
+    "id": "doc-code-caption",
+    "group": "code",
+    "markdown": "```javascript:app.js\nfunction main() {}\n```",
+    "options": {},
+    "upstream": "docs/ja/vfm.md — キャプションをつける"
+  },
+  {
+    "id": "doc-math",
+    "group": "math",
+    "markdown": "inline:$x = y$\n\ndisplay: $$1 + 1 = 2$$",
+    "options": {},
+    "upstream": "docs/ja/vfm.md — 数式 (Math equation)"
+  },
+  {
+    "id": "doc-section",
+    "group": "section",
+    "markdown": "# Plain\n\n# Introduction {#intro}\n\n# Welcome {.title}\n\n# Level 1\n\n## Level 2\n\n### Level 3\n\n##\n\nLevel 2 was ended by `##`.\n\n## Not Sectionize {.just-a-heading} ##\n\n> # Not Sectionize in Blockquote",
+    "options": {},
+    "upstream": "docs/ja/vfm.md — セクション分け (Sectionization)"
+  },
+  {
+    "id": "toc-full",
+    "group": "toc",
+    "markdown": "[[toc]]\n\n# Title\n\n## Chapter",
+    "options": {
+      "partial": false
+    }
+  },
+  {
+    "id": "metadata-indent",
+    "group": "metadata",
+    "markdown": " ---\ntitle: Sample\n---\n# Body",
+    "options": {}
+  },
+  {
+    "id": "metadata-trailing",
+    "group": "metadata",
+    "markdown": "--- \t\ntitle: Sample\n--- \t\n# Body",
+    "options": {}
+  },
+  {
+    "id": "metadata-yaml-core",
+    "group": "metadata",
+    "markdown": "---\nzero: 012\nboolean: True\nhex: 0x10\ninfinity: .inf\nword: hello\n---\n# Body",
+    "options": {},
+    "custom_keys": [
+      "zero",
+      "boolean",
+      "hex",
+      "infinity",
+      "word"
+    ]
+  },
+  {
+    "id": "metadata-partial-priority",
+    "group": "metadata",
+    "markdown": "---\nvfm:\n  partial: true\n  hardLineBreaks: true\n---\na\nb",
+    "options": {
+      "partial": false,
+      "hardLineBreaks": false
+    }
+  },
+  {
+    "id": "metadata-full-priority",
+    "group": "metadata",
+    "markdown": "---\ntitle: YAML\nvfm:\n  partial: false\n  hardLineBreaks: false\n---\na\nb",
+    "options": {
+      "partial": true,
+      "hardLineBreaks": true
+    }
+  },
+  {
+    "id": "metadata-style-option",
+    "group": "metadata",
+    "markdown": "---\nlink: [{rel: stylesheet, href: first.css}]\n---\nText",
+    "options": {
+      "partial": false,
+      "language": "ja",
+      "title": "Fallback",
+      "style": [
+        "second.css",
+        "third.css"
+      ]
+    }
+  },
+  {
+    "id": "metadata-title-fallback",
+    "group": "metadata",
+    "markdown": "### First heading\n\n# Second heading",
+    "options": {
+      "partial": false,
+      "title": "Fallback"
+    }
+  },
+  {
+    "id": "metadata-empty-title",
+    "group": "metadata",
+    "markdown": "---\ntitle: null\nlang: null\n---\nText",
+    "options": {
+      "partial": false,
+      "title": "Fallback",
+      "language": "en"
+    }
+  },
+  {
+    "id": "metadata-sequence",
+    "group": "metadata",
+    "markdown": "---\n[first, second]\n---\nText",
+    "options": {
+      "partial": false
+    }
+  },
+  {
+    "id": "metadata-scalar-full",
+    "group": "metadata",
+    "markdown": "---\nplain\n---\nText",
+    "options": {
+      "partial": false
+    }
+  },
+  {
+    "id": "metadata-nonfinite-full",
+    "group": "metadata",
+    "markdown": "---\npositive: .inf\nnegative: -.inf\nnan: .nan\nvalues: [null, .inf, -.inf, .nan]\n---\nText",
+    "options": {
+      "partial": false
+    }
+  },
+  {
+    "id": "metadata-close-suffix",
+    "group": "metadata",
+    "markdown": "---\ntitle: Example\n---suffix",
+    "options": {}
+  },
+  {
+    "id": "metadata-close-space",
+    "group": "metadata",
+    "markdown": "---\ntitle: Example\n--- \t\nText",
+    "options": {}
+  },
+  {
+    "id": "metadata-invalid-settings",
+    "group": "metadata",
+    "markdown": "---\nvfm:\n  hardLineBreaks: nope\n  partial: true\n---\na\nb",
+    "options": {
+      "partial": false,
+      "hardLineBreaks": true
+    }
+  },
+  {
+    "id": "metadata-rewrite-options",
+    "group": "metadata",
+    "markdown": "---\nvfm:\n  rewriteRelativeHrefExtensions: [md, .adoc]\n---\n[a](./a.md?q=1#x) [b](../b.adoc) [c](/c.md) [d](https://example.org/d.md) [e](//example.org/e.md)",
+    "options": {
+      "rewriteRelativeHrefExtensions": false
+    }
+  },
+  {
+    "id": "metadata-reserved",
+    "group": "metadata",
+    "markdown": "---\nstyle: ignored\nhead: ignored\ncustom: {k: v}\n---\nText",
+    "options": {
+      "partial": false
+    }
+  },
+  {
+    "id": "metadata-scalar-keys",
+    "group": "metadata",
+    "markdown": "---\n1: one\nfalse: no\n---\nText",
+    "options": {
+      "partial": false
+    }
+  },
+  {
+    "id": "metadata-document-format",
+    "group": "metadata",
+    "markdown": "---\nvfm:\n  disableFormatHtml: true\n---\nText",
+    "options": {
+      "partial": false,
+      "disableFormatHtml": false
+    }
+  },
+  {
+    "id": "phase3-heading-explicit-collision",
+    "group": "section",
+    "markdown": "# A\n# A\n# A-1\n# X {#a}\n# X {#a}\n# Hi {#Case}",
+    "options": {}
+  },
+  {
+    "id": "phase3-heading-unicode",
+    "group": "section",
+    "markdown": "# a & b 🎉 Á 中文 foo.bar a_b A/B\n# {字|じ}\n# ![alt](img)",
+    "options": {}
+  },
+  {
+    "id": "phase3-heading-standalone-root",
+    "group": "section",
+    "markdown": "# A ##\n\ntext\n\n## B\n\n# C #\n\nLast",
+    "options": {}
+  },
+  {
+    "id": "phase3-unmatched-close",
+    "group": "section",
+    "markdown": "##\n\nOutside",
+    "options": {}
+  },
+  {
+    "id": "phase3-raw-boundary",
+    "group": "section",
+    "markdown": "# A\n\n<div>\n\n## B\n\n</div>\n\nC",
+    "options": {}
+  },
+  {
+    "id": "phase3-list-section",
+    "group": "section",
+    "markdown": "- # A\n\n  ## B\n\n  text",
+    "options": {}
+  },
+  {
+    "id": "phase3-heading-hidden",
+    "group": "attribute",
+    "markdown": "# A {hidden}\n\n# A {id=foo #B .x .x class=y}",
+    "options": {}
+  },
+  {
+    "id": "phase3-heading-adjacent",
+    "group": "attribute",
+    "markdown": "# A{#a .x}\n\n# {#foo}",
+    "options": {}
+  },
+  {
+    "id": "phase3-inline-forms",
+    "group": "attribute",
+    "markdown": "*em*{.foo} **str**{#ab} ~~del~~{.a} `x`{.y} [x](abc){.a title=\"x y\"} ![a](b){width=1}",
+    "options": {}
+  },
+  {
+    "id": "phase3-reference-attribute",
+    "group": "attribute",
+    "markdown": "[a][k]{.a} <https://example.org>{.a}\n\n[k]: /x",
+    "options": {}
+  },
+  {
+    "id": "phase3-fenced-attribute",
+    "group": "attribute",
+    "markdown": "~~~js {.a #x}\nhello\n~~~",
+    "options": {}
+  },
+  {
+    "id": "phase3-ruby-nested",
+    "group": "ruby",
+    "markdown": "{*em*|**rt**} {a\\|b|c} {a|} {|b}",
+    "options": {}
+  },
+  {
+    "id": "phase3-safety-opt-in",
+    "group": "html",
+    "markdown": "---\nhtml: {style: \"color:red\", onload: \"foo()\"}\nbody: {onclick: \"foo()\"}\nbase: {href: \"javascript:foo()\"}\nmeta: [{http-equiv: refresh, content: \"0;url=x\"}]\nlink: [{rel: import, href: x.html}]\nscript: [{src: a.js, defer: true}, {type: module, src: b.js}]\n---\n<script>foo()</script>",
+    "options": {
+      "partial": false
+    }
+  },
+  {
+    "id": "phase3-yaml-binary",
+    "group": "metadata",
+    "markdown": "---\nx: 0b101\n---\nBody",
+    "options": {
+      "partial": false
+    }
+  },
+  {
+    "id": "phase3-yaml-bigint",
+    "group": "metadata",
+    "markdown": "---\nx: 9007199254740993\n---\nBody",
+    "options": {
+      "partial": false
+    }
+  },
+  {
+    "id": "phase4-image-reference",
+    "group": "figure",
+    "markdown": "![**caption**][ref]\n\n[ref]: img.png \"title\"",
+    "options": {}
+  },
+  {
+    "id": "phase4-image-literal",
+    "group": "figure",
+    "markdown": "![**bold** &amp; \\* {字|じ}](img.png)",
+    "options": {}
+  },
+  {
+    "id": "phase4-image-inline-caption",
+    "group": "figure",
+    "markdown": "![**bold** {字|じ} `code`](img.png)",
+    "options": {
+      "parseFigcaptionAsInline": true
+    }
+  },
+  {
+    "id": "phase4-image-explicit-alt",
+    "group": "figure",
+    "markdown": "![**caption**](img.png){alt=\"different\" #id}",
+    "options": {}
+  },
+  {
+    "id": "phase4-image-explicit-alt-inline",
+    "group": "figure",
+    "markdown": "![**caption**](img.png){alt=\"different\" #id}",
+    "options": {
+      "parseFigcaptionAsInline": true,
+      "assignIdToFigcaption": true
+    }
+  },
+  {
+    "id": "phase4-image-captionless-id",
+    "group": "figure",
+    "markdown": "![](img.png){#id}",
+    "options": {
+      "captionlessImagePolicy": "figure",
+      "assignIdToFigcaption": true
+    }
+  },
+  {
+    "id": "phase4-image-captionless-explicit",
+    "group": "figure",
+    "markdown": "![](img.png){alt=\"other\" #id}",
+    "options": {
+      "captionlessImagePolicy": "figure-with-figcaption",
+      "parseFigcaptionAsInline": true,
+      "assignIdToFigcaption": true
+    }
+  },
+  {
+    "id": "phase4-image-space-comment",
+    "group": "figure",
+    "markdown": "![caption](img.png) <!-- comment -->",
+    "options": {}
+  },
+  {
+    "id": "phase4-image-list",
+    "group": "figure",
+    "markdown": "- ![caption](img.png)\n- [x] ![task](img.png)",
+    "options": {}
+  },
+  {
+    "id": "phase4-image-inline-alt",
+    "group": "figure",
+    "markdown": "x ![**caption**](img.png) y",
+    "options": {}
+  },
+  {
+    "id": "phase4-image-yaml",
+    "group": "figure",
+    "markdown": "---\nvfm: {imgFigcaptionOrder: figcaption-img, assignIdToFigcaption: true, parseFigcaptionAsInline: true}\n---\n![**caption**](img.png){#id}",
+    "options": {
+      "imgFigcaptionOrder": "img-figcaption"
+    }
+  },
+  {
+    "id": "phase4-code-indented",
+    "group": "code",
+    "markdown": "    first\n    second",
+    "options": {}
+  },
+  {
+    "id": "phase4-code-no-info",
+    "group": "code",
+    "markdown": "```\na\n\n```",
+    "options": {}
+  },
+  {
+    "id": "phase4-code-attrs",
+    "group": "code",
+    "markdown": "~~~js:colon title=\"metadata\" {#id .extra title=\"last\"}\na\n~~~",
+    "options": {
+      "assignIdToFigcaption": true,
+      "imgFigcaptionOrder": "figcaption-img"
+    }
+  },
+  {
+    "id": "phase4-code-quoted-equals",
+    "group": "code",
+    "markdown": "```text:colon title=\"a=b\"\nhello\n```",
+    "options": {}
+  },
+  {
+    "id": "phase4-code-attribute-middle",
+    "group": "code",
+    "markdown": "```text title=\"caption\" {#id} other=1\nhello\n```",
+    "options": {}
+  },
+  {
+    "id": "phase4-code-yaml",
+    "group": "code",
+    "markdown": "---\nvfm: {assignIdToFigcaption: true}\n---\n```text:caption {#id}\nhello\n```",
+    "options": {}
+  },
+  {
+    "id": "phase4-table-style",
+    "group": "table",
+    "markdown": "| L | C | R | N |\n| :- | :-: | -: | - |\n| a | b | c | d |",
+    "options": {
+      "table": {
+        "cell": "align-style"
+      }
+    }
+  },
+  {
+    "id": "phase4-table-yaml",
+    "group": "table",
+    "markdown": "---\nvfm: {table: {cell: align-class}}\n---\n| L | R |\n| :- | -: |\n| a | b |",
+    "options": {
+      "table": {
+        "cell": "align-style"
+      }
+    }
+  },
+  {
+    "id": "phase4-image-trailing-space",
+    "group": "figure",
+    "markdown": "![caption](img.png) ",
+    "options": {}
+  },
+  {
+    "id": "phase4-image-aria-hidden",
+    "group": "figure",
+    "markdown": "![a**b**{aria-hidden=true}c](img.png)",
+    "options": {
+      "parseFigcaptionAsInline": true
+    }
+  },
+  {
+    "id": "phase4-image-nested",
+    "group": "figure",
+    "markdown": "![before ![inner alt](inner.png) after](outer.png)",
+    "options": {
+      "parseFigcaptionAsInline": true
+    }
+  },
+  {
+    "id": "phase4-image-nonparagraph-caption",
+    "group": "figure",
+    "markdown": "![# x](img.png)",
+    "options": {
+      "parseFigcaptionAsInline": true
+    }
+  },
+  {
+    "id": "phase4-image-aria-label",
+    "group": "figure",
+    "markdown": "![a**b**{aria-label=\"label\"}c](img.png)",
+    "options": {
+      "parseFigcaptionAsInline": true
+    }
+  },
+  {
+    "id": "phase4-code-empty-meta-title",
+    "group": "code",
+    "markdown": "~~~text:colon title=\"first\" title=\"\"\nx\n~~~",
+    "options": {}
+  },
+  {
+    "id": "phase4-code-title-braces",
+    "group": "code",
+    "markdown": "~~~text title=\"title {#not-attr}\" {#real-attr}\nx\n~~~",
+    "options": {}
+  },
+  {
+    "id": "phase4-heading-image-slug",
+    "group": "section",
+    "markdown": "# ![**x** {語|ご}](a)",
+    "options": {}
+  },
+  {
+    "id": "phase5-placement-pandoc",
+    "group": "footnote",
+    "markdown": "# A\n\n[^x]: before\n\nA[^x] and ^[inline].\n\n# B\n\nB[^y].\n\n[^y]: after",
+    "options": {
+      "footnote": "pandoc"
+    }
+  },
+  {
+    "id": "phase5-placement-dpub",
+    "group": "footnote",
+    "markdown": "# A\n\n[^x]: before\n\nA[^x] and ^[inline].\n\n# B\n\nB[^y].\n\n[^y]: after",
+    "options": {
+      "footnote": "dpub"
+    }
+  },
+  {
+    "id": "phase5-placement-gcpm",
+    "group": "footnote",
+    "markdown": "# A\n\n[^x]: before\n\nA[^x] and ^[inline].\n\n# B\n\nB[^y].\n\n[^y]: after",
+    "options": {
+      "footnote": "gcpm"
+    }
+  },
+  {
+    "id": "phase5-missing-pandoc",
+    "group": "footnote",
+    "markdown": "A[^missing] and Z[^z].\n\n[^z]: Z",
+    "options": {
+      "footnote": "pandoc"
+    }
+  },
+  {
+    "id": "phase5-missing-dpub",
+    "group": "footnote",
+    "markdown": "A[^missing] and Z[^z].\n\n[^z]: Z",
+    "options": {
+      "footnote": "dpub"
+    }
+  },
+  {
+    "id": "phase5-missing-gcpm",
+    "group": "footnote",
+    "markdown": "A[^missing] and Z[^z].\n\n[^z]: Z",
+    "options": {
+      "footnote": "gcpm"
+    }
+  },
+  {
+    "id": "phase5-case-pandoc",
+    "group": "footnote",
+    "markdown": "A[^AB] B[^ab] C[^Ab]\n\n[^aB]: note",
+    "options": {
+      "footnote": "pandoc"
+    }
+  },
+  {
+    "id": "phase5-case-dpub",
+    "group": "footnote",
+    "markdown": "A[^AB] B[^ab] C[^Ab]\n\n[^aB]: note",
+    "options": {
+      "footnote": "dpub"
+    }
+  },
+  {
+    "id": "phase5-case-gcpm",
+    "group": "footnote",
+    "markdown": "A[^AB] B[^ab] C[^Ab]\n\n[^aB]: note",
+    "options": {
+      "footnote": "gcpm"
+    }
+  },
+  {
+    "id": "phase5-nested-pandoc",
+    "group": "footnote",
+    "markdown": "A[^x].\n\n[^x]: note [^y]\n\n[^y]: Y",
+    "options": {
+      "footnote": "pandoc"
+    }
+  },
+  {
+    "id": "phase5-nested-dpub",
+    "group": "footnote",
+    "markdown": "A[^x].\n\n[^x]: note [^y]\n\n[^y]: Y",
+    "options": {
+      "footnote": "dpub"
+    }
+  },
+  {
+    "id": "phase5-nested-gcpm",
+    "group": "footnote",
+    "markdown": "A[^x].\n\n[^x]: note [^y]\n\n[^y]: Y",
+    "options": {
+      "footnote": "gcpm"
+    }
+  },
+  {
+    "id": "phase5-cycle-pandoc",
+    "group": "footnote",
+    "markdown": "A[^x].\n\n[^x]: note[^x]",
+    "options": {
+      "footnote": "pandoc"
+    }
+  },
+  {
+    "id": "phase5-cycle-dpub",
+    "group": "footnote",
+    "markdown": "A[^x].\n\n[^x]: note[^x]",
+    "options": {
+      "footnote": "dpub"
+    }
+  },
+  {
+    "id": "phase5-cycle-gcpm",
+    "group": "footnote",
+    "markdown": "A[^x].\n\n[^x]: note[^x]",
+    "options": {
+      "footnote": "gcpm"
+    }
+  },
+  {
+    "id": "phase5-inline-nested-pandoc",
+    "group": "footnote",
+    "markdown": "a^[outer ^[inner]] b",
+    "options": {
+      "footnote": "pandoc"
+    }
+  },
+  {
+    "id": "phase5-inline-nested-dpub",
+    "group": "footnote",
+    "markdown": "a^[outer ^[inner]] b",
+    "options": {
+      "footnote": "dpub"
+    }
+  },
+  {
+    "id": "phase5-inline-nested-gcpm",
+    "group": "footnote",
+    "markdown": "a^[outer ^[inner]] b",
+    "options": {
+      "footnote": "gcpm"
+    }
+  },
+  {
+    "id": "phase5-table-duplicates-pandoc",
+    "group": "footnote",
+    "markdown": "| a | b |\n| --- | --- |\n| x[^n] | y[^n] |\n\n[^n]: note",
+    "options": {
+      "footnote": "pandoc"
+    }
+  },
+  {
+    "id": "phase5-table-duplicates-dpub",
+    "group": "footnote",
+    "markdown": "| a | b |\n| --- | --- |\n| x[^n] | y[^n] |\n\n[^n]: note",
+    "options": {
+      "footnote": "dpub"
+    }
+  },
+  {
+    "id": "phase5-table-duplicates-gcpm",
+    "group": "footnote",
+    "markdown": "| a | b |\n| --- | --- |\n| x[^n] | y[^n] |\n\n[^n]: note",
+    "options": {
+      "footnote": "gcpm"
+    }
+  },
+  {
+    "id": "phase5-list-table-inline-pandoc",
+    "group": "footnote",
+    "markdown": "- A^[first]\n- B^[second]\n\n| a | b |\n| --- | --- |\n| x^[third] | y^[fourth] |",
+    "options": {
+      "footnote": "pandoc"
+    }
+  },
+  {
+    "id": "phase5-list-table-inline-dpub",
+    "group": "footnote",
+    "markdown": "- A^[first]\n- B^[second]\n\n| a | b |\n| --- | --- |\n| x^[third] | y^[fourth] |",
+    "options": {
+      "footnote": "dpub"
+    }
+  },
+  {
+    "id": "phase5-list-table-inline-gcpm",
+    "group": "footnote",
+    "markdown": "- A^[first]\n- B^[second]\n\n| a | b |\n| --- | --- |\n| x^[third] | y^[fourth] |",
+    "options": {
+      "footnote": "gcpm"
+    }
+  },
+  {
+    "id": "phase5-caption-pandoc",
+    "group": "footnote",
+    "markdown": "![graph[^a] and ^[inline]](x)\n\n[^a]: note",
+    "options": {
+      "footnote": "pandoc",
+      "parseFigcaptionAsInline": true
+    }
+  },
+  {
+    "id": "phase5-caption-dpub",
+    "group": "footnote",
+    "markdown": "![graph[^a] and ^[inline]](x)\n\n[^a]: note",
+    "options": {
+      "footnote": "dpub",
+      "parseFigcaptionAsInline": true
+    }
+  },
+  {
+    "id": "phase5-caption-gcpm",
+    "group": "footnote",
+    "markdown": "![graph[^a] and ^[inline]](x)\n\n[^a]: note",
+    "options": {
+      "footnote": "gcpm",
+      "parseFigcaptionAsInline": true
+    }
+  },
+  {
+    "id": "phase5-heading-pandoc",
+    "group": "footnote",
+    "markdown": "# Test[^a]^[Inline]\n\n[^a]: Note",
+    "options": {
+      "footnote": "pandoc"
+    }
+  },
+  {
+    "id": "phase5-heading-dpub",
+    "group": "footnote",
+    "markdown": "# Test[^a]^[Inline]\n\n[^a]: Note",
+    "options": {
+      "footnote": "dpub"
+    }
+  },
+  {
+    "id": "phase5-heading-gcpm",
+    "group": "footnote",
+    "markdown": "# Test[^a]^[Inline]\n\n[^a]: Note",
+    "options": {
+      "footnote": "gcpm"
+    }
+  },
+  {
+    "id": "phase5-multipara-pandoc",
+    "group": "footnote",
+    "markdown": "A[^x] and B[^x].\n\n[^x]: Para\n\n    Next paragraph\n\n    - list",
+    "options": {
+      "footnote": "pandoc"
+    }
+  },
+  {
+    "id": "phase5-multipara-dpub",
+    "group": "footnote",
+    "markdown": "A[^x] and B[^x].\n\n[^x]: Para\n\n    Next paragraph\n\n    - list",
+    "options": {
+      "footnote": "dpub"
+    }
+  },
+  {
+    "id": "phase5-multipara-gcpm",
+    "group": "footnote",
+    "markdown": "A[^x] and B[^x].\n\n[^x]: Para\n\n    Next paragraph\n\n    - list",
+    "options": {
+      "footnote": "gcpm"
+    }
+  },
+  {
+    "id": "phase5-inline-escaped",
+    "group": "footnote",
+    "markdown": "^[with [link](url) and `]` and \\]]",
+    "options": {}
+  },
+  {
+    "id": "phase5-inline-number-collision",
+    "group": "footnote",
+    "markdown": "A^[inline] B[^1] C^[next] D[^2]\n\n[^1]: one\n\n[^2]: two",
+    "options": {
+      "footnote": "gcpm"
+    }
+  },
+  {
+    "id": "phase5-empty",
+    "group": "footnote",
+    "markdown": "A^[] B[^e]\n\n[^e]:",
+    "options": {}
+  },
+  {
+    "id": "phase5-reference-attributes",
+    "group": "footnote",
+    "markdown": "A[^a]{#call .custom data-x=Y} B^[inline]{.y}\n\n[^a]: note",
+    "options": {}
+  },
+  {
+    "id": "phase5-no-paragraph-interruption",
+    "group": "footnote",
+    "markdown": "Text[^a]\n[^a]: first\ncontinuation\n\nAfter",
+    "options": {}
+  },
+  {
+    "id": "phase5-dpub-quote",
+    "group": "footnote",
+    "markdown": "> [^a]: quote note\n>\n> Text[^a].",
+    "options": {
+      "footnote": "dpub"
+    }
+  },
+  {
+    "id": "phase5-dpub-nested-order",
+    "group": "footnote",
+    "markdown": "[^a]: N[^b]\n\nText[^a]\n\n[^b]: B",
+    "options": {
+      "footnote": "dpub"
+    }
+  },
+  {
+    "id": "phase5-dpub-custom",
+    "group": "footnote",
+    "markdown": "A[^a] B[^a] ^[inline]\n\n[^a]: note",
+    "options": {
+      "footnote": {
+        "mode": "dpub",
+        "call": {
+          "data-test": "c"
+        },
+        "body": {
+          "className": [
+            "a",
+            "b"
+          ],
+          "aria-label": "note"
+        }
+      }
+    }
+  },
+  {
+    "id": "phase5-gcpm-custom",
+    "group": "footnote",
+    "markdown": "A[^a] B[^a] ^[inline]\n\n[^a]: note",
+    "options": {
+      "footnote": {
+        "mode": "gcpm",
+        "body": {
+          "data-note": "yes"
+        },
+        "duplicatedCall": {
+          "class": "dup",
+          "aria-label": "back"
+        }
+      }
+    }
+  },
+  {
+    "id": "phase5-yaml-options",
+    "group": "footnote",
+    "markdown": "---\nvfm:\n  footnote:\n    mode: gcpm\n    body:\n      class: my-footnote\n      data-type: note\n---\nText[^a].\n\n[^a]: note",
+    "options": {
+      "footnote": "dpub"
+    }
+  },
+  {
+    "id": "phase5-unused",
+    "group": "footnote",
+    "markdown": "[^unused]: note\n\nText",
+    "options": {}
+  },
+  {
+    "id": "phase5-plain-caption",
+    "group": "footnote",
+    "markdown": "![graph[^a]](x)\n\n[^a]: note",
+    "options": {}
+  },
+  {
+    "id": "phase5-unicode-gcpm",
+    "group": "footnote",
+    "markdown": "A[^注] B[^注]\n\n[^注]: note",
+    "options": {
+      "footnote": "gcpm"
+    }
+  },
+  {
+    "id": "phase6-inline",
+    "group": "math",
+    "markdown": "text$x = y$text\n$a$\n$(x = y)$\n$|x = y|$",
+    "options": {},
+    "upstream": "packages/vfm/tests/math.test.ts — inline"
+  },
+  {
+    "id": "phase6-inline-multiline",
+    "group": "math",
+    "markdown": "$x = y\n1 + 1 = 2$",
+    "options": {}
+  },
+  {
+    "id": "phase6-inline-escaped",
+    "group": "math",
+    "markdown": "text $x = 5\\$ + \\\\\\$ + 4$ text",
+    "options": {}
+  },
+  {
+    "id": "phase6-double-dollar",
+    "group": "math",
+    "markdown": "text$$1 + 1 = 2$$text\n$$a$$",
+    "options": {}
+  },
+  {
+    "id": "phase6-display-multiline",
+    "group": "math",
+    "markdown": "$$\nx=y\n1 + 1 = 2\n$$",
+    "options": {}
+  },
+  {
+    "id": "phase6-opaque",
+    "group": "math",
+    "markdown": "$**bold**$ $$**bold**$$ $x `code` &lt; y$",
+    "options": {}
+  },
+  {
+    "id": "phase6-invalid-start",
+    "group": "math",
+    "markdown": "text $ text$x = y$\n$\nx = y$\n$\tx = y$",
+    "options": {}
+  },
+  {
+    "id": "phase6-invalid-end",
+    "group": "math",
+    "markdown": "$x = y$ $ x = y$ $x = y $ $x = y$7",
+    "options": {}
+  },
+  {
+    "id": "phase6-currency",
+    "group": "math",
+    "markdown": "There are $3 and $4 bread.",
+    "options": {}
+  },
+  {
+    "id": "phase6-triple-dollar",
+    "group": "math",
+    "markdown": "text$$$unmatch$$$text",
+    "options": {}
+  },
+  {
+    "id": "phase6-triple-opening",
+    "group": "math",
+    "markdown": "$$$a$",
+    "options": {}
+  },
+  {
+    "id": "phase6-empty",
+    "group": "math",
+    "markdown": "$$$$\n\n$$ $$",
+    "options": {}
+  },
+  {
+    "id": "phase6-blank-paragraph",
+    "group": "math",
+    "markdown": "$x = y\n\n1 + 1 = 2$\n$$\nx = y\n\n1 + 1 = 2\n$$",
+    "options": {}
+  },
+  {
+    "id": "phase6-escaped-html",
+    "group": "math",
+    "markdown": "$x <b>y</b> & z \"quoted\"$",
+    "options": {}
+  },
+  {
+    "id": "phase6-escaped-delimiter",
+    "group": "math",
+    "markdown": "\\$x$ $a\\\\$",
+    "options": {}
+  },
+  {
+    "id": "phase6-unicode",
+    "group": "math",
+    "markdown": "$数式$ $x$５",
+    "options": {}
+  },
+  {
+    "id": "phase6-next-invalid-close",
+    "group": "math",
+    "markdown": "$x$5 $y$",
+    "options": {}
+  },
+  {
+    "id": "phase6-link-labels",
+    "group": "math",
+    "markdown": "[x $y$](url) [**$z$**][r] [x $a$]\n\n[r]: /ref",
+    "options": {}
+  },
+  {
+    "id": "phase6-image-literal",
+    "group": "math",
+    "markdown": "![caption $x$ $$y$$](img.png)",
+    "options": {}
+  },
+  {
+    "id": "phase6-image-caption",
+    "group": "math",
+    "markdown": "![caption $x$ $$y$$](img.png)",
+    "options": {
+      "parseFigcaptionAsInline": true
+    }
+  },
+  {
+    "id": "phase6-image-caption-off",
+    "group": "math",
+    "markdown": "![**caption** $x$](img.png)",
+    "options": {
+      "math": false,
+      "parseFigcaptionAsInline": true
+    }
+  },
+  {
+    "id": "phase6-table",
+    "group": "math",
+    "markdown": "| a | b |\n|--|--|\n| $x$ | $$y$$ |",
+    "options": {}
+  },
+  {
+    "id": "phase6-quote-list",
+    "group": "math",
+    "markdown": "> $x\n> y$\n\n- $$x\n  y$$",
+    "options": {}
+  },
+  {
+    "id": "phase6-continuation-indent",
+    "group": "math",
+    "markdown": "$x\n  y$\n\n$$\n    z\n$$",
+    "options": {}
+  },
+  {
+    "id": "phase6-heading",
+    "group": "math",
+    "markdown": "# Math $x+y$ $$z$$\n\n## $x$",
+    "options": {
+      "partial": false
+    }
+  },
+  {
+    "id": "phase6-heading-disabled",
+    "group": "math",
+    "markdown": "# Math $x+y$ $$z$$",
+    "options": {
+      "partial": false,
+      "math": false
+    }
+  },
+  {
+    "id": "phase6-disabled-markdown",
+    "group": "math",
+    "markdown": "$**bold**$ $$*em*$$",
+    "options": {
+      "math": false
+    }
+  },
+  {
+    "id": "phase6-yaml-disabled",
+    "group": "math",
+    "markdown": "---\nvfm: {math: false}\n---\n$**bold**$ $$x$$",
+    "options": {
+      "math": true
+    }
+  },
+  {
+    "id": "phase6-yaml-enabled",
+    "group": "math",
+    "markdown": "---\nvfm: {math: true}\n---\n$x$",
+    "options": {
+      "math": false
+    }
+  },
+  {
+    "id": "phase6-yaml-invalid",
+    "group": "math",
+    "markdown": "---\nvfm: {math: wrong}\n---\n$x$",
+    "options": {
+      "math": false
+    }
+  },
+  {
+    "id": "phase6-hard-breaks",
+    "group": "math",
+    "markdown": "$a\nb$\nnext",
+    "options": {
+      "hardLineBreaks": true
+    }
+  },
+  {
+    "id": "phase6-full-no-script",
+    "group": "math",
+    "markdown": "$x=y$\n\n$$a$$",
+    "options": {
+      "partial": false
+    }
+  },
+  {
+    "id": "phase6-footnote",
+    "group": "math",
+    "markdown": "body[^n] and ^[note $x$]\n\n[^n]: $$y$$",
+    "options": {}
+  },
+  {
+    "id": "phase6-raw-html",
+    "group": "math",
+    "markdown": "<div>$$x=y$$</div>",
+    "options": {}
+  },
+  {
+    "id": "phase6-raw-mathml",
+    "group": "math",
+    "markdown": "- MathML: <math><mi>x</mi><mo>=</mo><mi>y</mi></math>.",
+    "options": {
+      "partial": false
+    }
+  },
+  {
+    "id": "phase6-block",
+    "group": "toc",
+    "markdown": "[[toc]]",
+    "options": {}
+  },
+  {
+    "id": "phase6-adjacent",
+    "group": "toc",
+    "markdown": "[[toc]][[toc]]\n[[toc]]",
+    "options": {}
+  },
+  {
+    "id": "phase6-arguments",
+    "group": "toc",
+    "markdown": "[[ toc level=\"2\" class=nav ]]",
+    "options": {}
+  },
+  {
+    "id": "phase6-unknown-only",
+    "group": "toc",
+    "markdown": "[[unknown foo=1]]",
+    "options": {}
+  },
+  {
+    "id": "phase6-unknown-case",
+    "group": "toc",
+    "markdown": "[[TOC]]\n[[toc#id]]\n[[toc]]",
+    "options": {}
+  },
+  {
+    "id": "phase6-inside-paragraph",
+    "group": "toc",
+    "markdown": "text [[toc]]\n[[toc]]\nnext",
+    "options": {}
+  },
+  {
+    "id": "phase6-unclosed",
+    "group": "toc",
+    "markdown": "[[toc\n\nText",
+    "options": {}
+  },
+  {
+    "id": "phase6-toc-empty",
+    "group": "toc",
+    "markdown": "[[]]\n\n[[ ]]",
+    "options": {}
+  },
+  {
+    "id": "phase6-setext",
+    "group": "toc",
+    "markdown": "[[toc]]\n---\n\n[[toc]]\n===",
+    "options": {}
+  },
+  {
+    "id": "phase6-containers",
+    "group": "toc",
+    "markdown": "> [[toc]]\n\n- [[toc]]\n- [[unknown]]",
+    "options": {}
+  },
+  {
+    "id": "phase6-multiline",
+    "group": "toc",
+    "markdown": "[[\ntoc\nlevel=2\n]]\n\nAfter",
+    "options": {}
+  },
+  {
+    "id": "phase6-multiline-quote",
+    "group": "toc",
+    "markdown": "> [[toc\n> foo]]\n\nAfter",
+    "options": {}
+  },
+  {
+    "id": "phase6-same-line-tail",
+    "group": "toc",
+    "markdown": "[[toc]]# Title\n\n[[unknown]]text",
+    "options": {}
+  },
+  {
+    "id": "phase6-code",
+    "group": "toc",
+    "markdown": "`[[toc]]`\n\n```\n[[toc]]\n```\n\n    [[toc]]",
+    "options": {}
+  },
+  {
+    "id": "phase6-yaml-flag",
+    "group": "toc",
+    "markdown": "---\nvfm: {toc: true}\n---\n# Title",
+    "options": {
+      "partial": false
+    }
+  },
+  {
+    "id": "phase6-yaml-false",
+    "group": "toc",
+    "markdown": "---\nvfm: {toc: false}\n---\n[[toc]]\n\n# Title",
+    "options": {
+      "partial": false
+    }
+  },
+  {
+    "id": "phase7-blank",
+    "group": "html",
+    "markdown": "<div>\n\n**Markdown inside HTML**\n</div>",
+    "options": {},
+    "upstream": "packages/vfm/tests/markdown-inside-html.test.ts",
+    "upstream_html": "<div>\n<p><strong>Markdown inside HTML</strong></p>\n</div>"
+  },
+  {
+    "id": "phase7-literal",
+    "group": "html",
+    "markdown": "<div>\n**Markdown inside HTML**\n</div>",
+    "options": {},
+    "upstream": "packages/vfm/tests/markdown-inside-html.test.ts",
+    "upstream_html": "<div>\n**Markdown inside HTML**\n</div>"
+  },
+  {
+    "id": "phase7-section",
+    "group": "html",
+    "markdown": "<div class=\"custom\">\n\n# Heading\n\n</div>\n\nAfter",
+    "options": {}
+  },
+  {
+    "id": "phase7-mixed",
+    "group": "html",
+    "markdown": "<DIV>\n\n# Hi\n\n</div>\n\nNext",
+    "options": {}
+  },
+  {
+    "id": "phase7-comment",
+    "group": "html",
+    "markdown": "<div>\n\n# Hi\n\n<!-- <div> -->\n\n</div>",
+    "options": {}
+  },
+  {
+    "id": "phase7-attribute",
+    "group": "html",
+    "markdown": "<div title=\"x > y\">\n\n# Hi\n\n</div>",
+    "options": {}
+  },
+  {
+    "id": "phase7-nested",
+    "group": "html",
+    "markdown": "<div>\n\n# Hi\n\n<div>\n\n## Nested\n\n</div>\n\nText\n\n</div>",
+    "options": {}
+  },
+  {
+    "id": "phase7-script",
+    "group": "html",
+    "markdown": "<div>\n\n# Hi\n\n<script>const s = \"<div>\";</script>\n\n</div>",
+    "options": {}
+  },
+  {
+    "id": "phase7-pre",
+    "group": "html",
+    "markdown": "<pre class=\"sample\">\n\n*x*\n</pre>\n\n**after**",
+    "options": {}
+  },
+  {
+    "id": "phase7-hgroup",
+    "group": "html",
+    "markdown": "text\n<hgroup>**literal**</hgroup>",
+    "options": {}
+  },
+  {
+    "id": "phase7-meta",
+    "group": "html",
+    "markdown": "text\n<meta name=\"author\" content=\"a\">\n**literal**",
+    "options": {}
+  },
+  {
+    "id": "phase7-source",
+    "group": "html",
+    "markdown": "text\n<source src=\"a\">\n**literal**",
+    "options": {}
+  },
+  {
+    "id": "phase7-search",
+    "group": "html",
+    "markdown": "<search>*term*</search>",
+    "options": {}
+  },
+  {
+    "id": "phase7-quote",
+    "group": "html",
+    "markdown": "> <div>\n>\n> *text*\n>\n> </div>",
+    "options": {}
+  },
+  {
+    "id": "phase7-list",
+    "group": "html",
+    "markdown": "- <div>\n\n  **text**\n\n  </div>",
+    "options": {}
+  },
+  {
+    "id": "phase7-inline",
+    "group": "html",
+    "markdown": "a <span title=\"x\">**b**</span> c",
+    "options": {}
+  },
+  {
+    "id": "phase7-fenced",
+    "group": "html",
+    "markdown": "```\n<div>\n\n# Heading\n</div>\n```",
+    "options": {}
+  },
+  {
+    "id": "phase7-ruby",
+    "group": "html",
+    "markdown": "<div>\n\n{東京|とうきょう}\n\n</div>",
+    "options": {}
+  }
+]

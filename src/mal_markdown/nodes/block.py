@@ -1,8 +1,10 @@
 """Semantic block nodes for CommonMark 0.31.2."""
 
-from dataclasses import dataclass
+from collections.abc import Mapping
+from dataclasses import dataclass, field
 from typing import ClassVar
 
+from .attributes import freeze_attributes
 from .base import (
     BlockNode, InlineNode, Node, children_tuple, require_optional_string,
     require_string,
@@ -27,9 +29,14 @@ class Paragraph(_InlineBlock):
 class Heading(_InlineBlock):
     type: ClassVar[str] = "heading"
     level: int
+    attributes: Mapping[str, str] = field(default_factory=dict, hash=False)
+    standalone: bool = False
 
     def __post_init__(self) -> None:
         _InlineBlock.__post_init__(self)
+        freeze_attributes(self)
+        if type(self.standalone) is not bool:
+            raise TypeError("standalone must be a boolean")
         if type(self.level) is not int:
             raise TypeError("heading level must be an integer")
         if not 1 <= self.level <= 6:
@@ -43,6 +50,7 @@ class Section(BlockNode):
     type: ClassVar[str] = "section"
     level: int
     heading: tuple[InlineNode, ...] = ()
+    heading_attributes: Mapping[str, str] = field(default_factory=dict, hash=False)
     contents: tuple[BlockNode, ...] = ()
 
     def __post_init__(self) -> None:
@@ -51,10 +59,11 @@ class Section(BlockNode):
             raise TypeError("section level must be an integer")
         if not 1 <= self.level <= 6:
             raise ValueError("section level must be between 1 and 6")
+        freeze_attributes(self, "heading_attributes")
         object.__setattr__(self, "heading", children_tuple(self.heading, InlineNode))
         object.__setattr__(self, "contents", children_tuple(self.contents, BlockNode))
         for child in self.contents:
-            if isinstance(child, Heading):
+            if isinstance(child, Heading) and not child.standalone:
                 raise ValueError("section headings must be represented by child sections")
             if isinstance(child, Section) and child.level <= self.level:
                 raise ValueError("child section level must be greater than parent level")
@@ -93,7 +102,8 @@ class ListItem(Node):
                 raise ValueError("a task item requires an initial paragraph")
         Node.__post_init__(self)
         object.__setattr__(self, "contents", children_tuple(self.contents, BlockNode))
-        if any(isinstance(child, Section) for child in self.contents):
+        if any(isinstance(child, Section) and not child.heading_attributes
+               for child in self.contents):
             raise ValueError("sections belong to the document outline")
 
 
@@ -126,11 +136,17 @@ class CodeBlock(BlockNode):
     type: ClassVar[str] = "code_block"
     text: str
     info: str | None = None
+    language: str | None = field(default=None, kw_only=True)
+    caption: str | None = field(default=None, kw_only=True)
+    attributes: Mapping[str, str] = field(default_factory=dict, hash=False, kw_only=True)
 
     def __post_init__(self) -> None:
         Node.__post_init__(self)
         require_string(self.text, "text")
         require_optional_string(self.info, "info")
+        require_optional_string(self.language, "language")
+        require_optional_string(self.caption, "caption")
+        freeze_attributes(self)
 
 
 @dataclass(frozen=True, slots=True)

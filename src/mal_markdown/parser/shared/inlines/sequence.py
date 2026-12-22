@@ -13,7 +13,15 @@ class DelimiterRun:
     line: int | None = None
 
 
-SequenceNode = InlineNode | DelimiterRun
+@dataclass(slots=True)
+class PendingAttributes:
+    raw: str
+    properties: dict[str, str]
+    start: int
+    line: int | None = None
+
+
+SequenceNode = InlineNode | DelimiterRun | PendingAttributes
 
 
 @dataclass(slots=True, eq=False)
@@ -78,6 +86,8 @@ class InlineSequence:
                 self.remove(current)
                 if isinstance(node, DelimiterRun):
                     yield Text(node.marker * node.remaining, line=node.line)
+                elif isinstance(node, PendingAttributes):
+                    yield Text(node.raw, line=node.line)
                 else:
                     yield node
                 current = following

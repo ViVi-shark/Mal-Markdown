@@ -9,7 +9,9 @@ from ..common.references import ReferenceDefinition
 from typing import ClassVar, TypeAlias
 
 from ....nodes import (
-    CodeBlock, HtmlBlock, LinkDefinition, MathBlock, SourceSpan, ThematicBreak, YamlFrontMatter,
+    CodeBlock, FootnoteDefinitionPosition, HtmlBlock, LinkDefinition, MathBlock, SourceSpan,
+    Shortcode, ThematicBreak,
+    VfmYamlFrontMatter, GitHubYamlFrontMatter,
 )
 
 
@@ -32,6 +34,13 @@ class RawHeading(_Located):
     raw: str
     level: int
     source: SourceSpan
+    attributes: Mapping[str, str] = field(default_factory=dict, kw_only=True, hash=False)
+    standalone: bool = field(default=False, kw_only=True)
+    section_end: bool = field(default=False, kw_only=True)
+    atx: bool = field(default=False, kw_only=True)
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, "attributes", MappingProxyType(dict(self.attributes)))
 
 
 @dataclass(frozen=True, slots=True)
@@ -44,6 +53,7 @@ class RawTable(_Located):
 
 LeafBlock: TypeAlias = (
     RawTable | RawParagraph | RawHeading | CodeBlock | HtmlBlock | ThematicBreak | MathBlock
+    | FootnoteDefinitionPosition | Shortcode
 )
 
 
@@ -101,4 +111,4 @@ class BlockDocument(_Located):
         default_factory=lambda: MappingProxyType({}))
     footnotes: tuple[RawFootnoteDefinition, ...] = ()
     link_definitions: tuple[LinkDefinition, ...] = ()
-    front_matter: YamlFrontMatter | None = None
+    front_matter: GitHubYamlFrontMatter | VfmYamlFrontMatter | None = None

@@ -55,6 +55,8 @@ def entrypoint() -> int:
 
 
 def _dispatch(argv: Sequence[str] | None, *, process: bool) -> int:
+    from ..parser import VfmFrontMatterError
+
     args = _argument_parser(process=process).parse_args(argv)
     try:
         return args.handler(args) or 0
@@ -64,7 +66,7 @@ def _dispatch(argv: Sequence[str] | None, *, process: bool) -> int:
             _silence_broken_stdout()
         print(f'mal-markdown: {exc}', file=sys.stderr)
         return 1
-    except (OSError, UnicodeError, RecursionError) as exc:
+    except (OSError, UnicodeError, RecursionError, VfmFrontMatterError) as exc:
         print(f'mal-markdown: {exc}', file=sys.stderr)
         return 1
 

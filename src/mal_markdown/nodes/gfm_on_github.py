@@ -1,7 +1,9 @@
 """Semantic nodes for GitHub site syntax. Math is always opaque text."""
-from dataclasses import dataclass
+from collections.abc import Mapping
+from dataclasses import dataclass, field
 from typing import ClassVar
 
+from .attributes import freeze_attributes
 from .base import BlockNode, InlineNode, Node, children_tuple, require_string
 from .block import Section
 
@@ -16,10 +18,12 @@ def _nonempty(value: str, field: str, *, strip_chars: str | None = None) -> None
 class FootnoteReference(InlineNode):
     type: ClassVar[str] = "footnote_reference"
     label: str
+    attributes: Mapping[str, str] = field(default_factory=dict, hash=False, kw_only=True)
 
     def __post_init__(self) -> None:
         Node.__post_init__(self)
         _nonempty(self.label, "label", strip_chars=" \t\r\n")
+        freeze_attributes(self)
 
 
 @dataclass(frozen=True, slots=True)

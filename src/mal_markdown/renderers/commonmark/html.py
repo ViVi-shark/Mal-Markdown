@@ -24,8 +24,7 @@ class CommonMarkOutput:
     def document_title(cls, document: Document) -> str | None:
         return document_title(document, cls.extra_text)
 
-    @staticmethod
-    def raw_html(node: HtmlBlock | HtmlInline) -> str:
+    def raw_html(self, node: HtmlBlock | HtmlInline) -> str:
         return escaped(node.text) if node.tagfilter else node.text
 
     def task_marker(self, item: ListItem) -> str:
@@ -65,16 +64,28 @@ class CommonMarkOutput:
         for block in document.contents:
             yield block, depth
 
+    def list_attributes(self, node: ListBlock) -> str:
+        return ''
+
+    def item_attributes(self, item: ListItem) -> str:
+        return ''
+
+    def paragraph_is_block(self, node: Paragraph) -> bool:
+        """Profiles may project a paragraph as a non-paragraph block."""
+        return False
+
     def item(self, item: ListItem, tight: bool, depth: int) -> Parts:
         pad = self.indent(depth)
-        yield f'{pad}<li{self.location(item)}>'
-        simple = tight and len(item.contents) == 1 and isinstance(item.contents[0], Paragraph)
+        yield f'{pad}<li{self.item_attributes(item)}{self.location(item)}>'
+        simple = (tight and len(item.contents) == 1 and isinstance(item.contents[0], Paragraph)
+                  and not self.paragraph_is_block(item.contents[0]))
         multiline = bool(item.contents) and not simple and self.pretty
         if multiline:
             yield self.nl
         for index, child in enumerate(item.contents):
             marker = self.task_marker(item) if index == 0 else ''
-            if isinstance(child, Paragraph) and (tight or marker):
+            if (isinstance(child, Paragraph) and (tight or marker)
+                    and not self.paragraph_is_block(child)):
                 if multiline:
                     yield self.indent(depth + 1)
                 if not tight:
@@ -88,6 +99,8 @@ class CommonMarkOutput:
                 if multiline:
                     yield self.nl
             else:
+                if marker:
+                    yield self.indent(depth + 1) + marker.rstrip() + self.nl
                 yield child, depth + 1
         if multiline:
             yield pad
@@ -128,7 +141,7 @@ class CommonMarkOutput:
         elif isinstance(node, ListBlock):
             tag = 'ol' if node.ordered else 'ul'
             start = f' start="{node.start}"' if node.ordered and node.start != 1 else ''
-            yield f'{pad}<{tag}{start}{attr}>{self.nl}'
+            yield f'{pad}<{tag}{start}{self.list_attributes(node)}{attr}>{self.nl}'
             for item in node.contents:
                 yield from self.item(item, node.tight, depth + 1)
             yield f'{pad}</{tag}>{self.nl}'

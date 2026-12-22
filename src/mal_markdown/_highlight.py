@@ -116,18 +116,19 @@ def _window(source: str, start: int, end: int | None) -> Window | None:
 
 
 def analyze(source: str, *, spec: str = MarkdownSpec.COMMONMARK, line_numbers: bool = False,
-            start: int = 0, end: int | None = None) -> Analysis:
+            start: int = 0, end: int | None = None, vfm_math: bool = True) -> Analysis:
     """Return the entire document and highlights clipped to [start, end)."""
-    parser = MarkdownParser(spec=spec, line_numbers=line_numbers)
+    parser = MarkdownParser(spec=spec, line_numbers=line_numbers, vfm_math=vfm_math)
     window = _window(source, start, end)
     document, captures = parser._parse_with_syntax(source, window)
     return Analysis(document, _flatten(captures, window))
 
 
 def highlight(source: str, *, spec: str = MarkdownSpec.COMMONMARK,
-              start: int = 0, end: int | None = None) -> tuple[HighlightSpan, ...]:
+              start: int = 0, end: int | None = None,
+              vfm_math: bool = True) -> tuple[HighlightSpan, ...]:
     """Return disjoint spans in original code points, clipped to [start, end)."""
-    parser = MarkdownParser(spec=spec)
+    parser = MarkdownParser(spec=spec, vfm_math=vfm_math)
     window = _window(source, start, end)
     if start == end:
         require_string(source, 'Markdown source')
@@ -143,8 +144,8 @@ class HighlightSession:
     Use one session per editor buffer and call it sequentially.
     """
 
-    def __init__(self, *, spec: str = MarkdownSpec.COMMONMARK) -> None:
-        self._parser = MarkdownParser(spec=spec)
+    def __init__(self, *, spec: str = MarkdownSpec.COMMONMARK, vfm_math: bool = True) -> None:
+        self._parser = MarkdownParser(spec=spec, vfm_math=vfm_math)
         self._cache = InlineCache()
 
     def clear(self) -> None:

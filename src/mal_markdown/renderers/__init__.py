@@ -8,6 +8,8 @@ from ..nodes import Document, Node
 from ..nodes.base import require_optional_string
 from .commonmark import CommonMarkOutput
 from .gfm import GfmOutput
+from .vfm import VfmOptions, VfmOutput, VfmSafetyOverrides
+from .vfm.metadata import VfmMetadata
 from .gfm_on_github import GitHubOutput, MathRenderer, code_math
 
 
@@ -15,12 +17,14 @@ class RenderSpec(StrEnum):
     COMMONMARK = 'commonmark'
     GFM = 'gfm'
     GFM_ON_GITHUB = 'gfm-on-github'
+    VFM = 'vfm'
 
 
 _OUTPUTS: dict[str, type[CommonMarkOutput]] = {
     RenderSpec.COMMONMARK: CommonMarkOutput,
     RenderSpec.GFM: GfmOutput,
     RenderSpec.GFM_ON_GITHUB: GitHubOutput,
+    RenderSpec.VFM: VfmOutput,
 }
 
 
@@ -52,12 +56,25 @@ class HtmlRenderer:
     allow_raw_html: bool = False
     pretty: bool = False
     math_renderer: MathRenderer = code_math
+    vfm_options: VfmOptions | None = None
+    vfm_safety_overrides: VfmSafetyOverrides | None = None
 
     def __post_init__(self) -> None:
         if not isinstance(self.spec, str):
             raise TypeError('spec must be a string or RenderSpec')
         name = self.spec.lower().replace(' ', '-').replace('_', '-')
         object.__setattr__(self, 'spec', RenderSpec(name))
+        if self.vfm_options is not None:
+            if not isinstance(self.vfm_options, VfmOptions):
+                raise TypeError('vfm_options must be a VfmOptions or None')
+            if self.spec != RenderSpec.VFM:
+                raise ValueError('vfm_options requires the VFM output specification')
+        if self.vfm_safety_overrides is not None:
+            if not isinstance(self.vfm_safety_overrides, VfmSafetyOverrides):
+                raise TypeError('vfm_safety_overrides must be a VfmSafetyOverrides '
+                                'instance or None')
+            if self.spec != RenderSpec.VFM:
+                raise ValueError('vfm_safety_overrides requires the VFM output specification')
         if not callable(self.math_renderer):
             raise TypeError('math_renderer must be callable')
         if not isinstance(self.unsupported, str):
@@ -89,9 +106,17 @@ class HtmlRenderer:
         if type(full_document) is not bool:
             raise TypeError('full_document must be a boolean')
         require_optional_string(title, 'title')
-        if title is not None and not full_document:
+        if title is not None and not full_document and self.spec != RenderSpec.VFM:
             raise ValueError('title is only valid for a full document')
         self._check_support(document)
+        if self.spec == RenderSpec.VFM:
+            vfm = VfmOutput(pretty=self.pretty, line_numbers=self.line_numbers,
+                            allow_raw_html=self.allow_raw_html,
+                            metadata=VfmMetadata.from_document(document),
+                            options=self.vfm_options or VfmOptions(),
+                            safety=self.vfm_safety_overrides or VfmSafetyOverrides(),
+                            full_document=full_document, math_renderer=self.math_renderer)
+            return vfm.fragments(document, title)
         if full_document:
             if title is None:
                 title = self.document_title(document)
@@ -118,15 +143,19 @@ def render_html(document: Document, *, full_document: bool,
                 spec: str = RenderSpec.COMMONMARK, title: str | None = None,
                 unsupported: str = UnsupportedPolicy.WARN, line_numbers: bool = False,
                 allow_raw_html: bool = False, pretty: bool = False,
-                math_renderer: MathRenderer = code_math) -> str:
+                math_renderer: MathRenderer = code_math,
+                vfm_options: VfmOptions | None = None,
+                vfm_safety_overrides: VfmSafetyOverrides | None = None) -> str:
     """Render an AST. Raw HTML is removed unless explicitly enabled."""
     renderer = HtmlRenderer(spec=spec, unsupported=unsupported, line_numbers=line_numbers,
                             allow_raw_html=allow_raw_html, pretty=pretty,
-                            math_renderer=math_renderer)
+                            math_renderer=math_renderer, vfm_options=vfm_options,
+                            vfm_safety_overrides=vfm_safety_overrides)
     return renderer.render(document, full_document=full_document, title=title)
 
 
 __all__ = [
     'HtmlRenderer', 'MathRenderer', 'code_math', 'RenderSpec', 'UnsupportedPolicy',
     'UnsupportedNodeError', 'UnsupportedNodeWarning', 'render_html',
+    'VfmOptions', 'VfmSafetyOverrides',
 ]

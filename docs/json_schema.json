@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "Mal Markdown semantic AST (draft 6)",
+  "title": "Mal Markdown semantic AST (draft 8)",
   "type": "object",
   "properties": {
     "type": {
@@ -17,7 +17,14 @@
       }
     },
     "front_matter": {
-      "$ref": "#/$defs/yaml_front_matter"
+      "oneOf": [
+        {
+          "$ref": "#/$defs/github_yaml_front_matter"
+        },
+        {
+          "$ref": "#/$defs/vfm_yaml_front_matter"
+        }
+      ]
     },
     "footnotes": {
       "type": "array",
@@ -38,11 +45,11 @@
   ],
   "additionalProperties": false,
   "$defs": {
-    "yaml_front_matter": {
+    "github_yaml_front_matter": {
       "type": "object",
       "properties": {
         "type": {
-          "const": "yaml_front_matter"
+          "const": "github_yaml_front_matter"
         },
         "text": {
           "type": "string"
@@ -59,6 +66,51 @@
         "type",
         "text",
         "data"
+      ],
+      "additionalProperties": false
+    },
+    "vfm_yaml_front_matter": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "vfm_yaml_front_matter"
+        },
+        "text": {
+          "type": "string"
+        },
+        "data": {
+          "type": [
+            "object",
+            "array",
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "non_finite": {
+          "type": "object",
+          "propertyNames": {
+            "pattern": "^(?:/(?:[^~/]|~[01])*)*$"
+          },
+          "additionalProperties": {
+            "enum": [
+              "NaN",
+              "Infinity",
+              "-Infinity"
+            ]
+          }
+        },
+        "line": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "type",
+        "text",
+        "data",
+        "non_finite"
       ],
       "additionalProperties": false
     },
@@ -94,6 +146,12 @@
         "line": {
           "type": "integer",
           "minimum": 1
+        },
+        "attributes": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
         }
       },
       "required": [
@@ -163,6 +221,12 @@
         "line": {
           "type": "integer",
           "minimum": 1
+        },
+        "attributes": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
         }
       },
       "required": [
@@ -186,6 +250,12 @@
         "line": {
           "type": "integer",
           "minimum": 1
+        },
+        "attributes": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
         }
       },
       "required": [
@@ -286,6 +356,12 @@
         "line": {
           "type": "integer",
           "minimum": 1
+        },
+        "attributes": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
         }
       },
       "required": [
@@ -316,6 +392,24 @@
         "line": {
           "type": "integer",
           "minimum": 1
+        },
+        "attributes": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "alt_text": {
+          "type": "string"
+        },
+        "reference": {
+          "type": "boolean"
+        },
+        "caption_contents": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/inline"
+          }
         }
       },
       "required": [
@@ -345,6 +439,15 @@
         "line": {
           "type": "integer",
           "minimum": 1
+        },
+        "attributes": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "standalone": {
+          "type": "boolean"
         }
       },
       "required": [
@@ -399,6 +502,11 @@
                 "type": {
                   "const": "section"
                 }
+              },
+              "not": {
+                "required": [
+                  "heading_attributes"
+                ]
               }
             }
           }
@@ -517,6 +625,18 @@
         "line": {
           "type": "integer",
           "minimum": 1
+        },
+        "attributes": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "language": {
+          "type": "string"
+        },
+        "caption": {
+          "type": "string"
         }
       },
       "required": [
@@ -545,7 +665,10 @@
             "strikethrough",
             "emoji",
             "footnote_reference",
-            "inline_math"
+            "inline_math",
+            "ruby",
+            "inline_footnote",
+            "display_math"
           ]
         }
       },
@@ -705,6 +828,42 @@
           "then": {
             "$ref": "#/$defs/inline_math"
           }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "ruby"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/ruby"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "inline_footnote"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/inline_footnote"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "display_math"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/display_math"
+          }
         }
       ]
     },
@@ -726,7 +885,9 @@
             "section",
             "table",
             "alert",
-            "math_block"
+            "math_block",
+            "footnote_definition_position",
+            "shortcode"
           ]
         }
       },
@@ -862,6 +1023,30 @@
           "then": {
             "$ref": "#/$defs/math_block"
           }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "footnote_definition_position"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/footnote_definition_position"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "shortcode"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/shortcode"
+          }
         }
       ]
     },
@@ -890,6 +1075,9 @@
               "properties": {
                 "type": {
                   "const": "heading"
+                },
+                "standalone": {
+                  "const": false
                 }
               }
             }
@@ -898,6 +1086,12 @@
         "line": {
           "type": "integer",
           "minimum": 1
+        },
+        "heading_attributes": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
         }
       },
       "required": [
@@ -1111,6 +1305,12 @@
         "line": {
           "type": "integer",
           "minimum": 1
+        },
+        "attributes": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
         }
       },
       "required": [
@@ -1339,6 +1539,12 @@
         "line": {
           "type": "integer",
           "minimum": 1
+        },
+        "attributes": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
         }
       },
       "required": [
@@ -1392,6 +1598,122 @@
         "type",
         "label",
         "destination"
+      ],
+      "additionalProperties": false
+    },
+    "ruby": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "ruby"
+        },
+        "contents": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/inline"
+          }
+        },
+        "reading": {
+          "type": "string"
+        },
+        "line": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "type",
+        "contents",
+        "reading"
+      ],
+      "additionalProperties": false
+    },
+    "inline_footnote": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "inline_footnote"
+        },
+        "line": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "contents": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/inline"
+          }
+        }
+      },
+      "required": [
+        "type",
+        "contents"
+      ],
+      "additionalProperties": false
+    },
+    "footnote_definition_position": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "footnote_definition_position"
+        },
+        "label": {
+          "type": "string",
+          "pattern": "[^ \\t\\r\\n]"
+        },
+        "line": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "type",
+        "label"
+      ],
+      "additionalProperties": false
+    },
+    "display_math": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "display_math"
+        },
+        "text": {
+          "type": "string"
+        },
+        "line": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "type",
+        "text"
+      ],
+      "additionalProperties": false
+    },
+    "shortcode": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "shortcode"
+        },
+        "identifier": {
+          "type": "string",
+          "pattern": "^\\S+$"
+        },
+        "arguments": {
+          "type": "string"
+        },
+        "line": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "type",
+        "identifier",
+        "arguments"
       ],
       "additionalProperties": false
     }

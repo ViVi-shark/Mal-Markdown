@@ -5,7 +5,7 @@ from typing import ClassVar
 from .base import (
     BlockNode, Node, children_tuple, require_optional_string, require_string,
 )
-from .front_matter import YamlFrontMatter
+from .front_matter import VfmYamlFrontMatter, GitHubYamlFrontMatter
 from .gfm_on_github import FootnoteDefinition
 
 
@@ -31,14 +31,17 @@ class LinkDefinition(Node):
 class Document(Node):
     type: ClassVar[str] = 'root'
     contents: tuple[BlockNode, ...] = ()
-    front_matter: YamlFrontMatter | None = field(default=None, kw_only=True)
+    front_matter: GitHubYamlFrontMatter | VfmYamlFrontMatter | None = field(
+        default=None, kw_only=True)
     footnotes: tuple[FootnoteDefinition, ...] = field(default=(), kw_only=True)
     link_definitions: tuple[LinkDefinition, ...] = field(default=(), kw_only=True)
 
     def __post_init__(self) -> None:
         Node.__post_init__(self)
-        if self.front_matter is not None and not isinstance(self.front_matter, YamlFrontMatter):
-            raise TypeError('front_matter must be a YamlFrontMatter or None')
+        if self.front_matter is not None and not isinstance(
+                self.front_matter, (GitHubYamlFrontMatter, VfmYamlFrontMatter)):
+            raise TypeError('front_matter must be a GitHubYamlFrontMatter, '
+                            'VfmYamlFrontMatter or None')
         object.__setattr__(self, 'contents', children_tuple(self.contents, BlockNode))
         object.__setattr__(self, 'footnotes', children_tuple(self.footnotes, FootnoteDefinition))
         object.__setattr__(self, 'link_definitions',

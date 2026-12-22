@@ -74,8 +74,29 @@ AST の `SourceSpan` は正規化後の位置を引き続き使用します。
 パーサー、シリアライザー、レンダラーは互いをインポートしません。これらの組み合わせは公開関数と CLI が担当します。
 ノード型と共有規則は解析・出力モジュールに依存しません。
 
-HTML 出力では GFM が CommonMark の処理を、GFM on GitHub が GFM の処理を拡張します。
+パース時は `parser/spec.py` の不変な `SyntaxFeatures` から個別の構文機能を選びます。
+表・タスク・拡張自動リンク・打ち消し線と、GitHub 固有の機能を分離し、VFM は共通機能を再利用しつつ専用の境界規則を適用します。
+HTML 出力では GFM が CommonMark の処理を、GFM on GitHub と VFM がそれぞれ GFM の処理を拡張します。
+VFM フロントマターは独立した認識規則と `VfmYamlFrontMatter` ノードを使い、解析・ハイライトの両方で Yamlgreipr を利用します。
+レンダラーは解析済み AST と明示的な `VfmOptions` から文書設定を構成し、YAML を再解析せず外部リソースも読み込みません。
 未対応ノードの検査は出力開始前に行います。脚注の参照番号は出力ごとに管理します。
 完全 HTML と部分 HTML は同じ本文生成処理を使い、整形はブロックの出力時に行います。
 
 [パーサー](parse.md) ・ [AST ノード一覧](json_schema.md) ・ [HTML レンダラー](render.md)
+
+VFM の脚注は、定義本文を Document.footnotes、定義位置を FootnoteDefinitionPosition、
+インライン脚注を InlineFootnote に保持します。レンダラーは文書単位の FootnotePlan で
+出力方式別の番号・重複・配置を計算し、同じ AST の再利用やストリーミングを保証します。
+
+### VFM Phase 6
+
+`parser/vfm/math.py` が閉じドルを一度索引化し、共有インラインディスパッチャから VFM 規則だけを起動します。
+ブロックパーサーは VFM かつブロック先頭のショートコードに専用の投機的先読みを行い、成功時だけ入力と構文範囲を確定します。
+設定は入力側 `ParseContext` と出力側 `VfmOptions` に分離し、有効な YAML を双方で優先します。
+ハイライトの再利用キーにも有効な math 設定を反映します。レンダラーは AST のみから原文マークアップを生成し、外部処理や再解析を行いません。
+
+### VFM の出力設定と安全制限の分離
+
+VFM 本来の出力設定は `renderers/vfm/options.py` の `VfmOptions`、
+Mal-Markdown 固有の信頼済み入力用の安全制限解除は独立した `renderers/vfm/safety.py` の
+`VfmSafetyOverrides` に置きます。YAML が上書きできるのは前者の実装済み VFM 設定のみです。

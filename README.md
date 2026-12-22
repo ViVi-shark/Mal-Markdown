@@ -6,6 +6,14 @@ Mal Markdown は Markdown を解析し、文書の構造を Python オブジェ�
 > **当面は後方互換性を保証しません。** Python API、CLI、AST の構造、JSON や HTML の出力形式に破壊的な変更を加えることがあります。
 > 特定の動作に依存する場合は、利用するバージョンを固定し、更新前に動作を確認してください。
 
+**0.3.0 から 0.4.0 へ更新する場合**
+
+GFM on GitHub の JSON では、`front_matter.type` が `yaml_front_matter` から `github_yaml_front_matter` に変わります。
+旧版の JSON も読み込む場合は両方の値を受け付けてください。
+Python の `mal_markdown.nodes.YamlFrontMatter` は `GitHubYamlFrontMatter` の別名として使えます。
+新しい VFM の型は `VfmYamlFrontMatter` で、JSON では `vfm_yaml_front_matter` です。
+詳細は [JSON の仕様](docs/json_schema.md) を参照してください。
+
 ## インストール
 
 Python 3.11 以上が必要です。YAML フロントマターの解析には [Yamlgreipr](https://pypi.org/project/yamlgreipr/) を、JSON の出力には [Jsongreipr](https://pypi.org/project/jsongreipr/) を使用します。
@@ -47,8 +55,8 @@ print(html)
 </section>
 ```
 
-HTML の出力範囲は必ず指定します。`full_document=False` は本文だけを返し、`True` は本文を `article` に収めた完全な HTML 文書を返します。
-完全な文書にはタイトルが必要です。文書直下にレベル1の見出しがひとつだけあれば、その見出しを使えます。`title` で明示指定もできます。
+HTML の出力範囲は必ず指定します（VFM の文書設定による上書きは [VFM](docs/vfm.md) を参照）。`full_document=False` は本文だけを返し、`True` は完全な HTML 文書を返します。VFM 以外では本文を `article` に収めます。
+CommonMark・GFM・GFM on GitHub の完全な文書にはタイトルが必要です。文書直下にレベル1の見出しがひとつだけあれば、その見出しを使えます。`title` で明示指定もできます。
 
 ## Markdown 仕様を選ぶ
 
@@ -57,6 +65,7 @@ HTML の出力範囲は必ず指定します。`full_document=False` は本文�
 | `commonmark`（既定） | [CommonMark 0.31.2](https://spec.commonmark.org/0.31.2/) |
 | `gfm` | [GFM 0.29-gfm](https://github.github.com/gfm/) の形式仕様。表、タスクリスト、打ち消し線、拡張自動リンク、HTML タグフィルターを含む |
 | `gfm-on-github` | GFM に [YAML フロントマター](docs/gfm-on-github.md#yaml-フロントマター)、脚注、注意・補足ブロック、インライン数式、ブロック数式、絵文字ショートコードを追加 |
+| `vfm` | [VFM 2.7.2](docs/vfm.md)（開発中）。基礎記法、表、タスクリスト、打ち消し線、拡張自動リンク、YAML フロントマター・文書設定、ルビ、属性、見出し ID、セクション、画像・コードのキャプション、表の配置設定、3方式の脚注、数式の原文出力、目次プレースホルダー、生 HTML 内の Markdown に対応 |
 
 パースとレンダリングの仕様は独立しています。`parse_ast` の `spec` は入力の仕様、`render_html` の `spec` は出力の仕様です。
 Markdown 文字列から直接 HTML を生成する `render` では、`parse_spec` が入力、`spec` が出力です。

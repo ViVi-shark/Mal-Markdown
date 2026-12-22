@@ -1,0 +1,1871 @@
+{
+  "version": "2.7.2",
+  "results": [
+    {
+      "id": "plain",
+      "html": "<p>Hello <em>world</em> and <strong>book</strong>.</p>",
+      "metadata": {}
+    },
+    {
+      "id": "list",
+      "html": "<ol>\n<li>first</li>\n<li>second</li>\n</ol>\n<ul class=\"contains-task-list\">\n<li class=\"task-list-item\"><input type=\"checkbox\" checked disabled> done</li>\n<li class=\"task-list-item\"><input type=\"checkbox\" disabled> todo</li>\n</ul>",
+      "metadata": {}
+    },
+    {
+      "id": "strikethrough",
+      "html": "<p>~one~ <del>two</del> <del>~three</del>~</p>",
+      "metadata": {}
+    },
+    {
+      "id": "autolinks",
+      "html": "<p><a href=\"http://www.example.com\">www.example.com</a> <a href=\"https://example.org\">https://example.org</a> <a href=\"mailto:a@example.net\">a@example.net</a></p>",
+      "metadata": {}
+    },
+    {
+      "id": "table-align",
+      "html": "\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n<table><thead><tr><th align=\"left\">A</th><th align=\"center\">B</th><th align=\"right\">C</th></tr></thead><tbody><tr><td align=\"left\">x</td><td align=\"center\">y</td><td align=\"right\">z</td></tr></tbody></table>",
+      "metadata": {}
+    },
+    {
+      "id": "table-class",
+      "html": "\n\n\n\n\n\n\n\n\n\n\n\n\n<table><thead><tr><th class=\"table-align-left\">A</th><th class=\"table-align-right\">B</th></tr></thead><tbody><tr><td class=\"table-align-left\">a</td><td class=\"table-align-right\">b</td></tr></tbody></table>",
+      "metadata": {}
+    },
+    {
+      "id": "table-extra",
+      "html": "\n\n\n\n\n\n\n\n\n\n\n\n\n<table><thead><tr><th>a</th><th>b</th></tr></thead><tbody><tr><td>1</td><td>2</td></tr></tbody></table>\n<p>x</p>",
+      "metadata": {}
+    },
+    {
+      "id": "table-ruby",
+      "html": "\n\n\n\n\n\n\n\n\n\n\n\n\n<table><thead><tr><th>word</th><th>meaning</th></tr></thead><tbody><tr><td>{漢字|かんじ}</td><td>text</td></tr></tbody></table>",
+      "metadata": {}
+    },
+    {
+      "id": "gfm-tagfilter",
+      "html": "<script>alert(1)</script>\n<iframe src=\"about:blank\"></iframe>",
+      "metadata": {}
+    },
+    {
+      "id": "github-only",
+      "html": "<blockquote>\n<p>[!NOTE]\n:smile:</p>\n</blockquote>\n<p>:shipit:</p>",
+      "metadata": {}
+    },
+    {
+      "id": "cjk-emphasis",
+      "html": "<p>日本語<strong>太字</strong>です。\n単語<em>強調</em>続き。\nあ<em>い</em>う</p>",
+      "metadata": {}
+    },
+    {
+      "id": "link-reference",
+      "html": "<p><a href=\"/target\" title=\"title\">ref</a></p>",
+      "metadata": {}
+    },
+    {
+      "id": "heading",
+      "html": "<section class=\"level1\"><h1 id=\"chapter\">Chapter</h1><p>Text</p><section class=\"level2\"><h2 id=\"details\">Details</h2></section></section>\n<section class=\"level1\"><h1 id=\"chapter-1\">Chapter</h1></section>",
+      "metadata": {
+        "title": "Chapter"
+      }
+    },
+    {
+      "id": "skip-heading",
+      "html": "<section class=\"level1\"><h1 id=\"a\">A</h1><section class=\"level3\"><h3 id=\"c\">C</h3></section><section class=\"level2\"><h2 id=\"b\">B</h2><p>text</p></section></section>",
+      "metadata": {
+        "title": "A"
+      }
+    },
+    {
+      "id": "section-close",
+      "html": "<section class=\"level1\"><h1 id=\"a\">A</h1><section class=\"level2\"><h2 id=\"b\">B</h2><section class=\"level3\"><h3 id=\"c\">C</h3></section></section><p>Outside</p></section>",
+      "metadata": {
+        "title": "A"
+      }
+    },
+    {
+      "id": "standalone-heading",
+      "html": "<section class=\"level1\"><h1 id=\"a\">A</h1><h2 class=\"standalone\" id=\"b\">B</h2><p>text</p><blockquote>\n<h1 id=\"quoted\">Quoted</h1>\n</blockquote></section>",
+      "metadata": {
+        "title": "A"
+      }
+    },
+    {
+      "id": "slug-collision",
+      "html": "<section class=\"level1\"><h1 id=\"a-b\">A B</h1></section>\n<section class=\"level1\"><h1 id=\"a-b-1\">A B</h1></section>\n<section class=\"level1\"><h1 id=\"日本語\">日本語！</h1></section>\n<section class=\"level1\"><h1 id=\"a-b-2\">A-B</h1></section>\n<section class=\"level1\"><h1 id=\"a-b-3\">A B</h1></section>",
+      "metadata": {
+        "title": "A B"
+      }
+    },
+    {
+      "id": "ruby",
+      "html": "<p><ruby>漢字<rt>かんじ</rt></ruby> and <ruby>a|b<rt>c</rt></ruby></p>",
+      "metadata": {}
+    },
+    {
+      "id": "ruby-format",
+      "html": "<p><ruby><strong>word</strong><rt>*reading*</rt></ruby> and <a href=\"./a\"><ruby>字<rt>じ</rt></ruby></a></p>",
+      "metadata": {}
+    },
+    {
+      "id": "ruby-invalid",
+      "html": "<p><ruby>a<rt>} {|b</rt></ruby> <ruby>a<rt>b|c</rt></ruby> {unclosed|x</p>",
+      "metadata": {}
+    },
+    {
+      "id": "ruby-newline",
+      "html": "<p>{語\n句|ごく}</p>\n<p>{a|b\nc}</p>",
+      "metadata": {}
+    },
+    {
+      "id": "ruby-code",
+      "html": "<p><code>{a|b}</code> {a|b} <ruby>a<rt>b</rt></ruby></p>",
+      "metadata": {}
+    },
+    {
+      "id": "attr-heading",
+      "html": "<section class=\"level1\"><h1 id=\"foo\">Heading</h1></section>",
+      "metadata": {
+        "title": "Heading"
+      }
+    },
+    {
+      "id": "attr-next-line",
+      "html": "<section class=\"level1\"><h1 id=\"foo\">Heading</h1></section>",
+      "metadata": {
+        "title": "Heading"
+      }
+    },
+    {
+      "id": "attr-inline",
+      "html": "<p><a href=\"./a\" id=\"link\" class=\"x\" data-key=\"A B\">link</a> and <em class=\"stronger\">em</em></p>",
+      "metadata": {}
+    },
+    {
+      "id": "attr-code",
+      "html": "<p><code class=\"inline\">literal</code> <strong class=\"bold\">text</strong></p>",
+      "metadata": {}
+    },
+    {
+      "id": "attr-malformed",
+      "html": "<section class=\"level1\"><h1 id=\"a-a\">A {#a</h1><p>text {.foo} {#}</p></section>",
+      "metadata": {
+        "title": "A {#a"
+      }
+    },
+    {
+      "id": "attr-dangerous",
+      "html": "<p><a href=\"./a\" title=\"&#x26;lt;x&#x26;gt;\">text</a></p>",
+      "metadata": {}
+    },
+    {
+      "id": "image-caption",
+      "html": "<figure><img src=\"./img.png\" alt=\"caption\"><figcaption aria-hidden=\"true\">caption</figcaption></figure>",
+      "metadata": {}
+    },
+    {
+      "id": "image-comment",
+      "html": "<figure><img src=\"./img.png\" alt=\"caption\"><!-- comment --><figcaption aria-hidden=\"true\">caption</figcaption></figure>",
+      "metadata": {}
+    },
+    {
+      "id": "image-inline",
+      "html": "<p>Text <img src=\"./img.png\" alt=\"caption\" title=\"title\"> end.</p>",
+      "metadata": {}
+    },
+    {
+      "id": "image-empty-paragraph",
+      "html": "<p><img src=\"./image.svg\"></p>",
+      "metadata": {}
+    },
+    {
+      "id": "image-empty-figure",
+      "html": "<figure><img src=\"./image.svg\"></figure>",
+      "metadata": {}
+    },
+    {
+      "id": "image-empty-figure-with-figcaption",
+      "html": "<figure><img src=\"./image.svg\"><figcaption aria-hidden=\"true\"></figcaption></figure>",
+      "metadata": {}
+    },
+    {
+      "id": "image-caption-first",
+      "html": "<figure><figcaption aria-hidden=\"true\" id=\"fig\">caption</figcaption><img src=\"./img.png\" alt=\"caption\"></figure>",
+      "metadata": {}
+    },
+    {
+      "id": "image-caption-markdown",
+      "html": "<figure><img src=\"./img.png\" alt=\"Figure 字じ \\(x\\)\"><figcaption aria-hidden=\"true\"><strong>Figure</strong> <ruby>字<rt>じ</rt></ruby> <span class=\"math inline\" data-math-typeset=\"true\">\\(x\\)</span></figcaption></figure>",
+      "metadata": {}
+    },
+    {
+      "id": "image-multiple",
+      "html": "<p><img src=\"./a.png\" alt=\"one\"> <img src=\"./b.png\" alt=\"two\"></p>",
+      "metadata": {}
+    },
+    {
+      "id": "code-plain",
+      "html": "<pre class=\"language-js\"><code class=\"language-js\"><span class=\"token keyword\">const</span> x <span class=\"token operator\">=</span> <span class=\"token number\">1</span></code></pre>",
+      "metadata": {}
+    },
+    {
+      "id": "code-colon",
+      "html": "<figure class=\"language-js\"><figcaption>example.js</figcaption><pre class=\"language-js\"><code class=\"language-js\"><span class=\"token keyword\">const</span> x <span class=\"token operator\">=</span> <span class=\"token number\">1</span></code></pre></figure>",
+      "metadata": {}
+    },
+    {
+      "id": "code-title",
+      "html": "<figure class=\"language-js\"><figcaption>example file.js</figcaption><pre class=\"language-js\"><code class=\"language-js\"><span class=\"token keyword\">const</span> x <span class=\"token operator\">=</span> <span class=\"token number\">1</span></code></pre></figure>",
+      "metadata": {}
+    },
+    {
+      "id": "code-unknown",
+      "html": "<figure class=\"language-unknown\"><figcaption>x</figcaption><pre class=\"language-unknown\"><code class=\"language-unknown\">&#x3C;unsafe>&#x26;</code></pre></figure>",
+      "metadata": {}
+    },
+    {
+      "id": "footnote",
+      "html": "<p>A<a id=\"fnref1\" href=\"#fn1\" class=\"footnote-ref\" role=\"doc-noteref\"><sup>1</sup></a>. Again<a id=\"fnref1-1\" href=\"#fn1\" class=\"footnote-ref\" role=\"doc-noteref\"><sup>1</sup></a>. Missing<a id=\"fnref2\" href=\"#fn2\" class=\"footnote-ref\" role=\"doc-noteref\"><sup>2</sup></a>.</p>\n<section class=\"footnotes\" role=\"doc-endnotes\">\n<hr>\n<ol>\n<li id=\"fn1\" role=\"doc-endnote\"><strong>note</strong><a href=\"#fnref1\" class=\"footnote-back\" role=\"doc-backlink\">↩</a><a href=\"#fnref1-1\" class=\"footnote-back\" role=\"doc-backlink\">↩</a></li>\n</ol>\n</section>",
+      "metadata": {}
+    },
+    {
+      "id": "inline-footnote",
+      "html": "<p>Text<a id=\"fnref1\" href=\"#fn1\" class=\"footnote-ref\" role=\"doc-noteref\"><sup>1</sup></a> then another<a id=\"fnref2\" href=\"#fn2\" class=\"footnote-ref\" role=\"doc-noteref\"><sup>2</sup></a>.</p>\n<section class=\"footnotes\" role=\"doc-endnotes\">\n<hr>\n<ol>\n<li id=\"fn1\" role=\"doc-endnote\">A <em>note</em><a href=\"#fnref1\" class=\"footnote-back\" role=\"doc-backlink\">↩</a></li>\n<li id=\"fn2\" role=\"doc-endnote\">B<a href=\"#fnref2\" class=\"footnote-back\" role=\"doc-backlink\">↩</a></li>\n</ol>\n</section>",
+      "metadata": {}
+    },
+    {
+      "id": "footnote-unicode",
+      "html": "<p>参照<a id=\"fnref1\" href=\"#fn1\" class=\"footnote-ref\" role=\"doc-noteref\"><sup>1</sup></a>と[^a b]。</p>\n<section class=\"footnotes\" role=\"doc-endnotes\">\n<hr>\n<ol>\n<li id=\"fn1\" role=\"doc-endnote\">日本語\n[^a b]: spaced<a href=\"#fnref1\" class=\"footnote-back\" role=\"doc-backlink\">↩</a></li>\n</ol>\n</section>",
+      "metadata": {}
+    },
+    {
+      "id": "footnote-nested",
+      "html": "<p>Text<a id=\"fnref1\" href=\"#fn1\" class=\"footnote-ref\" role=\"doc-noteref\"><sup>1</sup></a>.</p>\n<section class=\"footnotes\" role=\"doc-endnotes\">\n<hr>\n<ol>\n<li id=\"fn1\" role=\"doc-endnote\">\n<p>Para</p>\n<p>Next paragraph</p>\n<ul>\n<li>list</li>\n</ul>\n<p><a href=\"#fnref1\" class=\"footnote-back\" role=\"doc-backlink\">↩</a></p>\n</li>\n</ol>\n</section>",
+      "metadata": {}
+    },
+    {
+      "id": "footnote-pandoc",
+      "html": "<p>A<a id=\"fnref1\" href=\"#fn1\" class=\"footnote-ref\" role=\"doc-noteref\"><sup>1</sup></a> and B<a id=\"fnref1-1\" href=\"#fn1\" class=\"footnote-ref\" role=\"doc-noteref\"><sup>1</sup></a>.</p>\n<section class=\"footnotes\" role=\"doc-endnotes\">\n<hr>\n<ol>\n<li id=\"fn1\" role=\"doc-endnote\">Note.<a href=\"#fnref1\" class=\"footnote-back\" role=\"doc-backlink\">↩</a><a href=\"#fnref1-1\" class=\"footnote-back\" role=\"doc-backlink\">↩</a></li>\n</ol>\n</section>",
+      "metadata": {}
+    },
+    {
+      "id": "footnote-dpub",
+      "html": "<p>A<a id=\"fnref1\" href=\"#fn1\" class=\"footnote-ref\" role=\"doc-noteref\"><sup>1</sup></a> and B<a id=\"fnref1-1\" href=\"#fn1\" class=\"footnote-ref\" role=\"doc-noteref\"><sup>1</sup></a>.</p>\n<aside id=\"fn1\" class=\"footnote\" role=\"doc-footnote\"><a href=\"#fnref1\" class=\"footnote-back\" role=\"doc-backlink\"><sup>1</sup></a>Note.</aside>",
+      "metadata": {}
+    },
+    {
+      "id": "footnote-gcpm",
+      "html": "<p>A<span class=\"footnote\" id=\"fn-x\" role=\"doc-footnote\">Note.</span> and B<a href=\"#fn-x\" class=\"footnote-duplicated-call\" role=\"doc-noteref\"></a>.</p>",
+      "metadata": {}
+    },
+    {
+      "id": "math",
+      "html": "<p>inline <span class=\"math inline\" data-math-typeset=\"true\">\\(x^2\\)</span>.</p>\n<p><span class=\"math display\" data-math-typeset=\"true\">$$\nx + y\n$$</span></p>",
+      "metadata": {}
+    },
+    {
+      "id": "math-midline",
+      "html": "<p>text <span class=\"math display\" data-math-typeset=\"true\">$$x$$</span> after</p>\n<p><span class=\"math inline\" data-math-typeset=\"true\">\\(multi\nline\\)</span></p>",
+      "metadata": {}
+    },
+    {
+      "id": "math-boundaries",
+      "html": "<p>$ x$ <span class=\"math inline\" data-math-typeset=\"true\">\\(x $ $x$5 $x\\$y\\)</span> $x$$</p>",
+      "metadata": {}
+    },
+    {
+      "id": "math-code",
+      "html": "<p><code>$x$</code></p>\n<pre class=\"language-math\"><code class=\"language-math\">x</code></pre>",
+      "metadata": {}
+    },
+    {
+      "id": "math-disabled",
+      "html": "<p>$x$ and $$y$$</p>",
+      "metadata": {}
+    },
+    {
+      "id": "mathml",
+      "html": "<p><math><msup><mi>x</mi><mn class=\"tml-sml-pad\">2</mn></msup></math></p>\n<p><math><mrow><mi>x</mi><mo>+</mo><mi>y</mi></mrow></math></p>",
+      "metadata": {}
+    },
+    {
+      "id": "line-break-default",
+      "html": "<p>a\nb<br>\nc<br>\nd</p>",
+      "metadata": {}
+    },
+    {
+      "id": "line-break-option",
+      "html": "<p>a<br>\nb<br>\nc<br>\nd</p>",
+      "metadata": {}
+    },
+    {
+      "id": "html-raw",
+      "html": "<div class=\"note\">\n**bold**\n</div>",
+      "metadata": {}
+    },
+    {
+      "id": "html-blank",
+      "html": "<div class=\"note\">\n<p><strong>bold</strong></p>\n</div>",
+      "metadata": {}
+    },
+    {
+      "id": "html-inline",
+      "html": "<p><span><em>em</em></span></p>\n<pre>*x*\n</pre>",
+      "metadata": {}
+    },
+    {
+      "id": "toc",
+      "html": "<div></div>\n<section class=\"level1\"><h1 id=\"title\">Title</h1><section class=\"level2\"><h2 id=\"chapter\">Chapter</h2><section class=\"level3\"><h3 id=\"part\">Part</h3></section></section></section>",
+      "metadata": {
+        "title": "Title"
+      }
+    },
+    {
+      "id": "unknown-shortcode",
+      "html": "<p>Text</p>",
+      "metadata": {}
+    },
+    {
+      "id": "rewrite-default",
+      "html": "<p><a href=\"./a.md\">a</a> <a href=\"../b.md#section\">b</a> <a href=\"https://example.org/c.md\">c</a></p>",
+      "metadata": {}
+    },
+    {
+      "id": "rewrite-option",
+      "html": "<p><a href=\"./a.html\">a</a> <a href=\"../b.html#section\">b</a> <a href=\"https://example.org/c.md\">c</a></p>",
+      "metadata": {}
+    },
+    {
+      "id": "rewrite-upstream",
+      "html": "<p><a href=\"./sibling.html\">sibling</a></p>",
+      "metadata": {}
+    },
+    {
+      "id": "metadata-fragment",
+      "html": "<section class=\"level1\"><h1 id=\"body\">Body</h1></section>",
+      "metadata": {
+        "title": "A book",
+        "meta": [
+          [
+            {
+              "name": "name",
+              "value": "tags"
+            },
+            {
+              "name": "content",
+              "value": "one,two"
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "id": "metadata-full",
+      "html": "<!doctype html>\n<html class=\"book html-class\" id=\"chapter\" lang=\"ja\" dir=\"rtl\">\n<head>\n<meta charset=\"utf-8\">\n<title>A book</title>\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"author\" content=\"A\">\n\n<link rel=\"stylesheet\" href=\"book.css\">\n</head>\n<body class=\"book body-class\">\n<section class=\"level1\"><h1 id=\"body\">Body</h1></section>\n</body>\n</html>\n",
+      "metadata": {
+        "title": "A book",
+        "lang": "ja",
+        "class": "book",
+        "dir": "rtl",
+        "id": "chapter",
+        "html": [
+          {
+            "name": "class",
+            "value": "html-class"
+          }
+        ],
+        "body": [
+          {
+            "name": "class",
+            "value": "body-class"
+          }
+        ],
+        "meta": [
+          [
+            {
+              "name": "name",
+              "value": "author"
+            },
+            {
+              "name": "content",
+              "value": "A"
+            }
+          ]
+        ],
+        "link": [
+          [
+            {
+              "name": "rel",
+              "value": "stylesheet"
+            },
+            {
+              "name": "href",
+              "value": "book.css"
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "id": "metadata-title-option",
+      "html": "<!doctype html>\n<html lang=\"ja\">\n<head>\n<meta charset=\"utf-8\">\n<title>YAML title</title>\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n</head>\n<body>\n<section class=\"level1\"><h1 id=\"heading\">Heading</h1></section>\n</body>\n</html>\n",
+      "metadata": {
+        "title": "YAML title",
+        "lang": "ja"
+      }
+    },
+    {
+      "id": "metadata-math-option",
+      "html": "<p>$x$<br>\nnext</p>",
+      "metadata": {
+        "vfm": {
+          "toc": false,
+          "assignIdToFigcaption": false,
+          "hardLineBreaks": true,
+          "math": false
+        }
+      }
+    },
+    {
+      "id": "metadata-invalid-option",
+      "html": "<p><span class=\"math inline\" data-math-typeset=\"true\">\\(x\\)</span><br>\nnext</p>",
+      "metadata": {
+        "vfm": {
+          "toc": false,
+          "assignIdToFigcaption": false,
+          "hardLineBreaks": true
+        }
+      }
+    },
+    {
+      "id": "metadata-yaml-types",
+      "html": "<!doctype html>\n<html>\n<head>\n<meta charset=\"utf-8\">\n<title>Body</title>\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"word\" content=\"hello\">\n<meta name=\"yes\" content=\"yes\">\n<meta name=\"number\" content=\"12\">\n<meta name=\"hex\" content=\"16\">\n<meta name=\"boolean\" content=\"true\">\n<meta name=\"nullValue\" content=\"\">\n<meta name=\"date\" content=\"2026-01-01\">\n</head>\n<body>\n<section class=\"level1\"><h1 id=\"body\">Body</h1></section>\n</body>\n</html>\n",
+      "metadata": {
+        "title": "Body",
+        "meta": [
+          [
+            {
+              "name": "name",
+              "value": "word"
+            },
+            {
+              "name": "content",
+              "value": "hello"
+            }
+          ],
+          [
+            {
+              "name": "name",
+              "value": "yes"
+            },
+            {
+              "name": "content",
+              "value": "yes"
+            }
+          ],
+          [
+            {
+              "name": "name",
+              "value": "number"
+            },
+            {
+              "name": "content",
+              "value": "12"
+            }
+          ],
+          [
+            {
+              "name": "name",
+              "value": "hex"
+            },
+            {
+              "name": "content",
+              "value": "16"
+            }
+          ],
+          [
+            {
+              "name": "name",
+              "value": "boolean"
+            },
+            {
+              "name": "content",
+              "value": "true"
+            }
+          ],
+          [
+            {
+              "name": "name",
+              "value": "nullValue"
+            },
+            {
+              "name": "content",
+              "value": ""
+            }
+          ],
+          [
+            {
+              "name": "name",
+              "value": "date"
+            },
+            {
+              "name": "content",
+              "value": "2026-01-01"
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "id": "metadata-invalid",
+      "error": {
+        "name": "YAMLException",
+        "message": "unexpected end of the stream within a flow collection (2:1)\n\n 1 | a: [\n 2 | \n-----^"
+      }
+    },
+    {
+      "id": "metadata-duplicate",
+      "error": {
+        "name": "YAMLException",
+        "message": "duplicated mapping key (2:1)\n\n 1 | a: 1\n 2 | a: 2\n-----^"
+      }
+    },
+    {
+      "id": "metadata-empty",
+      "html": "<section class=\"level1\"><h1 id=\"body\">Body</h1></section>",
+      "metadata": {
+        "title": "Body"
+      }
+    },
+    {
+      "id": "metadata-scalar",
+      "html": "<section class=\"level1\"><h1 id=\"body\">Body</h1></section>",
+      "metadata": {
+        "title": "Body"
+      }
+    },
+    {
+      "id": "metadata-unclosed",
+      "html": "<hr>\n<p>title: Sample\n# Body</p>",
+      "metadata": {}
+    },
+    {
+      "id": "metadata-not-start",
+      "html": "<section class=\"level1\"><h1 id=\"body\">Body</h1></section>",
+      "metadata": {
+        "title": "Sample"
+      }
+    },
+    {
+      "id": "metadata-bom-crlf",
+      "html": "<section class=\"level1\"><h1 id=\"body\">Body</h1></section>",
+      "metadata": {
+        "title": "Sample"
+      }
+    },
+    {
+      "id": "metadata-script",
+      "html": "<!doctype html>\n<html>\n<head>\n<meta charset=\"utf-8\">\n<title>Body</title>\n<base href=\"./\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n\n<script src=\"example.js\"></script>\n</head>\n<body>\n<section class=\"level1\"><h1 id=\"body\">Body</h1></section>\n</body>\n</html>\n",
+      "metadata": {
+        "script": [
+          [
+            {
+              "name": "src",
+              "value": "example.js"
+            }
+          ]
+        ],
+        "base": [
+          {
+            "name": "href",
+            "value": "./"
+          }
+        ],
+        "title": "Body"
+      }
+    },
+    {
+      "id": "doc-ruby",
+      "html": "<p>This is <ruby>Ruby<rt>ルビ</rt></ruby></p>",
+      "metadata": {}
+    },
+    {
+      "id": "doc-ruby-escape",
+      "html": "<p><ruby>a|b<rt>c</rt></ruby></p>",
+      "metadata": {}
+    },
+    {
+      "id": "doc-code-caption",
+      "html": "<figure class=\"language-javascript\"><figcaption>app.js</figcaption><pre class=\"language-javascript\"><code class=\"language-javascript\"><span class=\"token keyword\">function</span> <span class=\"token function\">main</span><span class=\"token punctuation\">(</span><span class=\"token punctuation\">)</span> <span class=\"token punctuation\">{</span><span class=\"token punctuation\">}</span></code></pre></figure>",
+      "metadata": {}
+    },
+    {
+      "id": "doc-math",
+      "html": "<p>inline:<span class=\"math inline\" data-math-typeset=\"true\">\\(x = y\\)</span></p>\n<p>display: <span class=\"math display\" data-math-typeset=\"true\">$$1 + 1 = 2$$</span></p>",
+      "metadata": {}
+    },
+    {
+      "id": "doc-section",
+      "html": "<section class=\"level1\"><h1 id=\"plain\">Plain</h1></section>\n<section class=\"level1\"><h1 id=\"intro\">Introduction</h1></section>\n<section class=\"level1\"><h1 class=\"title\" id=\"welcome\">Welcome</h1></section>\n<section class=\"level1\"><h1 id=\"level-1\">Level 1</h1><section class=\"level2\"><h2 id=\"level-2\">Level 2</h2><section class=\"level3\"><h3 id=\"level-3\">Level 3</h3></section></section><p>Level 2 was ended by <code>##</code>.</p><h2 class=\"just-a-heading\" id=\"not-sectionize\">Not Sectionize</h2><blockquote>\n<h1 id=\"not-sectionize-in-blockquote\">Not Sectionize in Blockquote</h1>\n</blockquote></section>",
+      "metadata": {
+        "title": "Plain"
+      }
+    },
+    {
+      "id": "toc-full",
+      "html": "<!doctype html>\n<html>\n<head>\n<meta charset=\"utf-8\">\n<title>Title</title>\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n</head>\n<body>\n<div></div>\n<section class=\"level1\"><h1 id=\"title\">Title</h1><section class=\"level2\"><h2 id=\"chapter\">Chapter</h2></section></section>\n</body>\n</html>\n",
+      "metadata": {
+        "title": "Title"
+      }
+    },
+    {
+      "id": "metadata-indent",
+      "html": "<hr>\n<section class=\"level2\"><h2 id=\"title-sample\">title: Sample</h2></section>\n<section class=\"level1\"><h1 id=\"body\">Body</h1></section>",
+      "metadata": {
+        "title": "title: Sample"
+      }
+    },
+    {
+      "id": "metadata-trailing",
+      "html": "<p>---\ntitle: Sample\n---\n# Body</p>",
+      "metadata": {}
+    },
+    {
+      "id": "metadata-yaml-core",
+      "html": "<section class=\"level1\"><h1 id=\"body\">Body</h1></section>",
+      "metadata": {
+        "custom": {
+          "zero": 12,
+          "boolean": true,
+          "hex": 16,
+          "infinity": {
+            "nonFinite": "Infinity"
+          },
+          "word": "hello"
+        },
+        "title": "Body"
+      }
+    },
+    {
+      "id": "metadata-partial-priority",
+      "html": "<p>a<br>\nb</p>",
+      "metadata": {
+        "vfm": {
+          "toc": false,
+          "assignIdToFigcaption": false,
+          "hardLineBreaks": true,
+          "partial": true
+        }
+      }
+    },
+    {
+      "id": "metadata-full-priority",
+      "html": "<!doctype html>\n<html>\n<head>\n<meta charset=\"utf-8\">\n<title>YAML</title>\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n</head>\n<body>\n<p>a\nb</p>\n</body>\n</html>\n",
+      "metadata": {
+        "title": "YAML",
+        "vfm": {
+          "toc": false,
+          "assignIdToFigcaption": false,
+          "hardLineBreaks": false,
+          "partial": false
+        }
+      }
+    },
+    {
+      "id": "metadata-style-option",
+      "html": "<!doctype html>\n<html lang=\"ja\">\n<head>\n<meta charset=\"utf-8\">\n<title>Fallback</title>\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n\n<link rel=\"stylesheet\" href=\"first.css\">\n<link rel=\"stylesheet\" type=\"text/css\" href=\"second.css\">\n<link rel=\"stylesheet\" type=\"text/css\" href=\"third.css\">\n</head>\n<body>\n<p>Text</p>\n</body>\n</html>\n",
+      "metadata": {
+        "link": [
+          [
+            {
+              "name": "rel",
+              "value": "stylesheet"
+            },
+            {
+              "name": "href",
+              "value": "first.css"
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "id": "metadata-title-fallback",
+      "html": "<!doctype html>\n<html>\n<head>\n<meta charset=\"utf-8\">\n<title>First heading</title>\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n</head>\n<body>\n<section class=\"level3\"><h3 id=\"first-heading\">First heading</h3></section>\n<section class=\"level1\"><h1 id=\"second-heading\">Second heading</h1></section>\n</body>\n</html>\n",
+      "metadata": {
+        "title": "First heading"
+      }
+    },
+    {
+      "id": "metadata-empty-title",
+      "html": "<!doctype html>\n<html lang=\"\">\n<head>\n<meta charset=\"utf-8\">\n<title></title>\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n</head>\n<body>\n<p>Text</p>\n</body>\n</html>\n",
+      "metadata": {
+        "title": "",
+        "lang": ""
+      }
+    },
+    {
+      "id": "metadata-sequence",
+      "html": "<!doctype html>\n<html>\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"0\" content=\"first\">\n<meta name=\"1\" content=\"second\">\n</head>\n<body>\n<p>Text</p>\n</body>\n</html>\n",
+      "metadata": {
+        "meta": [
+          [
+            {
+              "name": "name",
+              "value": "0"
+            },
+            {
+              "name": "content",
+              "value": "first"
+            }
+          ],
+          [
+            {
+              "name": "name",
+              "value": "1"
+            },
+            {
+              "name": "content",
+              "value": "second"
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "id": "metadata-scalar-full",
+      "html": "<!doctype html>\n<html>\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n</head>\n<body>\n<p>Text</p>\n</body>\n</html>\n",
+      "metadata": {}
+    },
+    {
+      "id": "metadata-nonfinite-full",
+      "html": "<!doctype html>\n<html>\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"positive\" content=\"Infinity\">\n<meta name=\"negative\" content=\"-Infinity\">\n<meta name=\"nan\" content=\"NaN\">\n<meta name=\"values\" content=\",Infinity,-Infinity,NaN\">\n</head>\n<body>\n<p>Text</p>\n</body>\n</html>\n",
+      "metadata": {
+        "meta": [
+          [
+            {
+              "name": "name",
+              "value": "positive"
+            },
+            {
+              "name": "content",
+              "value": "Infinity"
+            }
+          ],
+          [
+            {
+              "name": "name",
+              "value": "negative"
+            },
+            {
+              "name": "content",
+              "value": "-Infinity"
+            }
+          ],
+          [
+            {
+              "name": "name",
+              "value": "nan"
+            },
+            {
+              "name": "content",
+              "value": "NaN"
+            }
+          ],
+          [
+            {
+              "name": "name",
+              "value": "values"
+            },
+            {
+              "name": "content",
+              "value": ",Infinity,-Infinity,NaN"
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "id": "metadata-close-suffix",
+      "html": "<p>suffix</p>",
+      "metadata": {
+        "title": "Example"
+      }
+    },
+    {
+      "id": "metadata-close-space",
+      "html": "<p>Text</p>",
+      "metadata": {
+        "title": "Example"
+      }
+    },
+    {
+      "id": "metadata-invalid-settings",
+      "html": "<p>a<br>\nb</p>",
+      "metadata": {
+        "vfm": {
+          "toc": false,
+          "assignIdToFigcaption": false,
+          "partial": true
+        }
+      }
+    },
+    {
+      "id": "metadata-rewrite-options",
+      "html": "<p><a href=\"./a.html?q=1#x\">a</a> <a href=\"../b.html\">b</a> <a href=\"/c.md\">c</a> <a href=\"https://example.org/d.md\">d</a> <a href=\"//example.org/e.md\">e</a></p>",
+      "metadata": {
+        "vfm": {
+          "toc": false,
+          "assignIdToFigcaption": false,
+          "rewriteRelativeHrefExtensions": [
+            "md",
+            ".adoc"
+          ]
+        }
+      }
+    },
+    {
+      "id": "metadata-reserved",
+      "html": "<!doctype html>\n<html>\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"custom\" content=\"[object Object]\">\n</head>\n<body>\n<p>Text</p>\n</body>\n</html>\n",
+      "metadata": {
+        "meta": [
+          [
+            {
+              "name": "name",
+              "value": "custom"
+            },
+            {
+              "name": "content",
+              "value": "[object Object]"
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "id": "metadata-scalar-keys",
+      "html": "<!doctype html>\n<html>\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"1\" content=\"one\">\n<meta name=\"false\" content=\"no\">\n</head>\n<body>\n<p>Text</p>\n</body>\n</html>\n",
+      "metadata": {
+        "meta": [
+          [
+            {
+              "name": "name",
+              "value": "1"
+            },
+            {
+              "name": "content",
+              "value": "one"
+            }
+          ],
+          [
+            {
+              "name": "name",
+              "value": "false"
+            },
+            {
+              "name": "content",
+              "value": "no"
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "id": "metadata-document-format",
+      "html": "<!doctype html>\n<html>\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n</head>\n<body>\n<p>Text</p>\n</body>\n</html>\n",
+      "metadata": {
+        "vfm": {
+          "toc": false,
+          "assignIdToFigcaption": false,
+          "disableFormatHtml": true
+        }
+      }
+    },
+    {
+      "id": "phase3-heading-explicit-collision",
+      "html": "<section class=\"level1\"><h1 id=\"a\">A</h1></section>\n<section class=\"level1\"><h1 id=\"a-1\">A</h1></section>\n<section class=\"level1\"><h1 id=\"a-1-1\">A-1</h1></section>\n<section class=\"level1\"><h1 id=\"a-2\">X</h1></section>\n<section class=\"level1\"><h1 id=\"a-3\">X</h1></section>\n<section class=\"level1\"><h1 id=\"Case\">Hi</h1></section>",
+      "metadata": {
+        "title": "A"
+      }
+    },
+    {
+      "id": "phase3-heading-unicode",
+      "html": "<section class=\"level1\"><h1 id=\"a--b--á-中文-foobar-a_b-ab\">a &#x26; b 🎉 Á 中文 foo.bar a_b A/B</h1></section>\n<section class=\"level1\"><h1 id=\"字\"><ruby>字<rt>じ</rt></ruby></h1></section>\n<section class=\"level1\"><h1 id=\"alt\"><img src=\"img\" alt=\"alt\"></h1></section>",
+      "metadata": {
+        "title": "a & b 🎉 Á 中文 foo.bar a_b A/B"
+      }
+    },
+    {
+      "id": "phase3-heading-standalone-root",
+      "html": "<h1 id=\"a\">A</h1>\n<p>text</p>\n<section class=\"level2\"><h2 id=\"b\">B</h2></section>\n<h1 id=\"c\">C</h1>\n<p>Last</p>",
+      "metadata": {
+        "title": "A"
+      }
+    },
+    {
+      "id": "phase3-unmatched-close",
+      "html": "<section class=\"level2\"><h2 id=\"\"></h2><p>Outside</p></section>",
+      "metadata": {}
+    },
+    {
+      "id": "phase3-raw-boundary",
+      "html": "<section class=\"level1\"><h1 id=\"a\">A</h1><div><section class=\"level2\"><h2 id=\"b\">B</h2></section></div><p>C</p></section>",
+      "metadata": {
+        "title": "A"
+      }
+    },
+    {
+      "id": "phase3-list-section",
+      "html": "<ul>\n<li>\n<section class=\"level1\"><h1 id=\"a\">A</h1><section class=\"level2\"><h2 id=\"b\">B</h2><p>text</p></section></section>\n</li>\n</ul>",
+      "metadata": {
+        "title": "A"
+      }
+    },
+    {
+      "id": "phase3-heading-hidden",
+      "html": "<section class=\"level1\"><h1 hidden id=\"a\">A</h1></section>\n<section class=\"level1\"><h1 id=\"B\" class=\"x y\">A</h1></section>",
+      "metadata": {
+        "title": "A"
+      }
+    },
+    {
+      "id": "phase3-heading-adjacent",
+      "html": "<section class=\"level1\"><h1 id=\"a\" class=\"x\">A</h1></section>\n<section class=\"level1\"><h1 id=\"foo\">{#foo}</h1></section>",
+      "metadata": {
+        "title": "A"
+      }
+    },
+    {
+      "id": "phase3-inline-forms",
+      "html": "<p><em class=\"foo\">em</em> <strong id=\"ab\">str</strong> <del class=\"a\">del</del> <code class=\"y\">x</code> <a href=\"abc\" class=\"a\" title=\"x y\">x</a> <img src=\"b\" alt=\"a\" width=\"1\"></p>",
+      "metadata": {}
+    },
+    {
+      "id": "phase3-reference-attribute",
+      "html": "<p><a href=\"/x\" class=\"a\">a</a> <a href=\"https://example.org\" class=\"a\">https://example.org</a></p>",
+      "metadata": {}
+    },
+    {
+      "id": "phase3-fenced-attribute",
+      "html": "<pre class=\"language-js\"><code class=\"language-js a\" id=\"x\">hello</code></pre>",
+      "metadata": {}
+    },
+    {
+      "id": "phase3-ruby-nested",
+      "html": "<p><ruby><em>em</em><rt>**rt**</rt></ruby> <ruby>a|b<rt>c</rt></ruby> <ruby>a<rt>} {|b</rt></ruby></p>",
+      "metadata": {}
+    },
+    {
+      "id": "phase3-safety-opt-in",
+      "html": "<!doctype html>\n<html style=\"color:red\" onload=\"foo()\">\n<head>\n<meta charset=\"utf-8\">\n<base href=\"javascript:foo()\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta http-equiv=\"refresh\" content=\"0;url=x\">\n\n<link rel=\"import\" href=\"x.html\">\n\n<script src=\"a.js\" defer></script>\n<script type=\"module\" src=\"b.js\"></script>\n</head>\n<body onclick=\"foo()\">\n<script>foo()</script>\n</body>\n</html>\n",
+      "metadata": {
+        "html": [
+          {
+            "name": "style",
+            "value": "color:red"
+          },
+          {
+            "name": "onload",
+            "value": "foo()"
+          }
+        ],
+        "body": [
+          {
+            "name": "onclick",
+            "value": "foo()"
+          }
+        ],
+        "base": [
+          {
+            "name": "href",
+            "value": "javascript:foo()"
+          }
+        ],
+        "meta": [
+          [
+            {
+              "name": "http-equiv",
+              "value": "refresh"
+            },
+            {
+              "name": "content",
+              "value": "0;url=x"
+            }
+          ]
+        ],
+        "link": [
+          [
+            {
+              "name": "rel",
+              "value": "import"
+            },
+            {
+              "name": "href",
+              "value": "x.html"
+            }
+          ]
+        ],
+        "script": [
+          [
+            {
+              "name": "src",
+              "value": "a.js"
+            },
+            {
+              "name": "defer",
+              "value": "true"
+            }
+          ],
+          [
+            {
+              "name": "type",
+              "value": "module"
+            },
+            {
+              "name": "src",
+              "value": "b.js"
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "id": "phase3-yaml-binary",
+      "html": "<!doctype html>\n<html>\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"x\" content=\"5\">\n</head>\n<body>\n<p>Body</p>\n</body>\n</html>\n",
+      "metadata": {
+        "meta": [
+          [
+            {
+              "name": "name",
+              "value": "x"
+            },
+            {
+              "name": "content",
+              "value": "5"
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "id": "phase3-yaml-bigint",
+      "html": "<!doctype html>\n<html>\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"x\" content=\"9007199254740992\">\n</head>\n<body>\n<p>Body</p>\n</body>\n</html>\n",
+      "metadata": {
+        "meta": [
+          [
+            {
+              "name": "name",
+              "value": "x"
+            },
+            {
+              "name": "content",
+              "value": "9007199254740992"
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "id": "phase4-image-reference",
+      "html": "<p><img src=\"img.png\" alt=\"**caption**\" title=\"title\"></p>",
+      "metadata": {}
+    },
+    {
+      "id": "phase4-image-literal",
+      "html": "<figure><img src=\"img.png\" alt=\"**bold** &#x26; * {字|じ}\"><figcaption aria-hidden=\"true\">**bold** &#x26; * {字|じ}</figcaption></figure>",
+      "metadata": {}
+    },
+    {
+      "id": "phase4-image-inline-caption",
+      "html": "<figure><img src=\"img.png\" alt=\"bold 字じ code\"><figcaption aria-hidden=\"true\"><strong>bold</strong> <ruby>字<rt>じ</rt></ruby> <code>code</code></figcaption></figure>",
+      "metadata": {}
+    },
+    {
+      "id": "phase4-image-explicit-alt",
+      "html": "<figure><img src=\"img.png\" alt=\"different\" id=\"id\"><figcaption>**caption**</figcaption></figure>",
+      "metadata": {}
+    },
+    {
+      "id": "phase4-image-explicit-alt-inline",
+      "html": "<figure><img src=\"img.png\" alt=\"caption\"><figcaption id=\"id\"><strong>caption</strong></figcaption></figure>",
+      "metadata": {}
+    },
+    {
+      "id": "phase4-image-captionless-id",
+      "html": "<figure><img src=\"img.png\" id=\"id\"></figure>",
+      "metadata": {}
+    },
+    {
+      "id": "phase4-image-captionless-explicit",
+      "html": "<figure><img src=\"img.png\" alt=\"\"><figcaption aria-hidden=\"true\" id=\"id\"></figcaption></figure>",
+      "metadata": {}
+    },
+    {
+      "id": "phase4-image-space-comment",
+      "html": "<p><img src=\"img.png\" alt=\"caption\"> <!-- comment --></p>",
+      "metadata": {}
+    },
+    {
+      "id": "phase4-image-list",
+      "html": "<ul class=\"contains-task-list\">\n<li>\n<figure><img src=\"img.png\" alt=\"caption\"><figcaption aria-hidden=\"true\">caption</figcaption></figure>\n</li>\n<li class=\"task-list-item\"><input type=\"checkbox\" checked disabled>\n<figure><img src=\"img.png\" alt=\"task\"><figcaption aria-hidden=\"true\">task</figcaption></figure>\n</li>\n</ul>",
+      "metadata": {}
+    },
+    {
+      "id": "phase4-image-inline-alt",
+      "html": "<p>x <img src=\"img.png\" alt=\"**caption**\"> y</p>",
+      "metadata": {}
+    },
+    {
+      "id": "phase4-image-yaml",
+      "html": "<figure><figcaption aria-hidden=\"true\" id=\"id\"><strong>caption</strong></figcaption><img src=\"img.png\" alt=\"caption\"></figure>",
+      "metadata": {
+        "vfm": {
+          "toc": false,
+          "assignIdToFigcaption": true,
+          "imgFigcaptionOrder": "figcaption-img",
+          "parseFigcaptionAsInline": true
+        }
+      }
+    },
+    {
+      "id": "phase4-code-indented",
+      "html": "<pre class=\"language-text\"><code class=\"language-text\">first\nsecond</code></pre>",
+      "metadata": {}
+    },
+    {
+      "id": "phase4-code-no-info",
+      "html": "<pre class=\"language-text\"><code class=\"language-text\">a\n</code></pre>",
+      "metadata": {}
+    },
+    {
+      "id": "phase4-code-attrs",
+      "html": "<figure class=\"language-js\"><figcaption id=\"id\">last</figcaption><pre class=\"language-js\"><code class=\"language-js extra\">a</code></pre></figure>",
+      "metadata": {}
+    },
+    {
+      "id": "phase4-code-quoted-equals",
+      "html": "<figure class=\"language-text\"><figcaption>a</figcaption><pre class=\"language-text\"><code class=\"language-text\">hello</code></pre></figure>",
+      "metadata": {}
+    },
+    {
+      "id": "phase4-code-attribute-middle",
+      "html": "<figure class=\"language-text\"><figcaption>caption</figcaption><pre class=\"language-text\"><code id=\"id\" class=\"language-text\">hello</code></pre></figure>",
+      "metadata": {}
+    },
+    {
+      "id": "phase4-code-yaml",
+      "html": "<figure class=\"language-text\"><figcaption id=\"id\">caption</figcaption><pre class=\"language-text\"><code class=\"language-text\">hello</code></pre></figure>",
+      "metadata": {
+        "vfm": {
+          "toc": false,
+          "assignIdToFigcaption": true
+        }
+      }
+    },
+    {
+      "id": "phase4-table-style",
+      "html": "\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n<table><thead><tr><th style=\"text-align: left\">L</th><th style=\"text-align: center\">C</th><th style=\"text-align: right\">R</th><th>N</th></tr></thead><tbody><tr><td style=\"text-align: left\">a</td><td style=\"text-align: center\">b</td><td style=\"text-align: right\">c</td><td>d</td></tr></tbody></table>",
+      "metadata": {}
+    },
+    {
+      "id": "phase4-table-yaml",
+      "html": "\n\n\n\n\n\n\n\n\n\n\n\n\n<table><thead><tr><th class=\"table-align-left\">L</th><th class=\"table-align-right\">R</th></tr></thead><tbody><tr><td class=\"table-align-left\">a</td><td class=\"table-align-right\">b</td></tr></tbody></table>",
+      "metadata": {
+        "vfm": {
+          "toc": false,
+          "assignIdToFigcaption": false,
+          "table": {
+            "cell": "align-class"
+          }
+        }
+      }
+    },
+    {
+      "id": "phase4-image-trailing-space",
+      "html": "<p><img src=\"img.png\" alt=\"caption\"> </p>",
+      "metadata": {}
+    },
+    {
+      "id": "phase4-image-aria-hidden",
+      "html": "<figure><img src=\"img.png\" alt=\"ac\"><figcaption aria-hidden=\"true\">a<strong aria-hidden=\"true\">b</strong>c</figcaption></figure>",
+      "metadata": {}
+    },
+    {
+      "id": "phase4-image-nested",
+      "html": "<figure><img src=\"outer.png\" alt=\"before inner alt after\"><figcaption aria-hidden=\"true\">before <img src=\"inner.png\" alt=\"inner alt\"> after</figcaption></figure>",
+      "metadata": {}
+    },
+    {
+      "id": "phase4-image-nonparagraph-caption",
+      "html": "<figure><img src=\"img.png\" alt=\"# x\"><figcaption aria-hidden=\"true\"># x</figcaption></figure>",
+      "metadata": {}
+    },
+    {
+      "id": "phase4-image-aria-label",
+      "html": "<figure><img src=\"img.png\" alt=\"alabelc\"><figcaption aria-hidden=\"true\">a<strong aria-label=\"label\">b</strong>c</figcaption></figure>",
+      "metadata": {}
+    },
+    {
+      "id": "phase4-code-empty-meta-title",
+      "html": "<figure class=\"language-text\"><figcaption>colon</figcaption><pre class=\"language-text\"><code class=\"language-text\">x</code></pre></figure>",
+      "metadata": {}
+    },
+    {
+      "id": "phase4-code-title-braces",
+      "html": "<figure class=\"language-text\"><figcaption>title {#not-attr}</figcaption><pre class=\"language-text\"><code id=\"real-attr\" class=\"language-text\">x</code></pre></figure>",
+      "metadata": {}
+    },
+    {
+      "id": "phase4-heading-image-slug",
+      "html": "<section class=\"level1\"><h1 id=\"x-語ご\"><img src=\"a\" alt=\"**x** {語|ご}\"></h1></section>",
+      "metadata": {
+        "title": "**x** 語"
+      }
+    },
+    {
+      "id": "phase5-placement-pandoc",
+      "html": "<section class=\"level1\"><h1 id=\"a\">A</h1><p>A<a id=\"fnref1\" href=\"#fn1\" class=\"footnote-ref\" role=\"doc-noteref\"><sup>1</sup></a> and <a id=\"fnref2\" href=\"#fn2\" class=\"footnote-ref\" role=\"doc-noteref\"><sup>2</sup></a>.</p></section>\n<section class=\"level1\"><h1 id=\"b\">B</h1><p>B<a id=\"fnref3\" href=\"#fn3\" class=\"footnote-ref\" role=\"doc-noteref\"><sup>3</sup></a>.</p></section>\n<section class=\"footnotes\" role=\"doc-endnotes\">\n<hr>\n<ol>\n<li id=\"fn1\" role=\"doc-endnote\">before<a href=\"#fnref1\" class=\"footnote-back\" role=\"doc-backlink\">↩</a></li>\n<li id=\"fn2\" role=\"doc-endnote\">inline<a href=\"#fnref2\" class=\"footnote-back\" role=\"doc-backlink\">↩</a></li>\n<li id=\"fn3\" role=\"doc-endnote\">after<a href=\"#fnref3\" class=\"footnote-back\" role=\"doc-backlink\">↩</a></li>\n</ol>\n</section>",
+      "metadata": {
+        "title": "A"
+      }
+    },
+    {
+      "id": "phase5-placement-dpub",
+      "html": "<section class=\"level1\"><h1 id=\"a\">A</h1><aside id=\"fn1\" class=\"footnote\" role=\"doc-footnote\"><a href=\"#fnref1\" class=\"footnote-back\" role=\"doc-backlink\"><sup>1</sup></a>before</aside><p>A<a id=\"fnref1\" href=\"#fn1\" class=\"footnote-ref\" role=\"doc-noteref\"><sup>1</sup></a> and <a id=\"fnref2\" href=\"#fn2\" class=\"footnote-ref\" role=\"doc-noteref\"><sup>2</sup></a>.</p><aside id=\"fn2\" class=\"footnote\" role=\"doc-footnote\"><a href=\"#fnref2\" class=\"footnote-back\" role=\"doc-backlink\"><sup>2</sup></a>inline</aside></section>\n<section class=\"level1\"><h1 id=\"b\">B</h1><p>B<a id=\"fnref3\" href=\"#fn3\" class=\"footnote-ref\" role=\"doc-noteref\"><sup>3</sup></a>.</p><aside id=\"fn3\" class=\"footnote\" role=\"doc-footnote\"><a href=\"#fnref3\" class=\"footnote-back\" role=\"doc-backlink\"><sup>3</sup></a>after</aside></section>",
+      "metadata": {
+        "title": "A"
+      }
+    },
+    {
+      "id": "phase5-placement-gcpm",
+      "html": "<section class=\"level1\"><h1 id=\"a\">A</h1><p>A<span class=\"footnote\" id=\"fn-x\" role=\"doc-footnote\">before</span> and <span class=\"footnote\" id=\"fn-1\" role=\"doc-footnote\">inline</span>.</p></section>\n<section class=\"level1\"><h1 id=\"b\">B</h1><p>B<span class=\"footnote\" id=\"fn-y\" role=\"doc-footnote\">after</span>.</p></section>",
+      "metadata": {
+        "title": "A"
+      }
+    },
+    {
+      "id": "phase5-missing-pandoc",
+      "html": "<p>A<a id=\"fnref1\" href=\"#fn1\" class=\"footnote-ref\" role=\"doc-noteref\"><sup>1</sup></a> and Z<a id=\"fnref2\" href=\"#fn2\" class=\"footnote-ref\" role=\"doc-noteref\"><sup>2</sup></a>.</p>\n<section class=\"footnotes\" role=\"doc-endnotes\">\n<hr>\n<ol>\n<li id=\"fn2\" role=\"doc-endnote\">Z<a href=\"#fnref2\" class=\"footnote-back\" role=\"doc-backlink\">↩</a></li>\n</ol>\n</section>",
+      "metadata": {}
+    },
+    {
+      "id": "phase5-missing-dpub",
+      "html": "<p>A and Z<a id=\"fnref1\" href=\"#fn1\" class=\"footnote-ref\" role=\"doc-noteref\"><sup>1</sup></a>.</p>\n<aside id=\"fn1\" class=\"footnote\" role=\"doc-footnote\"><a href=\"#fnref1\" class=\"footnote-back\" role=\"doc-backlink\"><sup>1</sup></a>Z</aside>",
+      "metadata": {}
+    },
+    {
+      "id": "phase5-missing-gcpm",
+      "html": "<p>A and Z<span class=\"footnote\" id=\"fn-z\" role=\"doc-footnote\">Z</span>.</p>",
+      "metadata": {}
+    },
+    {
+      "id": "phase5-case-pandoc",
+      "html": "<p>A<a id=\"fnref1\" href=\"#fn1\" class=\"footnote-ref\" role=\"doc-noteref\"><sup>1</sup></a> B<a id=\"fnref1-1\" href=\"#fn1\" class=\"footnote-ref\" role=\"doc-noteref\"><sup>1</sup></a> C<a id=\"fnref1-2\" href=\"#fn1\" class=\"footnote-ref\" role=\"doc-noteref\"><sup>1</sup></a></p>\n<section class=\"footnotes\" role=\"doc-endnotes\">\n<hr>\n<ol>\n<li id=\"fn1\" role=\"doc-endnote\">note<a href=\"#fnref1\" class=\"footnote-back\" role=\"doc-backlink\">↩</a><a href=\"#fnref1-1\" class=\"footnote-back\" role=\"doc-backlink\">↩</a><a href=\"#fnref1-2\" class=\"footnote-back\" role=\"doc-backlink\">↩</a></li>\n</ol>\n</section>",
+      "metadata": {}
+    },
+    {
+      "id": "phase5-case-dpub",
+      "html": "<p>A<a id=\"fnref1\" href=\"#fn1\" class=\"footnote-ref\" role=\"doc-noteref\"><sup>1</sup></a> B<a id=\"fnref1-1\" href=\"#fn1\" class=\"footnote-ref\" role=\"doc-noteref\"><sup>1</sup></a> C<a id=\"fnref1-2\" href=\"#fn1\" class=\"footnote-ref\" role=\"doc-noteref\"><sup>1</sup></a></p>\n<aside id=\"fn1\" class=\"footnote\" role=\"doc-footnote\"><a href=\"#fnref1\" class=\"footnote-back\" role=\"doc-backlink\"><sup>1</sup></a>note</aside>",
+      "metadata": {}
+    },
+    {
+      "id": "phase5-case-gcpm",
+      "html": "<p>A<span class=\"footnote\" id=\"fn-ab\" role=\"doc-footnote\">note</span> B<a href=\"#fn-ab\" class=\"footnote-duplicated-call\" role=\"doc-noteref\"></a> C<a href=\"#fn-ab\" class=\"footnote-duplicated-call\" role=\"doc-noteref\"></a></p>",
+      "metadata": {}
+    },
+    {
+      "id": "phase5-nested-pandoc",
+      "html": "<p>A<a id=\"fnref1\" href=\"#fn1\" class=\"footnote-ref\" role=\"doc-noteref\"><sup>1</sup></a>.</p>\n<section class=\"footnotes\" role=\"doc-endnotes\">\n<hr>\n<ol>\n<li id=\"fn1\" role=\"doc-endnote\">note <a id=\"fnref2\" href=\"#fn2\" class=\"footnote-ref\" role=\"doc-noteref\"><sup>2</sup></a><a href=\"#fnref1\" class=\"footnote-back\" role=\"doc-backlink\">↩</a></li>\n</ol>\n</section>",
+      "metadata": {}
+    },
+    {
+      "id": "phase5-nested-dpub",
+      "html": "<p>A<a id=\"fnref1\" href=\"#fn1\" class=\"footnote-ref\" role=\"doc-noteref\"><sup>1</sup></a>.</p>\n<aside id=\"fn1\" class=\"footnote\" role=\"doc-footnote\"><a href=\"#fnref1\" class=\"footnote-back\" role=\"doc-backlink\"><sup>1</sup></a>note <a id=\"fnref2\" href=\"#fn2\" class=\"footnote-ref\" role=\"doc-noteref\"><sup>2</sup></a></aside>\n<aside id=\"fn2\" class=\"footnote\" role=\"doc-footnote\"><a href=\"#fnref2\" class=\"footnote-back\" role=\"doc-backlink\"><sup>2</sup></a>Y</aside>",
+      "metadata": {}
+    },
+    {
+      "id": "phase5-nested-gcpm",
+      "html": "<p>A<span class=\"footnote\" id=\"fn-x\" role=\"doc-footnote\">note <span class=\"footnote\" id=\"fn-y\" role=\"doc-footnote\">Y</span></span>.</p>",
+      "metadata": {}
+    },
+    {
+      "id": "phase5-cycle-pandoc",
+      "html": "<p>A<a id=\"fnref1\" href=\"#fn1\" class=\"footnote-ref\" role=\"doc-noteref\"><sup>1</sup></a>.</p>\n<section class=\"footnotes\" role=\"doc-endnotes\">\n<hr>\n<ol>\n<li id=\"fn1\" role=\"doc-endnote\">note<a id=\"fnref1-1\" href=\"#fn1\" class=\"footnote-ref\" role=\"doc-noteref\"><sup>1</sup></a><a href=\"#fnref1\" class=\"footnote-back\" role=\"doc-backlink\">↩</a><a href=\"#fnref1-1\" class=\"footnote-back\" role=\"doc-backlink\">↩</a></li>\n</ol>\n</section>",
+      "metadata": {}
+    },
+    {
+      "id": "phase5-cycle-dpub",
+      "html": "<p>A<a id=\"fnref1\" href=\"#fn1\" class=\"footnote-ref\" role=\"doc-noteref\"><sup>1</sup></a>.</p>\n<aside id=\"fn1\" class=\"footnote\" role=\"doc-footnote\"><a href=\"#fnref1\" class=\"footnote-back\" role=\"doc-backlink\"><sup>1</sup></a>note<a id=\"fnref1-1\" href=\"#fn1\" class=\"footnote-ref\" role=\"doc-noteref\"><sup>1</sup></a></aside>",
+      "metadata": {}
+    },
+    {
+      "id": "phase5-cycle-gcpm",
+      "html": "<p>A<span class=\"footnote\" id=\"fn-x\" role=\"doc-footnote\">note<a href=\"#fn-x\" class=\"footnote-duplicated-call\" role=\"doc-noteref\"></a></span>.</p>",
+      "metadata": {}
+    },
+    {
+      "id": "phase5-inline-nested-pandoc",
+      "html": "<p>a<a id=\"fnref1\" href=\"#fn1\" class=\"footnote-ref\" role=\"doc-noteref\"><sup>1</sup></a> b</p>\n<section class=\"footnotes\" role=\"doc-endnotes\">\n<hr>\n<ol>\n<li id=\"fn1\" role=\"doc-endnote\">outer <a id=\"fnref2\" href=\"#fn2\" class=\"footnote-ref\" role=\"doc-noteref\"><sup>2</sup></a><a href=\"#fnref1\" class=\"footnote-back\" role=\"doc-backlink\">↩</a></li>\n</ol>\n</section>",
+      "metadata": {}
+    },
+    {
+      "id": "phase5-inline-nested-dpub",
+      "html": "<p>a<a id=\"fnref1\" href=\"#fn1\" class=\"footnote-ref\" role=\"doc-noteref\"><sup>1</sup></a> b</p><aside id=\"fn1\" class=\"footnote\" role=\"doc-footnote\"><a href=\"#fnref1\" class=\"footnote-back\" role=\"doc-backlink\"><sup>1</sup></a>outer <a id=\"fnref2\" href=\"#fn2\" class=\"footnote-ref\" role=\"doc-noteref\"><sup>2</sup></a></aside><aside id=\"fn2\" class=\"footnote\" role=\"doc-footnote\"><a href=\"#fnref2\" class=\"footnote-back\" role=\"doc-backlink\"><sup>2</sup></a>inner</aside>",
+      "metadata": {}
+    },
+    {
+      "id": "phase5-inline-nested-gcpm",
+      "html": "<p>a<span class=\"footnote\" id=\"fn-1\" role=\"doc-footnote\">outer <span class=\"footnote\" id=\"fn-2\" role=\"doc-footnote\">inner</span></span> b</p>",
+      "metadata": {}
+    },
+    {
+      "id": "phase5-table-duplicates-pandoc",
+      "html": "\n\n\n\n\n\n\n\n\n\n\n\n\n<table><thead><tr><th>a</th><th>b</th></tr></thead><tbody><tr><td>x<a id=\"fnref1\" href=\"#fn1\" class=\"footnote-ref\" role=\"doc-noteref\"><sup>1</sup></a></td><td>y<a id=\"fnref1-1\" href=\"#fn1\" class=\"footnote-ref\" role=\"doc-noteref\"><sup>1</sup></a></td></tr></tbody></table>\n<section class=\"footnotes\" role=\"doc-endnotes\">\n<hr>\n<ol>\n<li id=\"fn1\" role=\"doc-endnote\">note<a href=\"#fnref1\" class=\"footnote-back\" role=\"doc-backlink\">↩</a><a href=\"#fnref1-1\" class=\"footnote-back\" role=\"doc-backlink\">↩</a></li>\n</ol>\n</section>",
+      "metadata": {}
+    },
+    {
+      "id": "phase5-table-duplicates-dpub",
+      "html": "\n\n\n\n\n\n\n\n\n\n\n\n\n<table><thead><tr><th>a</th><th>b</th></tr></thead><tbody><tr><td>x<a id=\"fnref1-1\" href=\"#fn1\" class=\"footnote-ref\" role=\"doc-noteref\"><sup>1</sup></a></td><td>y<a id=\"fnref1\" href=\"#fn1\" class=\"footnote-ref\" role=\"doc-noteref\"><sup>1</sup></a></td></tr></tbody></table>\n<aside id=\"fn1\" class=\"footnote\" role=\"doc-footnote\"><a href=\"#fnref1\" class=\"footnote-back\" role=\"doc-backlink\"><sup>1</sup></a>note</aside>",
+      "metadata": {}
+    },
+    {
+      "id": "phase5-table-duplicates-gcpm",
+      "html": "\n\n\n\n\n\n\n\n\n\n\n\n\n<table><thead><tr><th>a</th><th>b</th></tr></thead><tbody><tr><td>x<a href=\"#fn-n\" class=\"footnote-duplicated-call\" role=\"doc-noteref\"></a></td><td>y<span class=\"footnote\" id=\"fn-n\" role=\"doc-footnote\">note</span></td></tr></tbody></table>",
+      "metadata": {}
+    },
+    {
+      "id": "phase5-list-table-inline-pandoc",
+      "html": "<ul>\n<li>A<a id=\"fnref1\" href=\"#fn1\" class=\"footnote-ref\" role=\"doc-noteref\"><sup>1</sup></a></li>\n<li>B<a id=\"fnref2\" href=\"#fn2\" class=\"footnote-ref\" role=\"doc-noteref\"><sup>2</sup></a></li>\n</ul>\n\n\n\n\n\n\n\n\n\n\n\n\n\n<table><thead><tr><th>a</th><th>b</th></tr></thead><tbody><tr><td>x<a id=\"fnref3\" href=\"#fn3\" class=\"footnote-ref\" role=\"doc-noteref\"><sup>3</sup></a></td><td>y<a id=\"fnref4\" href=\"#fn4\" class=\"footnote-ref\" role=\"doc-noteref\"><sup>4</sup></a></td></tr></tbody></table>\n<section class=\"footnotes\" role=\"doc-endnotes\">\n<hr>\n<ol>\n<li id=\"fn1\" role=\"doc-endnote\">first<a href=\"#fnref1\" class=\"footnote-back\" role=\"doc-backlink\">↩</a></li>\n<li id=\"fn2\" role=\"doc-endnote\">second<a href=\"#fnref2\" class=\"footnote-back\" role=\"doc-backlink\">↩</a></li>\n<li id=\"fn3\" role=\"doc-endnote\">third<a href=\"#fnref3\" class=\"footnote-back\" role=\"doc-backlink\">↩</a></li>\n<li id=\"fn4\" role=\"doc-endnote\">fourth<a href=\"#fnref4\" class=\"footnote-back\" role=\"doc-backlink\">↩</a></li>\n</ol>\n</section>",
+      "metadata": {}
+    },
+    {
+      "id": "phase5-list-table-inline-dpub",
+      "html": "<ul>\n<li>A<a id=\"fnref1\" href=\"#fn1\" class=\"footnote-ref\" role=\"doc-noteref\"><sup>1</sup></a></li>\n<li>B<a id=\"fnref2\" href=\"#fn2\" class=\"footnote-ref\" role=\"doc-noteref\"><sup>2</sup></a></li>\n</ul><aside id=\"fn1\" class=\"footnote\" role=\"doc-footnote\"><a href=\"#fnref1\" class=\"footnote-back\" role=\"doc-backlink\"><sup>1</sup></a>first</aside><aside id=\"fn2\" class=\"footnote\" role=\"doc-footnote\"><a href=\"#fnref2\" class=\"footnote-back\" role=\"doc-backlink\"><sup>2</sup></a>second</aside>\n\n\n\n\n\n\n\n\n\n\n\n\n\n<table><thead><tr><th>a</th><th>b</th></tr></thead><tbody><tr><td>x<a id=\"fnref3\" href=\"#fn3\" class=\"footnote-ref\" role=\"doc-noteref\"><sup>3</sup></a></td><td>y<a id=\"fnref4\" href=\"#fn4\" class=\"footnote-ref\" role=\"doc-noteref\"><sup>4</sup></a></td></tr></tbody></table><aside id=\"fn3\" class=\"footnote\" role=\"doc-footnote\"><a href=\"#fnref3\" class=\"footnote-back\" role=\"doc-backlink\"><sup>3</sup></a>third</aside><aside id=\"fn4\" class=\"footnote\" role=\"doc-footnote\"><a href=\"#fnref4\" class=\"footnote-back\" role=\"doc-backlink\"><sup>4</sup></a>fourth</aside>",
+      "metadata": {}
+    },
+    {
+      "id": "phase5-list-table-inline-gcpm",
+      "html": "<ul>\n<li>A<span class=\"footnote\" id=\"fn-1\" role=\"doc-footnote\">first</span></li>\n<li>B<span class=\"footnote\" id=\"fn-2\" role=\"doc-footnote\">second</span></li>\n</ul>\n\n\n\n\n\n\n\n\n\n\n\n\n\n<table><thead><tr><th>a</th><th>b</th></tr></thead><tbody><tr><td>x<span class=\"footnote\" id=\"fn-4\" role=\"doc-footnote\">third</span></td><td>y<span class=\"footnote\" id=\"fn-3\" role=\"doc-footnote\">fourth</span></td></tr></tbody></table>",
+      "metadata": {}
+    },
+    {
+      "id": "phase5-caption-pandoc",
+      "html": "<figure><img src=\"x\" alt=\"grapha and 1\"><figcaption aria-hidden=\"true\">graph<a id=\"fnref1\" href=\"#fn1\" class=\"footnote-ref\" role=\"doc-noteref\"><sup>1</sup></a> and <a id=\"fnref2\" href=\"#fn2\" class=\"footnote-ref\" role=\"doc-noteref\"><sup>2</sup></a></figcaption></figure>\n<section class=\"footnotes\" role=\"doc-endnotes\">\n<hr>\n<ol>\n<li id=\"fn1\" role=\"doc-endnote\">note<a href=\"#fnref1\" class=\"footnote-back\" role=\"doc-backlink\">↩</a></li>\n<li id=\"fn2\" role=\"doc-endnote\">inline<a href=\"#fnref2\" class=\"footnote-back\" role=\"doc-backlink\">↩</a></li>\n</ol>\n</section>",
+      "metadata": {}
+    },
+    {
+      "id": "phase5-caption-dpub",
+      "html": "<figure><img src=\"x\" alt=\"graph1 and 2\"><figcaption aria-hidden=\"true\">graph<a id=\"fnref1\" href=\"#fn1\" class=\"footnote-ref\" role=\"doc-noteref\"><sup>1</sup></a> and <a id=\"fnref2\" href=\"#fn2\" class=\"footnote-ref\" role=\"doc-noteref\"><sup>2</sup></a></figcaption></figure>\n<aside id=\"fn1\" class=\"footnote\" role=\"doc-footnote\"><a href=\"#fnref1\" class=\"footnote-back\" role=\"doc-backlink\"><sup>1</sup></a>note</aside><aside id=\"fn2\" class=\"footnote\" role=\"doc-footnote\"><a href=\"#fnref2\" class=\"footnote-back\" role=\"doc-backlink\"><sup>2</sup></a>inline</aside>",
+      "metadata": {}
+    },
+    {
+      "id": "phase5-caption-gcpm",
+      "html": "<figure><img src=\"x\" alt=\"graphnote and inline\"><figcaption aria-hidden=\"true\">graph<span class=\"footnote\" id=\"fn-a\" role=\"doc-footnote\">note</span> and <span class=\"footnote\" id=\"fn-1\" role=\"doc-footnote\">inline</span></figcaption></figure>",
+      "metadata": {}
+    },
+    {
+      "id": "phase5-heading-pandoc",
+      "html": "<section class=\"level1\"><h1 id=\"test\">Test<a id=\"fnref1\" href=\"#fn1\" class=\"footnote-ref\" role=\"doc-noteref\"><sup>1</sup></a><a id=\"fnref2\" href=\"#fn2\" class=\"footnote-ref\" role=\"doc-noteref\"><sup>2</sup></a></h1></section>\n<section class=\"footnotes\" role=\"doc-endnotes\">\n<hr>\n<ol>\n<li id=\"fn1\" role=\"doc-endnote\">Note<a href=\"#fnref1\" class=\"footnote-back\" role=\"doc-backlink\">↩</a></li>\n<li id=\"fn2\" role=\"doc-endnote\">Inline<a href=\"#fnref2\" class=\"footnote-back\" role=\"doc-backlink\">↩</a></li>\n</ol>\n</section>",
+      "metadata": {
+        "title": "Test"
+      }
+    },
+    {
+      "id": "phase5-heading-dpub",
+      "html": "<section class=\"level1\"><h1 id=\"test\">Test<a id=\"fnref1\" href=\"#fn1\" class=\"footnote-ref\" role=\"doc-noteref\"><sup>1</sup></a><a id=\"fnref2\" href=\"#fn2\" class=\"footnote-ref\" role=\"doc-noteref\"><sup>2</sup></a></h1><aside id=\"fn2\" class=\"footnote\" role=\"doc-footnote\"><a href=\"#fnref2\" class=\"footnote-back\" role=\"doc-backlink\"><sup>2</sup></a>Inline</aside><aside id=\"fn1\" class=\"footnote\" role=\"doc-footnote\"><a href=\"#fnref1\" class=\"footnote-back\" role=\"doc-backlink\"><sup>1</sup></a>Note</aside></section>",
+      "metadata": {
+        "title": "Test"
+      }
+    },
+    {
+      "id": "phase5-heading-gcpm",
+      "html": "<section class=\"level1\"><h1 id=\"test\">Test<span class=\"footnote\" id=\"fn-a\" role=\"doc-footnote\">Note</span><span class=\"footnote\" id=\"fn-1\" role=\"doc-footnote\">Inline</span></h1></section>",
+      "metadata": {
+        "title": "Test"
+      }
+    },
+    {
+      "id": "phase5-multipara-pandoc",
+      "html": "<p>A<a id=\"fnref1\" href=\"#fn1\" class=\"footnote-ref\" role=\"doc-noteref\"><sup>1</sup></a> and B<a id=\"fnref1-1\" href=\"#fn1\" class=\"footnote-ref\" role=\"doc-noteref\"><sup>1</sup></a>.</p>\n<section class=\"footnotes\" role=\"doc-endnotes\">\n<hr>\n<ol>\n<li id=\"fn1\" role=\"doc-endnote\">\n<p>Para</p>\n<p>Next paragraph</p>\n<ul>\n<li>list</li>\n</ul>\n<p><a href=\"#fnref1\" class=\"footnote-back\" role=\"doc-backlink\">↩</a></p>\n<a href=\"#fnref1-1\" class=\"footnote-back\" role=\"doc-backlink\">↩</a></li>\n</ol>\n</section>",
+      "metadata": {}
+    },
+    {
+      "id": "phase5-multipara-dpub",
+      "html": "<p>A<a id=\"fnref1\" href=\"#fn1\" class=\"footnote-ref\" role=\"doc-noteref\"><sup>1</sup></a> and B<a id=\"fnref1-1\" href=\"#fn1\" class=\"footnote-ref\" role=\"doc-noteref\"><sup>1</sup></a>.</p>\n<aside id=\"fn1\" class=\"footnote\" role=\"doc-footnote\"><a href=\"#fnref1\" class=\"footnote-back\" role=\"doc-backlink\"><sup>1</sup></a>Para</aside>",
+      "metadata": {}
+    },
+    {
+      "id": "phase5-multipara-gcpm",
+      "html": "<p>A<span class=\"footnote\" id=\"fn-x\" role=\"doc-footnote\">Para</span> and B<a href=\"#fn-x\" class=\"footnote-duplicated-call\" role=\"doc-noteref\"></a>.</p>",
+      "metadata": {}
+    },
+    {
+      "id": "phase5-inline-escaped",
+      "html": "<p><a id=\"fnref1\" href=\"#fn1\" class=\"footnote-ref\" role=\"doc-noteref\"><sup>1</sup></a></p>\n<section class=\"footnotes\" role=\"doc-endnotes\">\n<hr>\n<ol>\n<li id=\"fn1\" role=\"doc-endnote\">with <a href=\"url\">link</a> and <code>]</code> and ]<a href=\"#fnref1\" class=\"footnote-back\" role=\"doc-backlink\">↩</a></li>\n</ol>\n</section>",
+      "metadata": {}
+    },
+    {
+      "id": "phase5-inline-number-collision",
+      "html": "<p>A<span class=\"footnote\" id=\"fn-3\" role=\"doc-footnote\">inline</span> B<span class=\"footnote\" id=\"fn-1\" role=\"doc-footnote\">one</span> C<span class=\"footnote\" id=\"fn-4\" role=\"doc-footnote\">next</span> D<span class=\"footnote\" id=\"fn-2\" role=\"doc-footnote\">two</span></p>",
+      "metadata": {}
+    },
+    {
+      "id": "phase5-empty",
+      "html": "<p>A<a id=\"fnref1\" href=\"#fn1\" class=\"footnote-ref\" role=\"doc-noteref\"><sup>1</sup></a> B<a id=\"fnref2\" href=\"#fn2\" class=\"footnote-ref\" role=\"doc-noteref\"><sup>2</sup></a></p>\n<section class=\"footnotes\" role=\"doc-endnotes\">\n<hr>\n<ol>\n<li id=\"fn1\" role=\"doc-endnote\"><a href=\"#fnref1\" class=\"footnote-back\" role=\"doc-backlink\">↩</a></li>\n<li id=\"fn2\" role=\"doc-endnote\"><a href=\"#fnref2\" class=\"footnote-back\" role=\"doc-backlink\">↩</a></li>\n</ol>\n</section>",
+      "metadata": {}
+    },
+    {
+      "id": "phase5-reference-attributes",
+      "html": "<p>A<sup id=\"fnref-a\"><a href=\"#fn-a\" class=\"custom\" id=\"call\" data-x=\"Y\">a</a></sup> B<a id=\"fnref1\" href=\"#fn1\" class=\"footnote-ref\" role=\"doc-noteref\"><sup>1</sup></a>{.y}</p>\n<section class=\"footnotes\" role=\"doc-endnotes\">\n<hr>\n<ol>\n<li id=\"fn-a\">note<a href=\"#fnref-a\" class=\"footnote-backref\">↩</a></li>\n<li id=\"fn1\" role=\"doc-endnote\">inline<a href=\"#fnref1\" class=\"footnote-back\" role=\"doc-backlink\">↩</a></li>\n</ol>\n</section>",
+      "metadata": {}
+    },
+    {
+      "id": "phase5-no-paragraph-interruption",
+      "html": "<p>Text<a id=\"fnref1\" href=\"#fn1\" class=\"footnote-ref\" role=\"doc-noteref\"><sup>1</sup></a>\n<a id=\"fnref1-1\" href=\"#fn1\" class=\"footnote-ref\" role=\"doc-noteref\"><sup>1</sup></a>: first\ncontinuation</p>\n<p>After</p>",
+      "metadata": {}
+    },
+    {
+      "id": "phase5-dpub-quote",
+      "html": "<blockquote>\n<aside id=\"fn1\" class=\"footnote\" role=\"doc-footnote\"><a href=\"#fnref1\" class=\"footnote-back\" role=\"doc-backlink\"><sup>1</sup></a>quote note</aside>\n<p>Text<a id=\"fnref1\" href=\"#fn1\" class=\"footnote-ref\" role=\"doc-noteref\"><sup>1</sup></a>.</p>\n</blockquote>",
+      "metadata": {}
+    },
+    {
+      "id": "phase5-dpub-nested-order",
+      "html": "<aside id=\"fn2\" class=\"footnote\" role=\"doc-footnote\"><a href=\"#fnref2\" class=\"footnote-back\" role=\"doc-backlink\"><sup>2</sup></a>N<a id=\"fnref1\" href=\"#fn1\" class=\"footnote-ref\" role=\"doc-noteref\"><sup>1</sup></a></aside>\n<p>Text<a id=\"fnref2\" href=\"#fn2\" class=\"footnote-ref\" role=\"doc-noteref\"><sup>2</sup></a></p>\n<aside id=\"fn1\" class=\"footnote\" role=\"doc-footnote\"><a href=\"#fnref1\" class=\"footnote-back\" role=\"doc-backlink\"><sup>1</sup></a>B</aside>",
+      "metadata": {}
+    },
+    {
+      "id": "phase5-dpub-custom",
+      "html": "<p>A<a id=\"fnref1\" href=\"#fn1\" class=\"footnote-ref\" role=\"doc-noteref\" data-test=\"c\"><sup>1</sup></a> B<a id=\"fnref1-1\" href=\"#fn1\" class=\"footnote-ref\" role=\"doc-noteref\" data-test=\"c\"><sup>1</sup></a> <a id=\"fnref2\" href=\"#fn2\" class=\"footnote-ref\" role=\"doc-noteref\" data-test=\"c\"><sup>2</sup></a></p><aside id=\"fn2\" class=\"footnote a b\" role=\"doc-footnote\" aria-label=\"note\"><a href=\"#fnref2\" class=\"footnote-back\" role=\"doc-backlink\"><sup>2</sup></a>inline</aside>\n<aside id=\"fn1\" class=\"footnote a b\" role=\"doc-footnote\" aria-label=\"note\"><a href=\"#fnref1\" class=\"footnote-back\" role=\"doc-backlink\"><sup>1</sup></a>note</aside>",
+      "metadata": {}
+    },
+    {
+      "id": "phase5-gcpm-custom",
+      "html": "<p>A<span id=\"fn-a\" role=\"doc-footnote\" data-note=\"yes\">note</span> B<a href=\"#fn-a\" class=\"dup\" role=\"doc-noteref\" aria-label=\"back\"></a> <span id=\"fn-1\" role=\"doc-footnote\" data-note=\"yes\">inline</span></p>",
+      "metadata": {}
+    },
+    {
+      "id": "phase5-yaml-options",
+      "html": "<p>Text<span id=\"fn-a\" role=\"doc-footnote\" class=\"my-footnote\" data-type=\"note\">note</span>.</p>",
+      "metadata": {
+        "vfm": {
+          "toc": false,
+          "assignIdToFigcaption": false,
+          "footnote": {
+            "mode": "gcpm",
+            "body": {
+              "class": "my-footnote",
+              "data-type": "note"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "phase5-unused",
+      "html": "<p>Text</p>",
+      "metadata": {}
+    },
+    {
+      "id": "phase5-plain-caption",
+      "html": "<figure><img src=\"x\" alt=\"graph[^a]\"><figcaption aria-hidden=\"true\">graph[^a]</figcaption></figure>",
+      "metadata": {}
+    },
+    {
+      "id": "phase5-unicode-gcpm",
+      "html": "<p>A<span class=\"footnote\" id=\"fn-注\" role=\"doc-footnote\">note</span> B<a href=\"#fn-注\" class=\"footnote-duplicated-call\" role=\"doc-noteref\"></a></p>",
+      "metadata": {}
+    },
+    {
+      "id": "phase6-inline",
+      "html": "<p>text<span class=\"math inline\" data-math-typeset=\"true\">\\(x = y\\)</span>text\n<span class=\"math inline\" data-math-typeset=\"true\">\\(a\\)</span>\n<span class=\"math inline\" data-math-typeset=\"true\">\\((x = y)\\)</span>\n<span class=\"math inline\" data-math-typeset=\"true\">\\(|x = y|\\)</span></p>",
+      "metadata": {}
+    },
+    {
+      "id": "phase6-inline-multiline",
+      "html": "<p><span class=\"math inline\" data-math-typeset=\"true\">\\(x = y\n1 + 1 = 2\\)</span></p>",
+      "metadata": {}
+    },
+    {
+      "id": "phase6-inline-escaped",
+      "html": "<p>text <span class=\"math inline\" data-math-typeset=\"true\">\\(x = 5\\$ + \\\\\\$ + 4\\)</span> text</p>",
+      "metadata": {}
+    },
+    {
+      "id": "phase6-double-dollar",
+      "html": "<p>text<span class=\"math display\" data-math-typeset=\"true\">$$1 + 1 = 2$$</span>text\n<span class=\"math display\" data-math-typeset=\"true\">$$a$$</span></p>",
+      "metadata": {}
+    },
+    {
+      "id": "phase6-display-multiline",
+      "html": "<p><span class=\"math display\" data-math-typeset=\"true\">$$\nx=y\n1 + 1 = 2\n$$</span></p>",
+      "metadata": {}
+    },
+    {
+      "id": "phase6-opaque",
+      "html": "<p><span class=\"math inline\" data-math-typeset=\"true\">\\(**bold**\\)</span> <span class=\"math display\" data-math-typeset=\"true\">$$**bold**$$</span> <span class=\"math inline\" data-math-typeset=\"true\">\\(x `code` &#x26;lt; y\\)</span></p>",
+      "metadata": {}
+    },
+    {
+      "id": "phase6-invalid-start",
+      "html": "<p>text $ text<span class=\"math inline\" data-math-typeset=\"true\">\\(x = y\\)</span>\n$\nx = y$\n$\tx = y$</p>",
+      "metadata": {}
+    },
+    {
+      "id": "phase6-invalid-end",
+      "html": "<p><span class=\"math inline\" data-math-typeset=\"true\">\\(x = y\\)</span> $ x = y$ $x = y $ $x = y$7</p>",
+      "metadata": {}
+    },
+    {
+      "id": "phase6-currency",
+      "html": "<p>There are $3 and $4 bread.</p>",
+      "metadata": {}
+    },
+    {
+      "id": "phase6-triple-dollar",
+      "html": "<p>text$$$unmatch$$$text</p>",
+      "metadata": {}
+    },
+    {
+      "id": "phase6-triple-opening",
+      "html": "<p>$$<span class=\"math inline\" data-math-typeset=\"true\">\\(a\\)</span></p>",
+      "metadata": {}
+    },
+    {
+      "id": "phase6-empty",
+      "html": "<p>$$$$</p>\n<p><span class=\"math display\" data-math-typeset=\"true\">$$ $$</span></p>",
+      "metadata": {}
+    },
+    {
+      "id": "phase6-blank-paragraph",
+      "html": "<p>$x = y</p>\n<p>1 + 1 = 2$\n$$\nx = y</p>\n<p>1 + 1 = 2\n$$</p>",
+      "metadata": {}
+    },
+    {
+      "id": "phase6-escaped-html",
+      "html": "<p><span class=\"math inline\" data-math-typeset=\"true\">\\(x &#x3C;b>y&#x3C;/b> &#x26; z \"quoted\"\\)</span></p>",
+      "metadata": {}
+    },
+    {
+      "id": "phase6-escaped-delimiter",
+      "html": "<p>$x$ <span class=\"math inline\" data-math-typeset=\"true\">\\(a\\\\\\)</span></p>",
+      "metadata": {}
+    },
+    {
+      "id": "phase6-unicode",
+      "html": "<p><span class=\"math inline\" data-math-typeset=\"true\">\\(数式\\)</span> <span class=\"math inline\" data-math-typeset=\"true\">\\(x\\)</span>５</p>",
+      "metadata": {}
+    },
+    {
+      "id": "phase6-next-invalid-close",
+      "html": "<p><span class=\"math inline\" data-math-typeset=\"true\">\\(x$5 $y\\)</span></p>",
+      "metadata": {}
+    },
+    {
+      "id": "phase6-link-labels",
+      "html": "<p><a href=\"url\">x $y$</a> <a href=\"/ref\"><strong>$z$</strong></a> [x $a$]</p>",
+      "metadata": {}
+    },
+    {
+      "id": "phase6-image-literal",
+      "html": "<figure><img src=\"img.png\" alt=\"caption $x$ $$y$$\"><figcaption aria-hidden=\"true\">caption $x$ $$y$$</figcaption></figure>",
+      "metadata": {}
+    },
+    {
+      "id": "phase6-image-caption",
+      "html": "<figure><img src=\"img.png\" alt=\"caption \\(x\\) $$y$$\"><figcaption aria-hidden=\"true\">caption <span class=\"math inline\" data-math-typeset=\"true\">\\(x\\)</span> <span class=\"math display\" data-math-typeset=\"true\">$$y$$</span></figcaption></figure>",
+      "metadata": {}
+    },
+    {
+      "id": "phase6-image-caption-off",
+      "html": "<figure><img src=\"img.png\" alt=\"caption $x$\"><figcaption aria-hidden=\"true\"><strong>caption</strong> $x$</figcaption></figure>",
+      "metadata": {}
+    },
+    {
+      "id": "phase6-table",
+      "html": "\n\n\n\n\n\n\n\n\n\n\n\n\n<table><thead><tr><th>a</th><th>b</th></tr></thead><tbody><tr><td><span class=\"math inline\" data-math-typeset=\"true\">\\(x\\)</span></td><td><span class=\"math display\" data-math-typeset=\"true\">$$y$$</span></td></tr></tbody></table>",
+      "metadata": {}
+    },
+    {
+      "id": "phase6-quote-list",
+      "html": "<blockquote>\n<p><span class=\"math inline\" data-math-typeset=\"true\">\\(x\ny\\)</span></p>\n</blockquote>\n<ul>\n<li><span class=\"math display\" data-math-typeset=\"true\">$$x\ny$$</span></li>\n</ul>",
+      "metadata": {}
+    },
+    {
+      "id": "phase6-continuation-indent",
+      "html": "<p><span class=\"math inline\" data-math-typeset=\"true\">\\(x\n  y\\)</span></p>\n<p><span class=\"math display\" data-math-typeset=\"true\">$$\n    z\n$$</span></p>",
+      "metadata": {}
+    },
+    {
+      "id": "phase6-heading",
+      "html": "<!doctype html>\n<html>\n<head>\n<meta charset=\"utf-8\">\n<title>Math $x+y$ $$z$$</title>\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<script async src=\"https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.9/MathJax.js?config=TeX-MML-AM_CHTML\"></script>\n</head>\n<body>\n<section class=\"level1\"><h1 id=\"math--\">Math <span class=\"math inline\" data-math-typeset=\"true\">\\(x+y\\)</span> <span class=\"math display\" data-math-typeset=\"true\">$$z$$</span></h1><section class=\"level2\"><h2 id=\"\"><span class=\"math inline\" data-math-typeset=\"true\">\\(x\\)</span></h2></section></section>\n</body>\n</html>\n",
+      "metadata": {
+        "title": "Math $x+y$ $$z$$"
+      }
+    },
+    {
+      "id": "phase6-heading-disabled",
+      "html": "<!doctype html>\n<html>\n<head>\n<meta charset=\"utf-8\">\n<title>Math $x+y$ $$z$$</title>\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n</head>\n<body>\n<section class=\"level1\"><h1 id=\"math-xy-z\">Math $x+y$ $$z$$</h1></section>\n</body>\n</html>\n",
+      "metadata": {
+        "title": "Math $x+y$ $$z$$"
+      }
+    },
+    {
+      "id": "phase6-disabled-markdown",
+      "html": "<p>$<strong>bold</strong>$ $$<em>em</em>$$</p>",
+      "metadata": {}
+    },
+    {
+      "id": "phase6-yaml-disabled",
+      "html": "<p>$<strong>bold</strong>$ $$x$$</p>",
+      "metadata": {
+        "vfm": {
+          "toc": false,
+          "assignIdToFigcaption": false,
+          "math": false
+        }
+      }
+    },
+    {
+      "id": "phase6-yaml-enabled",
+      "html": "<p><span class=\"math inline\" data-math-typeset=\"true\">\\(x\\)</span></p>",
+      "metadata": {
+        "vfm": {
+          "toc": false,
+          "assignIdToFigcaption": false,
+          "math": true
+        }
+      }
+    },
+    {
+      "id": "phase6-yaml-invalid",
+      "html": "<p>$x$</p>",
+      "metadata": {
+        "vfm": {
+          "toc": false,
+          "assignIdToFigcaption": false
+        }
+      }
+    },
+    {
+      "id": "phase6-hard-breaks",
+      "html": "<p><span class=\"math inline\" data-math-typeset=\"true\">\\(a\nb\\)</span><br>\nnext</p>",
+      "metadata": {}
+    },
+    {
+      "id": "phase6-full-no-script",
+      "html": "<!doctype html>\n<html>\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<script async src=\"https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.9/MathJax.js?config=TeX-MML-AM_CHTML\"></script>\n</head>\n<body>\n<p><span class=\"math inline\" data-math-typeset=\"true\">\\(x=y\\)</span></p>\n<p><span class=\"math display\" data-math-typeset=\"true\">$$a$$</span></p>\n</body>\n</html>\n",
+      "metadata": {}
+    },
+    {
+      "id": "phase6-footnote",
+      "html": "<p>body<a id=\"fnref1\" href=\"#fn1\" class=\"footnote-ref\" role=\"doc-noteref\"><sup>1</sup></a> and <a id=\"fnref2\" href=\"#fn2\" class=\"footnote-ref\" role=\"doc-noteref\"><sup>2</sup></a></p>\n<section class=\"footnotes\" role=\"doc-endnotes\">\n<hr>\n<ol>\n<li id=\"fn1\" role=\"doc-endnote\"><span class=\"math display\" data-math-typeset=\"true\">$$y$$</span><a href=\"#fnref1\" class=\"footnote-back\" role=\"doc-backlink\">↩</a></li>\n<li id=\"fn2\" role=\"doc-endnote\">note <span class=\"math inline\" data-math-typeset=\"true\">\\(x\\)</span><a href=\"#fnref2\" class=\"footnote-back\" role=\"doc-backlink\">↩</a></li>\n</ol>\n</section>",
+      "metadata": {}
+    },
+    {
+      "id": "phase6-raw-html",
+      "html": "<div>$$x=y$$</div>",
+      "metadata": {}
+    },
+    {
+      "id": "phase6-raw-mathml",
+      "html": "<!doctype html>\n<html>\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<script async src=\"https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.9/MathJax.js?config=TeX-MML-AM_CHTML\"></script>\n</head>\n<body>\n<ul>\n<li>MathML: <math><mi>x</mi><mo>=</mo><mi>y</mi></math>.</li>\n</ul>\n</body>\n</html>\n",
+      "metadata": {}
+    },
+    {
+      "id": "phase6-block",
+      "html": "<div></div>",
+      "metadata": {}
+    },
+    {
+      "id": "phase6-adjacent",
+      "html": "<div></div>\n<div></div>\n<div></div>",
+      "metadata": {}
+    },
+    {
+      "id": "phase6-arguments",
+      "html": "<div></div>",
+      "metadata": {}
+    },
+    {
+      "id": "phase6-unknown-only",
+      "html": "",
+      "metadata": {}
+    },
+    {
+      "id": "phase6-unknown-case",
+      "html": "<div></div>",
+      "metadata": {}
+    },
+    {
+      "id": "phase6-inside-paragraph",
+      "html": "<p>text [[toc]]\n[[toc]]\nnext</p>",
+      "metadata": {}
+    },
+    {
+      "id": "phase6-unclosed",
+      "html": "<p>[[toc</p>\n<p>Text</p>",
+      "metadata": {}
+    },
+    {
+      "id": "phase6-toc-empty",
+      "html": "<p>[[]]</p>\n<p>[[ ]]</p>",
+      "metadata": {}
+    },
+    {
+      "id": "phase6-setext",
+      "html": "<section class=\"level2\"><h2 id=\"toc\">[[toc]]</h2></section>\n<section class=\"level1\"><h1 id=\"toc-1\">[[toc]]</h1></section>",
+      "metadata": {
+        "title": "[toc]"
+      }
+    },
+    {
+      "id": "phase6-containers",
+      "html": "<blockquote>\n<div></div>\n</blockquote>\n<ul>\n<li>\n<div></div>\n</li>\n<li></li>\n</ul>",
+      "metadata": {}
+    },
+    {
+      "id": "phase6-multiline",
+      "html": "<div></div>\n<p>After</p>",
+      "metadata": {}
+    },
+    {
+      "id": "phase6-multiline-quote",
+      "html": "<blockquote>\n<div></div>\n</blockquote>\n<p>After</p>",
+      "metadata": {}
+    },
+    {
+      "id": "phase6-same-line-tail",
+      "html": "<div></div>\n<section class=\"level1\"><h1 id=\"title\">Title</h1><p>text</p></section>",
+      "metadata": {}
+    },
+    {
+      "id": "phase6-code",
+      "html": "<p><code>[[toc]]</code></p>\n<pre class=\"language-text\"><code class=\"language-text\">[[toc]]</code></pre>\n<pre class=\"language-text\"><code class=\"language-text\">[[toc]]</code></pre>",
+      "metadata": {}
+    },
+    {
+      "id": "phase6-yaml-flag",
+      "html": "<!doctype html>\n<html>\n<head>\n<meta charset=\"utf-8\">\n<title>Title</title>\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n</head>\n<body>\n<section class=\"level1\"><h1 id=\"title\">Title</h1></section>\n</body>\n</html>\n",
+      "metadata": {
+        "vfm": {
+          "toc": true,
+          "assignIdToFigcaption": false
+        },
+        "title": "Title"
+      }
+    },
+    {
+      "id": "phase6-yaml-false",
+      "html": "<!doctype html>\n<html>\n<head>\n<meta charset=\"utf-8\">\n<title>Title</title>\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n</head>\n<body>\n<div></div>\n<section class=\"level1\"><h1 id=\"title\">Title</h1></section>\n</body>\n</html>\n",
+      "metadata": {
+        "vfm": {
+          "toc": false,
+          "assignIdToFigcaption": false
+        },
+        "title": "Title"
+      }
+    },
+    {
+      "id": "phase7-blank",
+      "html": "<div>\n<p><strong>Markdown inside HTML</strong></p>\n</div>",
+      "metadata": {}
+    },
+    {
+      "id": "phase7-literal",
+      "html": "<div>\n**Markdown inside HTML**\n</div>",
+      "metadata": {}
+    },
+    {
+      "id": "phase7-section",
+      "html": "<div class=\"custom\">\n<section class=\"level1\"><h1 id=\"heading\">Heading</h1></section></div><p>After</p>",
+      "metadata": {
+        "title": "Heading"
+      }
+    },
+    {
+      "id": "phase7-mixed",
+      "html": "<div>\n<section class=\"level1\"><h1 id=\"hi\">Hi</h1></section></div><p>Next</p>",
+      "metadata": {
+        "title": "Hi"
+      }
+    },
+    {
+      "id": "phase7-comment",
+      "html": "<div>\n<section class=\"level1\"><h1 id=\"hi\">Hi</h1><!-- <div> --></section></div>",
+      "metadata": {
+        "title": "Hi"
+      }
+    },
+    {
+      "id": "phase7-attribute",
+      "html": "<div title=\"x > y\">\n<section class=\"level1\"><h1 id=\"hi\">Hi</h1></section></div>",
+      "metadata": {
+        "title": "Hi"
+      }
+    },
+    {
+      "id": "phase7-nested",
+      "html": "<div>\n<section class=\"level1\"><h1 id=\"hi\">Hi</h1><div><section class=\"level2\"><h2 id=\"nested\">Nested</h2></section></div><p>Text</p></section></div>",
+      "metadata": {
+        "title": "Hi"
+      }
+    },
+    {
+      "id": "phase7-script",
+      "html": "<div>\n<section class=\"level1\"><h1 id=\"hi\">Hi</h1><script>const s = \"<div>\";</script></section></div>",
+      "metadata": {
+        "title": "Hi"
+      }
+    },
+    {
+      "id": "phase7-pre",
+      "html": "<pre class=\"sample\">\n*x*\n</pre>\n<p><strong>after</strong></p>",
+      "metadata": {}
+    },
+    {
+      "id": "phase7-hgroup",
+      "html": "<p>text</p>\n<hgroup>**literal**</hgroup>",
+      "metadata": {}
+    },
+    {
+      "id": "phase7-meta",
+      "html": "<p>text</p>\n<meta name=\"author\" content=\"a\">\n**literal**",
+      "metadata": {}
+    },
+    {
+      "id": "phase7-source",
+      "html": "<p>text</p>\n<source src=\"a\">\n**literal**",
+      "metadata": {}
+    },
+    {
+      "id": "phase7-search",
+      "html": "<p><search><em>term</em></search></p>",
+      "metadata": {}
+    },
+    {
+      "id": "phase7-quote",
+      "html": "<blockquote>\n<div>\n<p><em>text</em></p>\n</div>\n</blockquote>",
+      "metadata": {}
+    },
+    {
+      "id": "phase7-list",
+      "html": "<ul>\n<li>\n<div>\n<p><strong>text</strong></p>\n</div>\n</li>\n</ul>",
+      "metadata": {}
+    },
+    {
+      "id": "phase7-inline",
+      "html": "<p>a <span title=\"x\"><strong>b</strong></span> c</p>",
+      "metadata": {}
+    },
+    {
+      "id": "phase7-fenced",
+      "html": "<pre class=\"language-text\"><code class=\"language-text\">&#x3C;div>\n\n# Heading\n&#x3C;/div></code></pre>",
+      "metadata": {}
+    },
+    {
+      "id": "phase7-ruby",
+      "html": "<div>\n<p><ruby>東京<rt>とうきょう</rt></ruby></p>\n</div>",
+      "metadata": {}
+    }
+  ]
+}

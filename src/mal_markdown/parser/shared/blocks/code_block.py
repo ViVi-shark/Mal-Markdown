@@ -5,7 +5,8 @@ from dataclasses import dataclass, field
 
 from ..common.escapes import decode_escapes_and_entities
 from ...context import ParseContext
-from ...spec import MarkdownSpec
+from ...vfm.code import parse_code_info
+from ...spec import features_for
 from ....nodes import CodeBlock, MathBlock, SourceSpan
 from ...source import LineScanner
 from .base import Continuation
@@ -20,10 +21,13 @@ class FencedFrame(Frame):
     length: int = 0
     indent: int = 0
     info: str | None = None
+    attributes: dict[str, str] = field(default_factory=dict)
+    language: str | None = None
+    caption: str | None = None
 
 
 def _is_math(frame: FencedFrame, context: ParseContext) -> bool:
-    return context.spec == MarkdownSpec.GFM_ON_GITHUB and frame.info == 'math'
+    return features_for(context.spec).github_math and frame.info == 'math'
 
 
 def fence_match(line: LineScanner) -> re.Match[str] | None:
@@ -42,10 +46,15 @@ class FencedCodeRule:
         if match is None:
             return False
         info = match[2].strip(" \t")
+        parsed = parse_code_info(info) if features_for(context.spec).vfm_rules else None
         frame = FencedFrame(
             line.line.start, line.line.start, marker=match[1][0],
             length=len(match[1]), indent=line.indent,
-            info=decode_escapes_and_entities(info) if info else None,
+            info=(parsed.info or None) if parsed is not None else (
+                decode_escapes_and_entities(info) if info else None),
+            attributes=parsed.attributes if parsed is not None else {},
+            language=parsed.language if parsed is not None else None,
+            caption=parsed.caption if parsed is not None else None,
         )
         if (syntax := context._syntax) is not None:
             start = syntax.content_start(line)
@@ -53,7 +62,20 @@ class FencedCodeRule:
             syntax.marker(kind, start, start + frame.length)
             if info:
                 end = start + len(line.content.rstrip(' \t'))
-                syntax.content('code.info', end - len(info), end)
+                begin = end - len(info)
+                if parsed is not None and parsed.attribute_range is not None:
+                    a, b = parsed.attribute_range
+                    syntax.content('code.info', begin, begin + a)
+                    syntax.marker('attribute', begin + a, begin + b)
+                    syntax.content('code.info', begin + b, end)
+                else:
+                    syntax.content('code.info', begin, end)
+                if parsed is not None:
+                    if parsed.language_range is not None:
+                        a, b = parsed.language_range
+                        syntax.content('code.language', begin + a, begin + b)
+                    for a, b in parsed.caption_ranges:
+                        syntax.content('code.caption', begin + a, begin + b)
         state.begin(self, frame, context)
         state.consume()
         return True
@@ -84,6 +106,7 @@ class FencedCodeRule:
             return
         state.blocks.append(CodeBlock(
             text="".join(frame.lines), info=frame.info, source=frame.span,
+            attributes=frame.attributes, language=frame.language, caption=frame.caption,
         ))
 
 

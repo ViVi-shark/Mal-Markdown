@@ -1,0 +1,72 @@
+{
+  "type": "root",
+  "contents": [
+    {
+      "type": "section",
+      "heading_attributes": {
+        "id": "x"
+      },
+      "level": 1,
+      "heading": [
+        {
+          "type": "text",
+          "text": "A"
+        }
+      ],
+      "contents": [
+        {
+          "type": "paragraph",
+          "contents": [
+            {
+              "type": "ruby",
+              "reading": "じ",
+              "contents": [
+                {
+                  "type": "strong_emphasis",
+                  "contents": [
+                    {
+                      "type": "text",
+                      "text": "字"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "attributes": {
+            "id": "b"
+          },
+          "standalone": true,
+          "level": 2,
+          "contents": [
+            {
+              "type": "text",
+              "text": "B"
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "contents": [
+            {
+              "type": "link",
+              "attributes": {
+                "class": "b"
+              },
+              "destination": "/x",
+              "contents": [
+                {
+                  "type": "text",
+                  "text": "a"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

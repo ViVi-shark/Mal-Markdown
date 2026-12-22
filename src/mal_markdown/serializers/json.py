@@ -6,10 +6,12 @@ from collections.abc import Iterator, Mapping
 
 from ..nodes.front_matter import YamlValue
 from ..nodes import (
-    Alert, Emoji, FootnoteDefinition, FootnoteReference, InlineMath, MathBlock,
+    Alert, Emoji, FootnoteDefinition, FootnoteDefinitionPosition, FootnoteReference,
+    DisplayMath, InlineFootnote, InlineMath, MathBlock, Ruby, Shortcode,
     BlockQuote, CodeBlock, CodeSpan, Document, Emphasis, HardBreak, Heading, LinkDefinition,
     HtmlBlock, HtmlInline, Image, Link, ListBlock, ListItem, Node, Paragraph, Section,
     SoftBreak, Strikethrough, StrongEmphasis, Table, TableCell, TableRow, Text, ThematicBreak,
+    VfmYamlFrontMatter,
 )
 
 JsonValue: TypeAlias = 'str | int | float | bool | None | list[JsonValue] | dict[str, JsonValue]'
@@ -58,6 +60,8 @@ class JsonSerializer:
                                   'data': _metadata(metadata.data)}
             if metadata.line is not None:
                 fields['line'] = metadata.line
+            if isinstance(metadata, VfmYamlFrontMatter):
+                fields['non_finite'] = dict(metadata.non_finite)
             root['front_matter'] = fields
         stack: list[tuple[Iterator[Node], list[JsonValue]]] = []
         for name, nodes in (('contents', document.contents),
@@ -85,10 +89,14 @@ class JsonSerializer:
             elif isinstance(node, (Heading, ListBlock, Link, Image, Paragraph,
                                    BlockQuote, ListItem, Emphasis, StrongEmphasis,
                                    Strikethrough, Table, TableRow, TableCell,
-                                   Alert, FootnoteDefinition)):
+                                   Alert, FootnoteDefinition, Ruby, InlineFootnote)):
                 nested: list[JsonValue] = []
                 result['contents'] = nested
                 stack.append((iter(node.contents), nested))
+                if isinstance(node, Image) and node.caption_contents is not None:
+                    caption: list[JsonValue] = []
+                    result['caption_contents'] = caption
+                    stack.append((iter(node.caption_contents), caption))
         return root
 
     def to_json(self, document: Document, *, indent: int | None = None) -> str:
@@ -128,12 +136,21 @@ class JsonSerializer:
             HtmlBlock, CodeBlock, Heading, ListBlock, Link, Image, LinkDefinition,
             Paragraph, BlockQuote, ListItem, Emphasis, StrongEmphasis, Section,
             Strikethrough, Table, TableRow, TableCell,
-            Alert, Emoji, FootnoteDefinition, FootnoteReference, InlineMath, MathBlock,
+            Alert, Emoji, FootnoteDefinition, FootnoteDefinitionPosition, FootnoteReference,
+            DisplayMath, InlineFootnote, InlineMath, MathBlock, Ruby, Shortcode,
         ) or node.type is None:
             raise TypeError(f'unsupported AST node: {type(node).__name__}')
         result: JsonObject = {'type': node.type}
         if node.line is not None:
             result['line'] = node.line
+        for name in ('attributes', 'heading_attributes'):
+            if (attributes := getattr(node, name, None)):
+                result[name] = dict(attributes)
+        if isinstance(node, Heading) and node.standalone:
+            result['standalone'] = True
+        if isinstance(node, Ruby):
+            result['reading'] = node.reading
+            return result
         if isinstance(node, LinkDefinition):
             result['label'] = node.label
             result['destination'] = node.destination
@@ -145,19 +162,25 @@ class JsonSerializer:
         if isinstance(node, Emoji):
             result['name'] = node.name
             return result
-        if isinstance(node, (FootnoteReference, FootnoteDefinition)):
+        if isinstance(node, (FootnoteReference, FootnoteDefinition, FootnoteDefinitionPosition)):
             result['label'] = node.label
+            return result
+        if isinstance(node, Shortcode):
+            result['identifier'] = node.identifier
+            result['arguments'] = node.arguments
             return result
         if isinstance(node, Alert):
             result['kind'] = node.kind
             return result
         if isinstance(node, (Text, CodeSpan, HtmlInline, HtmlBlock, CodeBlock,
-                             InlineMath, MathBlock)):
+                             InlineMath, DisplayMath, MathBlock)):
             result['text'] = node.text
             if isinstance(node, (HtmlBlock, HtmlInline)) and node.tagfilter is not None:
                 result['tagfilter'] = node.tagfilter
-            if isinstance(node, CodeBlock) and node.info is not None:
-                result['info'] = node.info
+            if isinstance(node, CodeBlock):
+                for key in ('info', 'language', 'caption'):
+                    if (value := getattr(node, key)) is not None:
+                        result[key] = value
             return result
         if isinstance(node, (Heading, Section)):
             result['level'] = node.level
@@ -174,8 +197,13 @@ class JsonSerializer:
             result['destination'] = node.destination
             if node.title is not None:
                 result['title'] = node.title
+            if isinstance(node, Image):
+                if node.alt_text is not None:
+                    result['alt_text'] = node.alt_text
+                if node.reference:
+                    result['reference'] = True
         if isinstance(node, (Heading, Section, ListBlock, Link, Image, Paragraph,
                              BlockQuote, ListItem, Emphasis, StrongEmphasis,
-                             Strikethrough, Table, TableRow, TableCell)):
+                             Strikethrough, Table, TableRow, TableCell, InlineFootnote)):
             return result
         raise AssertionError('unhandled known AST node')

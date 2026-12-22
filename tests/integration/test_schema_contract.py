@@ -45,7 +45,7 @@ class SchemaContractTests(unittest.TestCase):
         blocks = set(self.defs['block']['properties']['type']['enum'])
         inlines = set(self.defs['inline']['properties']['type']['enum'])
         special = {'list_item', 'table_row', 'table_cell', 'footnote_definition',
-                   'link_definition', 'yaml_front_matter'}
+                   'link_definition', 'github_yaml_front_matter', 'vfm_yaml_front_matter'}
         self.assertFalse(special & (blocks | inlines))
         self.assertFalse(blocks & inlines)
         self.assertEqual(blocks | inlines | special, set(self.defs) - {'block', 'inline'})
@@ -76,4 +76,12 @@ class SchemaContractTests(unittest.TestCase):
                 for child in node.get(field, []):
                     walk(child)
         walk(fixture)
+        walk(json.loads((ROOT / 'tests/fixtures/ast_example_vfm.json').read_text(
+            encoding='utf-8')))
+        walk(json.loads((ROOT / 'tests/fixtures/ast_example_vfm_phase3.json').read_text(
+            encoding='utf-8')))
+        walk(json.loads((ROOT / 'tests/fixtures/ast_example_vfm_phase5.json').read_text(
+            encoding='utf-8')))
+        walk(json.loads((ROOT / 'tests/fixtures/ast_example_vfm_phase6.json').read_text(
+            encoding='utf-8')))
         self.assertEqual(seen, {'root'} | set(self.defs) - {'block', 'inline'})

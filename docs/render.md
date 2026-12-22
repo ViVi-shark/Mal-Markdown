@@ -29,13 +29,15 @@ assert render("前半\n後半", full_document=False) == "<p>前半<wbr>後半</p
 | Python | CLI | 既定値 | 動作 |
 |---|---|---|---|
 | `full_document` | `--full` / `--fragment` | 必須 | 完全 HTML または部分 HTML |
-| `spec` | `--spec` | `"commonmark"` | 出力仕様。`"gfm"`、`"gfm-on-github"` も選択可 |
-| `parse_spec` | `--parse-spec` | `"commonmark"` | Markdown 文字列を解析する仕様。`"gfm"`、`"gfm-on-github"` も選択可 |
+| `spec` | `--spec` | `"commonmark"` | 出力仕様。`"gfm"`、`"gfm-on-github"`、`"vfm"` も選択可 |
+| `parse_spec` | `--parse-spec` | `"commonmark"` | Markdown 文字列を解析する仕様。`"gfm"`、`"gfm-on-github"`、`"vfm"` も選択可 |
 | `title` | `--title` | 自動決定 | 完全 HTML のタイトルを明示指定 |
 | `unsupported` | `--unsupported` | `"warn"` | 未対応のノードに対する処理 |
 | `line_numbers` | `--line-numbers` | `False` | 対応する要素に `data-source-line` を追加 |
 | `allow_raw_html` | `--allow-raw-html` | `False` | 元の Markdown に含まれる生 HTML を有効化 |
-| `math_renderer` | Python のみ | `code_math` | GFM on GitHub の数式を HTML に変換する関数 |
+| `math_renderer` | Python のみ | `code_math` | GFM on GitHub / VFM の数式を HTML に変換する関数 |
+| `vfm_safety_overrides` | Mal-Markdown 固有の安全制限解除フラグ | `None` | [VfmSafetyOverrides](vfm.md#mal-markdown-固有の安全制限の解除)。信頼済み入力限定 |
+| `vfm_options` | VFM 専用フラグ | `None` | [VfmOptions](vfm.md#文書設定) による VFM の出力オプション |
 | `pretty` | `--pretty` | `False` | 改行と2スペース単位のインデントで整形 |
 
 `parse_spec` は文字列を受け取る `render` だけで指定します。解析済みの AST に指定するとエラーです。
@@ -55,6 +57,8 @@ assert html == "".join(renderer.iter_html(doc, full_document=True))
 
 ## 完全 HTML とタイトル
 
+以下は CommonMark・GFM・GFM on GitHub の契約です。[VFM の完全 HTML と設定](vfm.md#文書設定) は独立したタイトル・本文構造・設定の優先順位を使用します。
+
 `full_document=True` では `<!DOCTYPE html>` から始まる HTML 文書を返します。`head` に UTF-8、viewport、`title` を設定し、
 `body` の `article` 内に本文を置きます。次の順にタイトルを決定します。
 
@@ -66,7 +70,7 @@ assert html == "".join(renderer.iter_html(doc, full_document=True))
 タイトルの内容は HTML エスケープします。
 
 `full_document=False` では `article`、`body`、`html` を付けず、本文だけを返します。空文書の結果は空文字列です。
-部分 HTML でタイトルを指定するとエラーになります。`full_document` の省略や真偽値以外の指定は `TypeError` です。
+これら3仕様の部分 HTML でタイトルを指定するとエラーになります。`full_document` の省略や真偽値以外の指定は `TypeError` です。
 
 ## 出力仕様の選択
 
@@ -75,8 +79,9 @@ assert html == "".join(renderer.iter_html(doc, full_document=True))
 | `"commonmark"` | 基本のブロック、インライン、文書セクション |
 | `"gfm"` | CommonMark に加え、表、打ち消し線、タスクリスト、拡張自動リンク、HTML タグフィルター |
 | `"gfm-on-github"` | GFM に加え、YAML フロントマター、脚注、注意・補足ブロック、インライン数式、ブロック数式、絵文字 |
+| `"vfm"` | [VFM](vfm.md)（開発中）。表、タスク、打ち消し線、改行、YAML フロントマター・文書設定、ルビ、属性、見出し ID、セクション、画像・コードの図版とキャプション、表の配置設定、pandoc / dpub / gcpm の脚注、数式・目次プレースホルダー。 |
 
-出力仕様には `RenderSpec.COMMONMARK`、`RenderSpec.GFM`、`RenderSpec.GFM_ON_GITHUB` も使えます。
+出力仕様には `RenderSpec.COMMONMARK`、`RenderSpec.GFM`、`RenderSpec.GFM_ON_GITHUB`、`RenderSpec.VFM` も使えます。
 入力仕様は出力仕様から自動選択しません。Markdown を渡すときは `parse_spec` と `spec` を個別に選びます。
 既存の AST を渡すときは `spec` だけを指定します。
 
@@ -116,11 +121,14 @@ assert body == (
 
 ### 数式レンダラーの差し替え
 
-既定の `code_math` は、`InlineMath` を `code`、`MathBlock` を `pre` 内の `code` に変換します。
+GFM on GitHub の既定の `code_math` は、`InlineMath` を `code`、`MathBlock` を `pre` 内の `code` に変換します。
 数式は HTML エスケープだけを行い、内容を解釈しません。CLI もこの設定を使用します。
+VFM では同じ既定値の場合に公式の source-only span を生成し、外部数式組版は行いません。
+詳細は [VFM の Phase 6](vfm.md#phase-6-数式と目次プレースホルダー) を参照してください。
 
 `render`、`render_html`、`HtmlRenderer` の `math_renderer` に、`MathRenderer` プロトコルに合う関数または呼び出し可能なオブジェクトを渡せます。
-第1引数は区切りを除いた未エスケープの数式文字列です。キーワード引数の `display` はブロック数式なら `True`、インライン数式なら `False` です。
+第1引数は区切りを除いた未エスケープの数式文字列です。キーワード引数の `display` はブロック数式なら `True`、インライン数式なら `False` です。VFM の `DisplayMath`（二重ドル）は
+インラインノードですが `display=True` を渡すため、VFM に対しては段落内に配置できる HTML を返してください。
 `line` は行番号出力を有効にして AST に位置がある場合のみ1始まりの開始行となり、それ以外では `None` です。
 
 ```python

@@ -18,6 +18,8 @@ class Capabilities:
         Text, CodeSpan, CodeBlock, HardBreak, SoftBreak, ThematicBreak, HtmlBlock, HtmlInline,
     )
     tasks: bool = False
+    attributes: bool = False
+    figure_metadata: bool = False
 
     def unsupported_nodes(self, document: Document) -> Iterator[tuple[Node, str]]:
         metadata = document.front_matter
@@ -29,11 +31,25 @@ class Capabilities:
             if node is None:
                 stack.pop()
             elif isinstance(node, Section):
+                if not self.attributes and node.heading_attributes:
+                    yield node, "Section.heading_attributes"
                 stack.append(iter(node.contents))
                 stack.append(iter(node.heading))
             elif isinstance(node, self.containers):
+                if not self.attributes and getattr(node, 'attributes', None):
+                    yield node, type(node).__name__ + '.attributes'
+                if not self.figure_metadata and isinstance(node, Image) and (
+                        node.alt_text is not None or node.reference
+                        or node.caption_contents is not None):
+                    yield node, 'Image VFM description'
                 if not self.tasks and isinstance(node, ListItem) and node.checked is not None:
                     yield node, 'ListItem.checked'
                 stack.append(iter(getattr(node, 'contents')))
+            elif not self.figure_metadata and isinstance(node, CodeBlock) and node.caption:
+                yield node, "CodeBlock.caption"
+                if not self.attributes and node.attributes:
+                    yield node, "CodeBlock.attributes"
+            elif not self.attributes and getattr(node, "attributes", None):
+                yield node, type(node).__name__ + ".attributes"
             elif not isinstance(node, self.leaves):
                 yield node, type(node).__name__

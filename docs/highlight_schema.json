@@ -6,7 +6,7 @@
   "required": ["version", "spec", "offset_unit", "spans"],
   "properties": {
     "version": {"const": 1},
-    "spec": {"enum": ["commonmark", "gfm", "gfm-on-github"]},
+    "spec": {"enum": ["commonmark", "gfm", "gfm-on-github", "vfm"]},
     "offset_unit": {"const": "codepoint"},
     "spans": {
       "description": "Sorted disjoint half-open ranges in the original input, with start < end.",
