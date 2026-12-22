@@ -65,9 +65,15 @@ class CommonMarkOutput:
         for block in document.contents:
             yield block, depth
 
+    def list_attributes(self, node: ListBlock) -> str:
+        return ''
+
+    def item_attributes(self, item: ListItem) -> str:
+        return ''
+
     def item(self, item: ListItem, tight: bool, depth: int) -> Parts:
         pad = self.indent(depth)
-        yield f'{pad}<li{self.location(item)}>'
+        yield f'{pad}<li{self.item_attributes(item)}{self.location(item)}>'
         simple = tight and len(item.contents) == 1 and isinstance(item.contents[0], Paragraph)
         multiline = bool(item.contents) and not simple and self.pretty
         if multiline:
@@ -128,7 +134,7 @@ class CommonMarkOutput:
         elif isinstance(node, ListBlock):
             tag = 'ol' if node.ordered else 'ul'
             start = f' start="{node.start}"' if node.ordered and node.start != 1 else ''
-            yield f'{pad}<{tag}{start}{attr}>{self.nl}'
+            yield f'{pad}<{tag}{start}{self.list_attributes(node)}{attr}>{self.nl}'
             for item in node.contents:
                 yield from self.item(item, node.tight, depth + 1)
             yield f'{pad}</{tag}>{self.nl}'

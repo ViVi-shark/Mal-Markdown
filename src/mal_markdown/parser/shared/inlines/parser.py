@@ -1,7 +1,7 @@
 """Shared phase 2 dispatcher and specification-specific inline rules."""
 from ...gfm_on_github.emoji import EmojiRule
 from ...gfm_on_github.inlines import FootnoteRule, InlineMathRule
-from ...spec import MarkdownSpec, uses_gfm, normalize_spec
+from ...spec import MarkdownSpec, features_for, normalize_spec
 from ..._syntax import FragmentKey
 from ...context import ParseContext, check_line_numbers, resolve_context
 from ....nodes.base import require_string
@@ -29,20 +29,38 @@ class InlineParser:
     def __init__(self, *, spec: str | None = None, line_numbers: bool | None = None) -> None:
         self.line_numbers = None if line_numbers is None else check_line_numbers(line_numbers)
         self.spec = None if spec is None else normalize_spec(spec)
-        self._rules: tuple[InlineRule[InlineState], ...] = (
+        self._rules = self._rules_for(MarkdownSpec.COMMONMARK)
+        self._profile_rules: dict[str, tuple[InlineRule[InlineState], ...]] = {
+            mode: self._rules_for(mode) for mode in MarkdownSpec
+            if mode != MarkdownSpec.COMMONMARK
+        }
+
+    @staticmethod
+    def _rules_for(spec: str) -> tuple[InlineRule[InlineState], ...]:
+        features = features_for(spec)
+        rules: list[InlineRule[InlineState]] = []
+        stops = ''
+        if features.github_math:
+            rules.append(InlineMathRule())
+            stops += '$'
+        if features.github_footnotes:
+            rules.append(FootnoteRule())
+        if features.github_emoji:
+            rules.append(EmojiRule())
+            stops += ':'
+        if features.extended_autolinks:
+            rules.append(ExtendedAutolinkRule())
+        if features.strikethrough:
+            rules.append(StrikethroughRule())
+        rules.extend((
             LineBreakRule(), EscapeRule(), EntityRule(), CodeSpanRule(),
-            AutolinkRule(), HtmlInlineRule(), EmphasisRule(), BracketRule(), TextRule(),
-        )
-
-        self._gfm_rules: tuple[InlineRule[InlineState], ...] = (
-            ExtendedAutolinkRule(), StrikethroughRule(), *self._rules[:-1],
-            TextRule(plain_pattern()),
-        )
-
-        self._github_rules: tuple[InlineRule[InlineState], ...] = (
-            InlineMathRule(), FootnoteRule(), EmojiRule(),
-            *self._gfm_rules[:-1], TextRule(plain_pattern('$:')),
-        )
+            AutolinkRule(), HtmlInlineRule(), EmphasisRule(), BracketRule(),
+        ))
+        if features.extended_autolinks or features.strikethrough or stops:
+            rules.append(TextRule(plain_pattern(stops)))
+        else:
+            rules.append(TextRule())
+        return tuple(rules)
 
     def parse(
         self, source: str, *, context: ParseContext | None = None, spec: str | None = None,
@@ -76,9 +94,7 @@ class InlineParser:
                 state.syntax = fragments.pop(key)
             else:
                 state.syntax = fragments.pop(key, None)
-        rules = self._gfm_rules if uses_gfm(context.spec) else self._rules
-        if context.spec == MarkdownSpec.GFM_ON_GITHUB:
-            rules = self._github_rules
+        rules = self._profile_rules.get(context.spec, self._rules)
         try:
             while not state.scanner.done:
                 for rule in rules:

@@ -5,7 +5,7 @@ from dataclasses import dataclass
 
 from ..common.html_tags import COMPLETE_TAG_LINE
 from ...context import ParseContext
-from ...spec import MarkdownSpec, uses_gfm
+from ...spec import MarkdownSpec, features_for
 from ...commonmark import policy as commonmark
 from ...gfm import policy as gfm
 from ...gfm.html import needs_filter
@@ -44,14 +44,14 @@ def html_block_type(content: str, spec: str = MarkdownSpec.COMMONMARK) -> int | 
     """Classify a line after indentation; ordering is normative."""
     if not content.startswith("<"):
         return None
-    start, _, block, excluded = _PATTERNS[uses_gfm(spec)]
+    start, _, block, excluded = _PATTERNS[features_for(spec).legacy_gfm]
     if start.match(content):
         return 1
     if content.startswith("<!--"):
         return 2
     if content.startswith("<?"):
         return 3
-    policy = gfm if uses_gfm(spec) else commonmark
+    policy = gfm if features_for(spec).legacy_gfm else commonmark
     if policy.BLOCK_DECLARATION.match(content):
         return 4
     if content.startswith("<![CDATA["):
@@ -65,7 +65,7 @@ def html_block_type(content: str, spec: str = MarkdownSpec.COMMONMARK) -> int | 
 
 def ends_on_line(kind: int, text: str, spec: str = MarkdownSpec.COMMONMARK) -> bool:
     if kind == 1:
-        return _PATTERNS[uses_gfm(spec)][1].search(text) is not None
+        return _PATTERNS[features_for(spec).legacy_gfm][1].search(text) is not None
     delimiter = {2: "-->", 3: "?>", 4: ">", 5: "]]>"}.get(kind)
     return delimiter is not None and delimiter in text
 
@@ -106,5 +106,5 @@ class HtmlBlockRule:
 
     def finalize(self, state: BlockState, frame: Frame, context: ParseContext) -> None:
         text = "".join(frame.lines)
-        flag = needs_filter(text) if uses_gfm(context.spec) else None
+        flag = needs_filter(text) if features_for(context.spec).tagfilter else None
         state.blocks.append(HtmlBlock(text=text, source=frame.span, tagfilter=flag))

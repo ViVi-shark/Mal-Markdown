@@ -8,6 +8,7 @@ from ..nodes import Document, Node
 from ..nodes.base import require_optional_string
 from .commonmark import CommonMarkOutput
 from .gfm import GfmOutput
+from .vfm import VfmOutput
 from .gfm_on_github import GitHubOutput, MathRenderer, code_math
 
 
@@ -15,12 +16,14 @@ class RenderSpec(StrEnum):
     COMMONMARK = 'commonmark'
     GFM = 'gfm'
     GFM_ON_GITHUB = 'gfm-on-github'
+    VFM = 'vfm'
 
 
 _OUTPUTS: dict[str, type[CommonMarkOutput]] = {
     RenderSpec.COMMONMARK: CommonMarkOutput,
     RenderSpec.GFM: GfmOutput,
     RenderSpec.GFM_ON_GITHUB: GitHubOutput,
+    RenderSpec.VFM: VfmOutput,
 }
 
 

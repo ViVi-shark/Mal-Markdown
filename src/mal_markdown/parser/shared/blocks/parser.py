@@ -7,7 +7,7 @@ from ...gfm_on_github.footnotes import definition
 from ...gfm_on_github.front_matter import front_matter
 from ...gfm_on_github.math import display_math
 from ..common.references import normalize_label
-from ...spec import MarkdownSpec, uses_gfm, normalize_spec
+from ...spec import features_for, normalize_spec
 from ...context import ParseContext, check_line_numbers, resolve_context
 from ...source import LineScanner, SourceLine, SourceReader
 from ...gfm.tables import TableRule
@@ -55,10 +55,11 @@ class _BlockSession:
         self.stack = [ContainerFrame('root', 0, 0)]
         self.state = BlockState()
         self.paragraph = ParagraphRule()
-        self.github = context.spec == MarkdownSpec.GFM_ON_GITHUB
+        features = features_for(context.spec)
+        self.features = features
         self.lines: Iterator[SourceLine] = iter(())
-        self.gfm = uses_gfm(context.spec)
-        self.table = TableRule() if self.gfm else None
+        self.tasks = features.tasks
+        self.table = TableRule() if features.tables else None
         self.rules: tuple[BlockRule[BlockState, Frame], ...] = (
             AtxHeadingRule(), FencedCodeRule(), HtmlBlockRule(),
             ThematicBreakRule(), IndentedCodeRule(),
@@ -72,7 +73,7 @@ class _BlockSession:
 
     def _bind(self) -> None:
         self.state.blocks = self.parent.children
-        self.state.task_item = self.parent if self.gfm and self.parent.kind == 'item' else None
+        self.state.task_item = self.parent if self.tasks and self.parent.kind == 'item' else None
 
     def _start_leaf(self) -> None:
         self.parent.start_child()
@@ -101,7 +102,8 @@ class _BlockSession:
             reader = SourceReader(source)
             self.context.index_source(reader.text)
             first_link = len(self.context.link_definitions)
-            metadata = front_matter(reader.text, self.context) if self.github else None
+            metadata = (front_matter(reader.text, self.context)
+                        if self.features.github_front_matter else None)
             self.lines = iter(reader)
             if metadata is not None:
                 self.lines = islice(self.lines, metadata.text.count('\n') + 2, None)
@@ -162,7 +164,8 @@ class _BlockSession:
             return True
         if line.indent >= 4:
             return False
-        if self.github and (definition(line) or line.content.startswith('$$')):
+        if ((self.features.github_footnotes and definition(line))
+                or (self.features.github_math and line.content.startswith('$$'))):
             return True
         text = line.content
         marker = list_marker(line)
@@ -275,9 +278,9 @@ class _BlockSession:
             if (self.table is not None and self.state.rule is self.paragraph
                     and self.table.try_start(self.state, self.context)):
                 return
-            if self.github:
-                if line.first == '$' and self._math(line):
-                    return
+            if self.features.github_math and line.first == '$' and self._math(line):
+                return
+            if self.features.github_footnotes:
                 note = definition(line)
                 if note and self.parent.kind != 'footnote':
                     if (syntax := self.context._syntax) is not None:
@@ -301,7 +304,8 @@ class _BlockSession:
                 if (syntax := self.context._syntax) is not None:
                     start = syntax.content_start(line)
                     syntax.marker('quote', start, start + 1)
-                kind = alert_kind(quote) if self.github and self.parent.kind == 'root' else None
+                kind = (alert_kind(quote)
+                        if self.features.github_alerts and self.parent.kind == 'root' else None)
                 self._push(ContainerFrame('quote', physical.start, physical.end, alert=kind))
                 if kind is not None:
                     if syntax is not None:

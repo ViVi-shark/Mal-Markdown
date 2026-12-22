@@ -24,7 +24,7 @@ SAMPLE = '# ~~Title~~\n\n- [X] done\n- [ ] open\n\nA | B\n:-|--:\nwww.a.com | ~b
 
 class SpecTests(unittest.TestCase):
     def test_defaults_and_case(self):
-        self.assertEqual(set(MarkdownSpec), {'commonmark', 'gfm', 'gfm-on-github'})
+        self.assertEqual(set(MarkdownSpec), {'commonmark', 'gfm', 'gfm-on-github', 'vfm'})
         for fn in (parse, parse_ast, parse_json, parse_blocks, parse_inlines):
             self.assertEqual(fn(SAMPLE), fn(SAMPLE, spec='CommonMark'))
             self.assertEqual(fn(SAMPLE, spec=MarkdownSpec.GFM), fn(SAMPLE, spec='GFM'))
@@ -60,14 +60,14 @@ class SpecTests(unittest.TestCase):
 
     def test_no_mode_leak_across_threads(self):
         parser = MarkdownParser()
-        modes = ['gfm', 'commonmark'] * 40
+        modes = ['gfm', 'commonmark', 'vfm', 'gfm-on-github'] * 20
         expected = {mode: parse_ast(SAMPLE, spec=mode) for mode in modes}
         with ThreadPoolExecutor(max_workers=4) as pool:
             result = list(pool.map(lambda mode: parser.parse(SAMPLE, spec=mode), modes))
         self.assertEqual(result, [expected[m] for m in modes])
 
     def test_cli_and_streaming(self):
-        for mode in ('GFM', 'commonmark'):
+        for mode in ('GFM', 'commonmark', 'VFM'):
             expected = parse_json(SAMPLE, indent=2, spec=mode)
             result = invoke('--pretty', '--spec', mode, data=SAMPLE.encode())
             self.assertEqual(result.returncode, 0, result.stderr)

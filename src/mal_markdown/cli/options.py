@@ -14,9 +14,16 @@ def add_io(subparser: argparse.ArgumentParser, output: str) -> None:
 
 
 def add_spec(subparser: argparse.ArgumentParser, flag: str, *, output: bool = False) -> None:
+    choices: tuple[str, ...]
+    if output:
+        from ..renderers import RenderSpec
+        choices = tuple(RenderSpec)
+    else:
+        from ..parser.spec import MarkdownSpec
+        choices = tuple(MarkdownSpec)
     purpose = 'HTML renderer' if output else 'Markdown input'
     subparser.add_argument(
         flag, type=lambda s: s.lower().replace(' ', '-').replace('_', '-'),
-        choices=('commonmark', 'gfm', 'gfm-on-github'), default='commonmark',
+        choices=choices, default='commonmark',
         help=f'{purpose} specification (default: commonmark)',
     )

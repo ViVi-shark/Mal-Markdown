@@ -1,7 +1,7 @@
 """Compare current Mal-Markdown profiles with VFM reference HTML.
 
 The comparison is exact, including whitespace, attributes and page wrappers.
-VFM-specific options have no equivalent in Mal-Markdown 0.3.0: report these
+VFM-specific options not yet implemented in Mal-Markdown: report these
 separately, never count them as matched against a different configuration.
 """
 import argparse
@@ -12,7 +12,7 @@ from pathlib import Path
 from mal_markdown import parse, render
 
 ROOT = Path(__file__).resolve().parents[2] / 'tests' / 'fixtures' / 'vfm'
-PROFILES = ('commonmark', 'gfm', 'gfm-on-github')
+PROFILES = ('commonmark', 'gfm', 'gfm-on-github', 'vfm')
 
 
 def compare(spec):

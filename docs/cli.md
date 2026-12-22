@@ -11,6 +11,7 @@
 mal-markdown parse document.md
 mal-markdown parse --spec gfm --pretty document.md -o document.json
 mal-markdown parse --spec gfm-on-github --line-numbers document.md
+mal-markdown parse --spec vfm document.md
 ```
 
 `--spec` は解析する [Markdown 仕様](specs.md) を指定します。
@@ -22,6 +23,7 @@ mal-markdown parse --spec gfm-on-github --line-numbers document.md
 ```sh
 mal-markdown highlight document.md
 mal-markdown highlight --spec gfm-on-github --pretty document.md -o highlights.json
+mal-markdown highlight --spec vfm document.md
 echo "# 案内" | mal-markdown highlight --spec gfm
 echo "# **猫🐈**" | mal-markdown highlight --start 4 --end 6
 ```
@@ -38,6 +40,7 @@ echo "# **猫🐈**" | mal-markdown highlight --start 4 --end 6
 mal-markdown render --full --pretty document.md -o page.html
 mal-markdown render --fragment --parse-spec gfm --spec gfm document.md
 mal-markdown render --full --parse-spec gfm-on-github --spec gfm-on-github --title "案内" document.md
+mal-markdown render --fragment --parse-spec vfm --spec vfm document.md
 ```
 
 `--full` と `--fragment` の一方だけを必ず指定します。完全 HTML では `--title`、文書直下の唯一のレベル1見出し、

@@ -2,7 +2,7 @@
 import unicodedata
 
 from ...context import ParseContext
-from ...spec import MarkdownSpec, uses_gfm
+from ...spec import MarkdownSpec, features_for
 from ...commonmark import policy as commonmark
 from ...gfm import policy as gfm
 from .delimiter import Delimiter
@@ -22,10 +22,15 @@ def flanking(
     marker: str, before: str, after: str, *, spec: str = MarkdownSpec.COMMONMARK,
 ) -> tuple[bool, bool]:
     bw, aw = is_whitespace(before), is_whitespace(after)
-    punctuation = gfm.punctuation if uses_gfm(spec) else is_punctuation
+    features = features_for(spec)
+    punctuation = gfm.punctuation if features.legacy_gfm else is_punctuation
     bp, ap = punctuation(before), punctuation(after)
     left = not aw and (not ap or bw or bp)
     right = not bw and (not bp or aw or ap)
+    if marker == '_' and features.vfm_rules:
+        # remark uses ASCII word boundaries for intraword underscore emphasis.
+        return (not aw and not (before.isascii() and before.isalnum()),
+                not bw and not (after.isascii() and after.isalnum()))
     if marker == '_':
         return left and (not right or bp), right and (not left or ap)
     return left, right

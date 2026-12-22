@@ -29,8 +29,8 @@ assert render("前半\n後半", full_document=False) == "<p>前半<wbr>後半</p
 | Python | CLI | 既定値 | 動作 |
 |---|---|---|---|
 | `full_document` | `--full` / `--fragment` | 必須 | 完全 HTML または部分 HTML |
-| `spec` | `--spec` | `"commonmark"` | 出力仕様。`"gfm"`、`"gfm-on-github"` も選択可 |
-| `parse_spec` | `--parse-spec` | `"commonmark"` | Markdown 文字列を解析する仕様。`"gfm"`、`"gfm-on-github"` も選択可 |
+| `spec` | `--spec` | `"commonmark"` | 出力仕様。`"gfm"`、`"gfm-on-github"`、`"vfm"` も選択可 |
+| `parse_spec` | `--parse-spec` | `"commonmark"` | Markdown 文字列を解析する仕様。`"gfm"`、`"gfm-on-github"`、`"vfm"` も選択可 |
 | `title` | `--title` | 自動決定 | 完全 HTML のタイトルを明示指定 |
 | `unsupported` | `--unsupported` | `"warn"` | 未対応のノードに対する処理 |
 | `line_numbers` | `--line-numbers` | `False` | 対応する要素に `data-source-line` を追加 |
@@ -75,6 +75,7 @@ assert html == "".join(renderer.iter_html(doc, full_document=True))
 | `"commonmark"` | 基本のブロック、インライン、文書セクション |
 | `"gfm"` | CommonMark に加え、表、打ち消し線、タスクリスト、拡張自動リンク、HTML タグフィルター |
 | `"gfm-on-github"` | GFM に加え、YAML フロントマター、脚注、注意・補足ブロック、インライン数式、ブロック数式、絵文字 |
+| `"vfm"` | [VFM 基礎対応](vfm.md)。表、タスク、打ち消し線の HTML と改行。VFM 固有機能は順次追加 |
 
 出力仕様には `RenderSpec.COMMONMARK`、`RenderSpec.GFM`、`RenderSpec.GFM_ON_GITHUB` も使えます。
 入力仕様は出力仕様から自動選択しません。Markdown を渡すときは `parse_spec` と `spec` を個別に選びます。

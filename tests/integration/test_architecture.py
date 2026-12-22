@@ -52,7 +52,7 @@ from mal_markdown.nodes import Paragraph, Text
 doc = Document((Paragraph((Text('Hello'),)),))
 assert render(doc, full_document=False) == render_html(doc, full_document=False)
 assert HtmlRenderer().render(doc, full_document=True, title="Example").startswith('<!DOCTYPE html>')
-for spec in ('gfm', 'gfm-on-github'):
+for spec in ('gfm', 'gfm-on-github', 'vfm'):
     assert render_html(doc, spec=spec, full_document=False) == '<p>Hello</p>'
 for name in ('mal_markdown.parser', 'mal_markdown.serializers', 'jsongreipr'):
     assert name not in sys.modules

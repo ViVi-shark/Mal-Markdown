@@ -7,6 +7,7 @@ from ...nodes import InlineNode, Table, TableCell, TableRow
 
 from .._syntax import FragmentKey, Segment, SyntaxRecorder
 from ..context import ParseContext
+from ..spec import features_for
 from ..shared.blocks.base import Continuation
 from ..shared.blocks.model import RawTable
 from ..shared.blocks.paragraph import ParagraphRule
@@ -106,6 +107,9 @@ class TableRule:
         delimiter = state.line.content
         if not delimiter.startswith(('|', ':', '-')) or '-' not in delimiter:
             return False
+        if features_for(context.spec).vfm_rules and (
+                '|' not in delimiter[1:] or '|' not in frame.lines[-1][1:]):
+            return False
         columns = split_row(delimiter)
         if not all(_DELIMITER.fullmatch(c) for c in columns):
             return False
@@ -133,6 +137,8 @@ class TableRule:
 
     def try_continue(self, state: BlockState, frame: Frame, context: ParseContext) -> Continuation:
         assert isinstance(frame, TableFrame)
+        if features_for(context.spec).vfm_rules and '|' not in state.line.content[1:]:
+            return Continuation.NO_MATCH
         width = len(frame.alignments)
         syntax = context._syntax
         positions = _RowMap(syntax.content_start(state.line)) if syntax is not None else None

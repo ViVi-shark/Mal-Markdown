@@ -3,7 +3,7 @@ import re
 
 from ..common.html_tags import TAG_NAME, ATTRIBUTE_NAME, ATTRIBUTE_VALUE
 from ...context import ParseContext
-from ...spec import uses_gfm
+from ...spec import features_for
 from ...commonmark import policy as commonmark
 from ...gfm import html as gfm_html
 from ....nodes import HtmlInline
@@ -76,12 +76,14 @@ class HtmlInlineRule:
         if scanner.current != '<':
             return False
         start = scanner.position
-        gfm = uses_gfm(context.spec)
+        features = features_for(context.spec)
+        gfm = features.legacy_gfm
         end = html_inline_end(scanner, start, gfm=gfm)
         if end is None:
             return False
         if state.syntax is not None:
             state.syntax.record('html', start, end)
         raw = scanner.text[start:end]
-        state.emit(HtmlInline(raw, tagfilter=gfm_html.needs_filter(raw) if gfm else None), end)
+        flag = gfm_html.needs_filter(raw) if features.tagfilter else None
+        state.emit(HtmlInline(raw, tagfilter=flag), end)
         return True

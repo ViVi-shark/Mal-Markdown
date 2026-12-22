@@ -5,7 +5,7 @@ from dataclasses import dataclass, field
 
 from ..common.escapes import decode_escapes_and_entities
 from ...context import ParseContext
-from ...spec import MarkdownSpec
+from ...spec import features_for
 from ....nodes import CodeBlock, MathBlock, SourceSpan
 from ...source import LineScanner
 from .base import Continuation
@@ -23,7 +23,7 @@ class FencedFrame(Frame):
 
 
 def _is_math(frame: FencedFrame, context: ParseContext) -> bool:
-    return context.spec == MarkdownSpec.GFM_ON_GITHUB and frame.info == 'math'
+    return features_for(context.spec).github_math and frame.info == 'math'
 
 
 def fence_match(line: LineScanner) -> re.Match[str] | None:

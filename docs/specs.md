@@ -5,6 +5,7 @@
 `spec` はパース時のキーワード引数です。既定は [CommonMark 0.31.2](https://spec.commonmark.org/0.31.2/) です。
 `gfm` は [GitHub Flavored Markdown 0.29-gfm](https://github.github.com/gfm/) の形式仕様を扱います。
 `gfm-on-github` は GFM に [GitHub 上の6種類の記法](gfm-on-github.md) を加えます。
+`vfm` は [VFM 2.7.2 の基礎対応](vfm.md) です（開発中）。
 いずれもメンションや Issue 番号の展開には対応しません。
 
 ```python
@@ -25,10 +26,11 @@ assert parser.parse(source) == parse_ast(source, spec="GFM")
 mal-markdown parse document.md
 mal-markdown parse --spec gfm --pretty document.md
 mal-markdown parse --spec gfm-on-github document.md
+mal-markdown parse --spec vfm document.md
 ```
 
 - `parse`、`parse_ast`、`parse_json`、`dump_json`、`parse_blocks`、`parse_inlines` が対応します。
-  `MarkdownSpec.COMMONMARK`、`MarkdownSpec.GFM`、`MarkdownSpec.GFM_ON_GITHUB`、または大文字小文字を区別しない文字列を渡せます。
+  `MarkdownSpec.COMMONMARK`、`MarkdownSpec.GFM`、`MarkdownSpec.GFM_ON_GITHUB`、`MarkdownSpec.VFM`、または大文字小文字を区別しない文字列を渡せます。
   未知の名前は `ValueError`、CLI では終了コード 2 になります。
 - `MarkdownParser`、`BlockParser`、`InlineParser` は生成時と `parse` 呼び出し時に指定できます。
   呼び出し単位の上書きは次の解析に影響しません。
@@ -53,6 +55,6 @@ CommonMark と GFM では、拡張記法に加えて HTML ブロックの対象�
   [GFM レンダラー](render.md) は、生 HTML を有効にしたときに対象タグの先頭の `<` を `&lt;` に置き換えます。
   この処理は9種類のタグだけが対象です。信頼できない入力には別途サニタイズが必要です。
 
-[セクションの構造](sections.md) は3仕様に共通です。詳細は [JSON 出力仕様](json_schema.md) と [パーサー](parse.md) を参照してください。
+[セクションの構造](sections.md) は4仕様に共通です。詳細は [JSON 出力仕様](json_schema.md) と [パーサー](parse.md) を参照してください。
 
-開発中の VFM 対応については [Phase 0 の互換性調査](vfm-phase0.md) を参照してください。現時点では仕様名に `vfm` を指定できません。
+開発中の VFM 対応範囲・差異は [VFM](vfm.md)、参照実装の調査結果は [Phase 0 の互換性調査](vfm-phase0.md) を参照してください。
