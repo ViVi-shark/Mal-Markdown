@@ -1474,6 +1474,296 @@
       "id": "phase5-unicode-gcpm",
       "html": "<p>A<span class=\"footnote\" id=\"fn-注\" role=\"doc-footnote\">note</span> B<a href=\"#fn-注\" class=\"footnote-duplicated-call\" role=\"doc-noteref\"></a></p>",
       "metadata": {}
+    },
+    {
+      "id": "phase6-inline",
+      "html": "<p>text<span class=\"math inline\" data-math-typeset=\"true\">\\(x = y\\)</span>text\n<span class=\"math inline\" data-math-typeset=\"true\">\\(a\\)</span>\n<span class=\"math inline\" data-math-typeset=\"true\">\\((x = y)\\)</span>\n<span class=\"math inline\" data-math-typeset=\"true\">\\(|x = y|\\)</span></p>",
+      "metadata": {}
+    },
+    {
+      "id": "phase6-inline-multiline",
+      "html": "<p><span class=\"math inline\" data-math-typeset=\"true\">\\(x = y\n1 + 1 = 2\\)</span></p>",
+      "metadata": {}
+    },
+    {
+      "id": "phase6-inline-escaped",
+      "html": "<p>text <span class=\"math inline\" data-math-typeset=\"true\">\\(x = 5\\$ + \\\\\\$ + 4\\)</span> text</p>",
+      "metadata": {}
+    },
+    {
+      "id": "phase6-double-dollar",
+      "html": "<p>text<span class=\"math display\" data-math-typeset=\"true\">$$1 + 1 = 2$$</span>text\n<span class=\"math display\" data-math-typeset=\"true\">$$a$$</span></p>",
+      "metadata": {}
+    },
+    {
+      "id": "phase6-display-multiline",
+      "html": "<p><span class=\"math display\" data-math-typeset=\"true\">$$\nx=y\n1 + 1 = 2\n$$</span></p>",
+      "metadata": {}
+    },
+    {
+      "id": "phase6-opaque",
+      "html": "<p><span class=\"math inline\" data-math-typeset=\"true\">\\(**bold**\\)</span> <span class=\"math display\" data-math-typeset=\"true\">$$**bold**$$</span> <span class=\"math inline\" data-math-typeset=\"true\">\\(x `code` &#x26;lt; y\\)</span></p>",
+      "metadata": {}
+    },
+    {
+      "id": "phase6-invalid-start",
+      "html": "<p>text $ text<span class=\"math inline\" data-math-typeset=\"true\">\\(x = y\\)</span>\n$\nx = y$\n$\tx = y$</p>",
+      "metadata": {}
+    },
+    {
+      "id": "phase6-invalid-end",
+      "html": "<p><span class=\"math inline\" data-math-typeset=\"true\">\\(x = y\\)</span> $ x = y$ $x = y $ $x = y$7</p>",
+      "metadata": {}
+    },
+    {
+      "id": "phase6-currency",
+      "html": "<p>There are $3 and $4 bread.</p>",
+      "metadata": {}
+    },
+    {
+      "id": "phase6-triple-dollar",
+      "html": "<p>text$$$unmatch$$$text</p>",
+      "metadata": {}
+    },
+    {
+      "id": "phase6-triple-opening",
+      "html": "<p>$$<span class=\"math inline\" data-math-typeset=\"true\">\\(a\\)</span></p>",
+      "metadata": {}
+    },
+    {
+      "id": "phase6-empty",
+      "html": "<p>$$$$</p>\n<p><span class=\"math display\" data-math-typeset=\"true\">$$ $$</span></p>",
+      "metadata": {}
+    },
+    {
+      "id": "phase6-blank-paragraph",
+      "html": "<p>$x = y</p>\n<p>1 + 1 = 2$\n$$\nx = y</p>\n<p>1 + 1 = 2\n$$</p>",
+      "metadata": {}
+    },
+    {
+      "id": "phase6-escaped-html",
+      "html": "<p><span class=\"math inline\" data-math-typeset=\"true\">\\(x &#x3C;b>y&#x3C;/b> &#x26; z \"quoted\"\\)</span></p>",
+      "metadata": {}
+    },
+    {
+      "id": "phase6-escaped-delimiter",
+      "html": "<p>$x$ <span class=\"math inline\" data-math-typeset=\"true\">\\(a\\\\\\)</span></p>",
+      "metadata": {}
+    },
+    {
+      "id": "phase6-unicode",
+      "html": "<p><span class=\"math inline\" data-math-typeset=\"true\">\\(数式\\)</span> <span class=\"math inline\" data-math-typeset=\"true\">\\(x\\)</span>５</p>",
+      "metadata": {}
+    },
+    {
+      "id": "phase6-next-invalid-close",
+      "html": "<p><span class=\"math inline\" data-math-typeset=\"true\">\\(x$5 $y\\)</span></p>",
+      "metadata": {}
+    },
+    {
+      "id": "phase6-link-labels",
+      "html": "<p><a href=\"url\">x $y$</a> <a href=\"/ref\"><strong>$z$</strong></a> [x $a$]</p>",
+      "metadata": {}
+    },
+    {
+      "id": "phase6-image-literal",
+      "html": "<figure><img src=\"img.png\" alt=\"caption $x$ $$y$$\"><figcaption aria-hidden=\"true\">caption $x$ $$y$$</figcaption></figure>",
+      "metadata": {}
+    },
+    {
+      "id": "phase6-image-caption",
+      "html": "<figure><img src=\"img.png\" alt=\"caption \\(x\\) $$y$$\"><figcaption aria-hidden=\"true\">caption <span class=\"math inline\" data-math-typeset=\"true\">\\(x\\)</span> <span class=\"math display\" data-math-typeset=\"true\">$$y$$</span></figcaption></figure>",
+      "metadata": {}
+    },
+    {
+      "id": "phase6-image-caption-off",
+      "html": "<figure><img src=\"img.png\" alt=\"caption $x$\"><figcaption aria-hidden=\"true\"><strong>caption</strong> $x$</figcaption></figure>",
+      "metadata": {}
+    },
+    {
+      "id": "phase6-table",
+      "html": "\n\n\n\n\n\n\n\n\n\n\n\n\n<table><thead><tr><th>a</th><th>b</th></tr></thead><tbody><tr><td><span class=\"math inline\" data-math-typeset=\"true\">\\(x\\)</span></td><td><span class=\"math display\" data-math-typeset=\"true\">$$y$$</span></td></tr></tbody></table>",
+      "metadata": {}
+    },
+    {
+      "id": "phase6-quote-list",
+      "html": "<blockquote>\n<p><span class=\"math inline\" data-math-typeset=\"true\">\\(x\ny\\)</span></p>\n</blockquote>\n<ul>\n<li><span class=\"math display\" data-math-typeset=\"true\">$$x\ny$$</span></li>\n</ul>",
+      "metadata": {}
+    },
+    {
+      "id": "phase6-continuation-indent",
+      "html": "<p><span class=\"math inline\" data-math-typeset=\"true\">\\(x\n  y\\)</span></p>\n<p><span class=\"math display\" data-math-typeset=\"true\">$$\n    z\n$$</span></p>",
+      "metadata": {}
+    },
+    {
+      "id": "phase6-heading",
+      "html": "<!doctype html>\n<html>\n<head>\n<meta charset=\"utf-8\">\n<title>Math $x+y$ $$z$$</title>\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<script async src=\"https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.9/MathJax.js?config=TeX-MML-AM_CHTML\"></script>\n</head>\n<body>\n<section class=\"level1\"><h1 id=\"math--\">Math <span class=\"math inline\" data-math-typeset=\"true\">\\(x+y\\)</span> <span class=\"math display\" data-math-typeset=\"true\">$$z$$</span></h1><section class=\"level2\"><h2 id=\"\"><span class=\"math inline\" data-math-typeset=\"true\">\\(x\\)</span></h2></section></section>\n</body>\n</html>\n",
+      "metadata": {
+        "title": "Math $x+y$ $$z$$"
+      }
+    },
+    {
+      "id": "phase6-heading-disabled",
+      "html": "<!doctype html>\n<html>\n<head>\n<meta charset=\"utf-8\">\n<title>Math $x+y$ $$z$$</title>\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n</head>\n<body>\n<section class=\"level1\"><h1 id=\"math-xy-z\">Math $x+y$ $$z$$</h1></section>\n</body>\n</html>\n",
+      "metadata": {
+        "title": "Math $x+y$ $$z$$"
+      }
+    },
+    {
+      "id": "phase6-disabled-markdown",
+      "html": "<p>$<strong>bold</strong>$ $$<em>em</em>$$</p>",
+      "metadata": {}
+    },
+    {
+      "id": "phase6-yaml-disabled",
+      "html": "<p>$<strong>bold</strong>$ $$x$$</p>",
+      "metadata": {
+        "vfm": {
+          "toc": false,
+          "assignIdToFigcaption": false,
+          "math": false
+        }
+      }
+    },
+    {
+      "id": "phase6-yaml-enabled",
+      "html": "<p><span class=\"math inline\" data-math-typeset=\"true\">\\(x\\)</span></p>",
+      "metadata": {
+        "vfm": {
+          "toc": false,
+          "assignIdToFigcaption": false,
+          "math": true
+        }
+      }
+    },
+    {
+      "id": "phase6-yaml-invalid",
+      "html": "<p>$x$</p>",
+      "metadata": {
+        "vfm": {
+          "toc": false,
+          "assignIdToFigcaption": false
+        }
+      }
+    },
+    {
+      "id": "phase6-hard-breaks",
+      "html": "<p><span class=\"math inline\" data-math-typeset=\"true\">\\(a\nb\\)</span><br>\nnext</p>",
+      "metadata": {}
+    },
+    {
+      "id": "phase6-full-no-script",
+      "html": "<!doctype html>\n<html>\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<script async src=\"https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.9/MathJax.js?config=TeX-MML-AM_CHTML\"></script>\n</head>\n<body>\n<p><span class=\"math inline\" data-math-typeset=\"true\">\\(x=y\\)</span></p>\n<p><span class=\"math display\" data-math-typeset=\"true\">$$a$$</span></p>\n</body>\n</html>\n",
+      "metadata": {}
+    },
+    {
+      "id": "phase6-footnote",
+      "html": "<p>body<a id=\"fnref1\" href=\"#fn1\" class=\"footnote-ref\" role=\"doc-noteref\"><sup>1</sup></a> and <a id=\"fnref2\" href=\"#fn2\" class=\"footnote-ref\" role=\"doc-noteref\"><sup>2</sup></a></p>\n<section class=\"footnotes\" role=\"doc-endnotes\">\n<hr>\n<ol>\n<li id=\"fn1\" role=\"doc-endnote\"><span class=\"math display\" data-math-typeset=\"true\">$$y$$</span><a href=\"#fnref1\" class=\"footnote-back\" role=\"doc-backlink\">↩</a></li>\n<li id=\"fn2\" role=\"doc-endnote\">note <span class=\"math inline\" data-math-typeset=\"true\">\\(x\\)</span><a href=\"#fnref2\" class=\"footnote-back\" role=\"doc-backlink\">↩</a></li>\n</ol>\n</section>",
+      "metadata": {}
+    },
+    {
+      "id": "phase6-raw-html",
+      "html": "<div>$$x=y$$</div>",
+      "metadata": {}
+    },
+    {
+      "id": "phase6-raw-mathml",
+      "html": "<!doctype html>\n<html>\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<script async src=\"https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.9/MathJax.js?config=TeX-MML-AM_CHTML\"></script>\n</head>\n<body>\n<ul>\n<li>MathML: <math><mi>x</mi><mo>=</mo><mi>y</mi></math>.</li>\n</ul>\n</body>\n</html>\n",
+      "metadata": {}
+    },
+    {
+      "id": "phase6-block",
+      "html": "<div></div>",
+      "metadata": {}
+    },
+    {
+      "id": "phase6-adjacent",
+      "html": "<div></div>\n<div></div>\n<div></div>",
+      "metadata": {}
+    },
+    {
+      "id": "phase6-arguments",
+      "html": "<div></div>",
+      "metadata": {}
+    },
+    {
+      "id": "phase6-unknown-only",
+      "html": "",
+      "metadata": {}
+    },
+    {
+      "id": "phase6-unknown-case",
+      "html": "<div></div>",
+      "metadata": {}
+    },
+    {
+      "id": "phase6-inside-paragraph",
+      "html": "<p>text [[toc]]\n[[toc]]\nnext</p>",
+      "metadata": {}
+    },
+    {
+      "id": "phase6-unclosed",
+      "html": "<p>[[toc</p>\n<p>Text</p>",
+      "metadata": {}
+    },
+    {
+      "id": "phase6-toc-empty",
+      "html": "<p>[[]]</p>\n<p>[[ ]]</p>",
+      "metadata": {}
+    },
+    {
+      "id": "phase6-setext",
+      "html": "<section class=\"level2\"><h2 id=\"toc\">[[toc]]</h2></section>\n<section class=\"level1\"><h1 id=\"toc-1\">[[toc]]</h1></section>",
+      "metadata": {
+        "title": "[toc]"
+      }
+    },
+    {
+      "id": "phase6-containers",
+      "html": "<blockquote>\n<div></div>\n</blockquote>\n<ul>\n<li>\n<div></div>\n</li>\n<li></li>\n</ul>",
+      "metadata": {}
+    },
+    {
+      "id": "phase6-multiline",
+      "html": "<div></div>\n<p>After</p>",
+      "metadata": {}
+    },
+    {
+      "id": "phase6-multiline-quote",
+      "html": "<blockquote>\n<div></div>\n</blockquote>\n<p>After</p>",
+      "metadata": {}
+    },
+    {
+      "id": "phase6-same-line-tail",
+      "html": "<div></div>\n<section class=\"level1\"><h1 id=\"title\">Title</h1><p>text</p></section>",
+      "metadata": {}
+    },
+    {
+      "id": "phase6-code",
+      "html": "<p><code>[[toc]]</code></p>\n<pre class=\"language-text\"><code class=\"language-text\">[[toc]]</code></pre>\n<pre class=\"language-text\"><code class=\"language-text\">[[toc]]</code></pre>",
+      "metadata": {}
+    },
+    {
+      "id": "phase6-yaml-flag",
+      "html": "<!doctype html>\n<html>\n<head>\n<meta charset=\"utf-8\">\n<title>Title</title>\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n</head>\n<body>\n<section class=\"level1\"><h1 id=\"title\">Title</h1></section>\n</body>\n</html>\n",
+      "metadata": {
+        "vfm": {
+          "toc": true,
+          "assignIdToFigcaption": false
+        },
+        "title": "Title"
+      }
+    },
+    {
+      "id": "phase6-yaml-false",
+      "html": "<!doctype html>\n<html>\n<head>\n<meta charset=\"utf-8\">\n<title>Title</title>\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n</head>\n<body>\n<div></div>\n<section class=\"level1\"><h1 id=\"title\">Title</h1></section>\n</body>\n</html>\n",
+      "metadata": {
+        "vfm": {
+          "toc": false,
+          "assignIdToFigcaption": false
+        },
+        "title": "Title"
+      }
     }
   ]
 }

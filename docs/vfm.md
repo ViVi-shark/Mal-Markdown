@@ -3,7 +3,7 @@
 [VFM 記法リファレンス](https://docs.vivliostyle.org/ja/vfm/vfm/) と
 [VFM 2.7.2](https://github.com/vivliostyle/vfm/tree/@vivliostyle/vfm@2.7.2) を参照する開発中の仕様です。
 [Phase 0](vfm-phase0.md) で固定した参照出力に基づき、段階的に実装します。
-Phase 1 はプロファイルと基礎記法、Phase 2 は YAML フロントマターと文書設定、Phase 3 はルビ・属性・見出し ID・セクション構造、Phase 4 は画像・コードの図版とキャプション、表の配置設定、Phase 5 は VFM の脚注です。
+Phase 1 はプロファイルと基礎記法、Phase 2 は YAML フロントマターと文書設定、Phase 3 はルビ・属性・見出し ID・セクション構造、Phase 4 は画像・コードの図版とキャプション、表の配置設定、Phase 5 は VFM の脚注、Phase 6 は数式記法・ショートコード（目次プレースホルダー）です。
 現時点では VFM 全記法への適合を保証するものではありません。
 
 ## 選択方法
@@ -40,7 +40,7 @@ mal-markdown render --fragment --parse-spec vfm --spec vfm document.md
 
 GitHub 固有の注意ブロック、絵文字、数式フェンス、GitHub 形式の脚注・フロントマター表は
 VFM のプロファイルを選んだだけでは有効になりません。
-VFM 自身の脚注は Phase 5 で対応し、数式は後続フェーズで扱います。
+VFM 自身の脚注は Phase 5、数式は Phase 6 の独立した規則で扱います。
 複雑な強調・表の境界、HTML の解析規則、リンクの境界は参照実装と異なる場合があります。
 
 ## Phase 2: YAML フロントマター
@@ -126,6 +126,7 @@ CLI でファイルから読み込む場合はファイル名を最後の候補�
 | `VfmOptions(captionless_image_policy="paragraph")` | `--captionless-image-policy` | `vfm.captionlessImagePolicy` |
 | `VfmOptions(parse_figcaption_as_inline=False)` | `--parse-figcaption-as-inline` | `vfm.parseFigcaptionAsInline` |
 | `VfmOptions(table_cell="align-attribute")` | `--table-cell` | `vfm.table.cell` |
+| `VfmOptions(math=True)` | `--math` / `--no-math` | `vfm.math` |
 | `VfmOptions(footnote="pandoc")` | `--footnote {pandoc,dpub,gcpm}` | `vfm.footnote`（文字列または設定マッピング） |
 | `full_document` | `--full` / `--fragment` | `vfm.partial`（逆の真偽値） |
 | `pretty=False` | `--pretty` | `vfm.disableFormatHtml`（逆の真偽値） |
@@ -137,9 +138,9 @@ CLI でファイルから読み込む場合はファイル名を最後の候補�
 相対リンク変換は Markdown から解析されたリンクが対象で、画像・絶対 URL・ルート相対パス・
 生 HTML の href には適用しません。クエリ・フラグメントは保持し、拡張子の配列指定にも対応します。
 
-未実装項目（math、mathRenderer、toc、theme、任意の table.cell・脚注カスタマイザーのコールバック等）は
+未実装項目（mathRenderer、theme、任意の table.cell・脚注カスタマイザーのコールバック等）は
 YAML データに保持しますが動作には反映せず、公開オプション型にも含めません。
-数式記法・目次などは後続フェーズで扱います。
+`vfm.toc` は公式 stringify でもそれ単独では HTML に目次を生成しないため、データに保持します。
 stylesheet や base の指定は HTML を生成するだけで、ファイル・URL の読み込みは行いません。
 
 ## Phase 3: ルビ・属性・見出し・セクション
@@ -266,7 +267,7 @@ html = render(
   VFM の元の alt や参照形式情報がない場合があり、既存の contents から補います。
 - AST への再解析は出力オプションから独立して行うため、同一 AST から
   プレーンキャプションとマークアップ付きキャプションを出し分けられます。
-- 留保事項: 数式のキャプション内部での展開は数式フェーズまで保留。脚注は Phase 5 で対応。
+- キャプション内の脚注は Phase 5、数式は Phase 6 で対応。
   ブラウザによる完全なアクセシブルネーム計算、CSS、任意の生 HTML を DOM に展開した
   状態での名前計算や HTML の修復は行いません。複雑なメタデータの引用・エスケープ、
   不正な属性リストや HTML の境界には参照実装との差が残り得ます。
@@ -386,6 +387,128 @@ YAML から安全制限を変更することはできません。
   Unicode の大文字・小文字変換、URL エンコード表記の細部も留保します。
 - YAML スキーマの互換性・安全範囲は [従来の記録](vfm-yaml-compatibility.md) のままです。
 
+## Phase 6: 数式と目次プレースホルダー
+
+### 数式記法と AST
+
+VFM 2.7.2 の入力規則に従い、`$...$` と `$$...$$` を認識します。
+後者は表示数式のスタイルを指定しますが、VFM の MathJax 用出力では段落内のインライン要素です。
+数式の内容は TeX 原文（正規化後の改行を含む）であり、意味解析や Markdown の再解析を行いません。
+
+```markdown
+本文 $x^2$ に数式、文中にも $$x + y$$ を置けます。
+
+$$
+x + y = z
+$$
+```
+
+- `InlineMath(text=...)` を GFM on GitHub と共有し、二重ドルの VFM 数式には
+  新しいインラインノード `DisplayMath(text=...)`（JSON: `display_math`）を使用します。
+  GFM on GitHub の `MathBlock` は従来のブロックノードで、解析規則は変更しません。
+- 単一ドルの開始直後・終了直前の空白、終了直後の ASCII 数字、不正なドルの連続、
+  バックスラッシュでエスケープしたドル等について VFM 独自の境界を使います。
+  有効な後続の閉じドルが見つかれば、途中の無効な候補は数式本文に入ります。
+  どちらの形式も同じ段落内で改行をまたげますが、空行・別ブロックをまたぎません。
+- コードスパン・コードブロック、生 HTML の内部、リンクや画像のラベル内では解析しません。
+  `math` を指定した fenced code は VFM では数式ではなく通常のコードブロックです。
+  インライン数式は見出し ID から除外し、文書タイトルには区切り付きの原文を残します。
+  テーブル、脚注、再解析された画像キャプションにも対応します。
+- ハイライトは `punctuation.math`、`math.inline`、VFM の `math.display`。
+  行番号、JSON Schema、ストリーミング JSON/HTML、範囲ハイライトにも対応します。
+
+### 外部処理なしの HTML 出力・差し替え
+
+既定では公式の source-only HTML に合わせ、安全に HTML エスケープした原文を
+`span class="math inline"`（`\(...\)`）または
+`span class="math display"`（`$$...$$`）に入れ、`data-math-typeset="true"` を付けます。
+**MathJax の script は生成せず、外部通信・数式組版・Temml による MathML 変換は一切行いません。**
+これは安全制限による除去ではなく外部処理の対象外としたためであり、
+`VfmSafetyOptions(allow_scripts=True)` でも自動追加しません。
+明示的な YAML `script` は従来の安全オプションの範囲で指定できます。
+
+GFM on GitHub と同じ `math_renderer`（`MathRenderer` プロトコル）で原文の変換を差し替えられます。
+既定値 `code_math` のとき VFM は上記の raw-source span を利用します（GitHub は従来どおり code / pre）。
+カスタム関数には区切りを除いた未エスケープ原文、`display`・`line` を渡します。
+VFM の `DisplayMath` では `display=True` でもインライン位置なので、段落内に置ける HTML を返してください。
+関数の戻り値は信頼済み HTML としてそのまま挿入し、組版やサニタイズを行いません。
+
+```python
+from html import escape
+from mal_markdown import render
+
+def source_math(text, *, display, line):
+    mode = "display" if display else "inline"
+    return f'<span class="{mode}">{escape(text)}</span>'
+
+html = render(
+    "$x$ と $$y$$",
+    parse_spec="vfm", spec="vfm", full_document=False,
+    math_renderer=source_math,
+)
+```
+
+### 数式の有効・無効
+
+VFM 本来の `math` オプション（既定 True）を実装しました。
+`render` の Markdown 入力で両仕様が VFM のとき、`VfmOptions(math=False)` は解析と出力に適用されます。
+独立した入力仕様では VFM 以外の規則を変えません。
+既に解析した AST を渡した場合は数式を区切り付きの文字列として出力し、他の Markdown 構文への再解析は行いません。
+
+```yaml
+---
+vfm:
+  math: false
+---
+```
+
+有効な YAML の真偽値を API/CLI より優先します。不正な型は無視します。
+`parse_ast`、`parse`、`parse_json`、`dump_json`、`MarkdownParser`、
+`analyze`、`highlight`、`highlight_json`、`HighlightSession` には入力設定
+`vfm_math=False` を指定できます。低レベルの `parse_blocks` / `parse_inlines` では
+`ParseContext(spec="vfm", vfm_math=False)` を共有します。
+CLI の `parse` / `highlight` では `--spec vfm --no-math`、
+`render` では `--parse-spec vfm --spec vfm --no-math` を指定します。
+YAML による設定変更時は差分ハイライトのキャッシュを無効化します。
+
+VFM の `mathRenderer: mathml` は本格組版の設定なので、YAML 値を保持するだけです。
+Python 側で外部の組版をしたい場合は上記の明示的な差し替えを使用します。
+
+### ショートコードと目次
+
+```markdown
+[[toc]]
+
+# Title
+
+## Chapter
+```
+
+公式 VFM 2.7.2 の stringify は `[[toc]]` を **空の `<div></div>`** として出力し、
+実際の目次生成は Vivliostyle 側の別処理です。Mal-Markdown もこれをそのまま再現します。
+`vfm.toc: true` だけで目次やプレースホルダーを自動生成することはありません。
+
+- ブロック先頭の `[[...]]` を `Shortcode(identifier=..., arguments=...)`（JSON: `shortcode`）として保持します。
+  `arguments` は識別子の後ろの前後空白を除いた文字列であり、評価・実行や HTML への挿入を行いません。
+  `toc` は大文字小文字を区別し、他の識別子は HTML 出力しません。
+  公式は未知ショートコードを mdast から除く一方、Mal-Markdown は検査できるよう AST に保持します。
+- 複数回の指定、複数行、引用・リスト、同一行の後続 Markdown を処理します。
+  通常段落内・インデントしたコード・コードフェンスではショートコードを開始しません。
+  Setext 見出しとの競合では見出しを優先します。
+- ハイライトは `punctuation.shortcode`、`shortcode.identifier`、`shortcode.arguments`。
+  外部のショートコード実行 API や、実際の章立て・ページ番号・目次の生成は対象外です。
+
+### 留保事項
+
+- 公式の MathJax 自動挿入・MathML 変換は意図的な対象外です。生 HTML 内の math タグであっても
+  スクリプトを挿入しません。YAML スキーマおよび安全オプションの留保事項は変更していません。
+- VFM の旧 Remark の構文優先順位と本ライブラリの共通ブロック・インライン解析が異なるため、
+  不正・未閉鎖のリンク括弧、複雑なインデント（特に部分タブ）、
+  複合的な見出しと数式のタイトル抽出、ショートコード後の先頭空白、特殊なブロック境界には差が残り得ます。
+  数式内部の原文を優先し、タイトルのために数式内 Markdown を再解析しません。
+- `mathRenderer` の指定によっても JavaScript のエンジンや外部プラグインは読み込みません。
+  公式の MathML 参照ケースは今後の検証用として維持します。
+
 ## Mal-Markdown 固有の安全オプション
 
 `VfmSafetyOptions` は `VfmOptions` とは別の不変設定です。
@@ -434,10 +557,15 @@ Phase 2 ではさらに15件の参照ケースを採取し、既存87件を変�
 ブロック間改行のみを比較対象から除き、見出し ID とセクションクラスも比較します。
 Phase 3 では15件追加し合計117件にしました。Phase 3 の主要構文・安全オプションを
 参照 HTML に照合し、YAML の意図的な差は別に検証します。
+Phase 4 は144件、Phase 5 は190件に拡張しました。
+Phase 6 は51件追加して241件（以前の190件の参照出力は不変）とし、
+数式・目次・設定の61件を `test_vfm_phase6.py` で比較します。
+公式の固定 MathJax script だけを比較から除き、HTML の外観上の差（構造的改行、属性順、文字参照）を
+正規化します。数式そのものやショートコードの内容・出力要素は書き換えません。
 不正 YAML、非有限数、安全なメタデータ出力、AST・CLI・位置情報は別のアサーションで検証します。
 
 ```sh
-uv run --locked python -m unittest tests.integration.test_vfm_phase1 tests.integration.test_vfm_phase2 tests.integration.test_vfm_phase3 -v
+uv run --locked python -m unittest tests.integration.test_vfm_phase1 tests.integration.test_vfm_phase2 tests.integration.test_vfm_phase3 tests.integration.test_vfm_phase4 tests.integration.test_vfm_phase5 tests.integration.test_vfm_phase6 -v
 uv run --locked python audits/vfm/compare.py --spec vfm
 uv run --locked python audits/vfm/compare.py --spec vfm --trusted-vfm
 ```

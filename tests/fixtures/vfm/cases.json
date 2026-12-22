@@ -1390,5 +1390,340 @@
     "options": {
       "footnote": "gcpm"
     }
+  },
+  {
+    "id": "phase6-inline",
+    "group": "math",
+    "markdown": "text$x = y$text\n$a$\n$(x = y)$\n$|x = y|$",
+    "options": {},
+    "upstream": "packages/vfm/tests/math.test.ts — inline"
+  },
+  {
+    "id": "phase6-inline-multiline",
+    "group": "math",
+    "markdown": "$x = y\n1 + 1 = 2$",
+    "options": {}
+  },
+  {
+    "id": "phase6-inline-escaped",
+    "group": "math",
+    "markdown": "text $x = 5\\$ + \\\\\\$ + 4$ text",
+    "options": {}
+  },
+  {
+    "id": "phase6-double-dollar",
+    "group": "math",
+    "markdown": "text$$1 + 1 = 2$$text\n$$a$$",
+    "options": {}
+  },
+  {
+    "id": "phase6-display-multiline",
+    "group": "math",
+    "markdown": "$$\nx=y\n1 + 1 = 2\n$$",
+    "options": {}
+  },
+  {
+    "id": "phase6-opaque",
+    "group": "math",
+    "markdown": "$**bold**$ $$**bold**$$ $x `code` &lt; y$",
+    "options": {}
+  },
+  {
+    "id": "phase6-invalid-start",
+    "group": "math",
+    "markdown": "text $ text$x = y$\n$\nx = y$\n$\tx = y$",
+    "options": {}
+  },
+  {
+    "id": "phase6-invalid-end",
+    "group": "math",
+    "markdown": "$x = y$ $ x = y$ $x = y $ $x = y$7",
+    "options": {}
+  },
+  {
+    "id": "phase6-currency",
+    "group": "math",
+    "markdown": "There are $3 and $4 bread.",
+    "options": {}
+  },
+  {
+    "id": "phase6-triple-dollar",
+    "group": "math",
+    "markdown": "text$$$unmatch$$$text",
+    "options": {}
+  },
+  {
+    "id": "phase6-triple-opening",
+    "group": "math",
+    "markdown": "$$$a$",
+    "options": {}
+  },
+  {
+    "id": "phase6-empty",
+    "group": "math",
+    "markdown": "$$$$\n\n$$ $$",
+    "options": {}
+  },
+  {
+    "id": "phase6-blank-paragraph",
+    "group": "math",
+    "markdown": "$x = y\n\n1 + 1 = 2$\n$$\nx = y\n\n1 + 1 = 2\n$$",
+    "options": {}
+  },
+  {
+    "id": "phase6-escaped-html",
+    "group": "math",
+    "markdown": "$x <b>y</b> & z \"quoted\"$",
+    "options": {}
+  },
+  {
+    "id": "phase6-escaped-delimiter",
+    "group": "math",
+    "markdown": "\\$x$ $a\\\\$",
+    "options": {}
+  },
+  {
+    "id": "phase6-unicode",
+    "group": "math",
+    "markdown": "$数式$ $x$５",
+    "options": {}
+  },
+  {
+    "id": "phase6-next-invalid-close",
+    "group": "math",
+    "markdown": "$x$5 $y$",
+    "options": {}
+  },
+  {
+    "id": "phase6-link-labels",
+    "group": "math",
+    "markdown": "[x $y$](url) [**$z$**][r] [x $a$]\n\n[r]: /ref",
+    "options": {}
+  },
+  {
+    "id": "phase6-image-literal",
+    "group": "math",
+    "markdown": "![caption $x$ $$y$$](img.png)",
+    "options": {}
+  },
+  {
+    "id": "phase6-image-caption",
+    "group": "math",
+    "markdown": "![caption $x$ $$y$$](img.png)",
+    "options": {
+      "parseFigcaptionAsInline": true
+    }
+  },
+  {
+    "id": "phase6-image-caption-off",
+    "group": "math",
+    "markdown": "![**caption** $x$](img.png)",
+    "options": {
+      "math": false,
+      "parseFigcaptionAsInline": true
+    }
+  },
+  {
+    "id": "phase6-table",
+    "group": "math",
+    "markdown": "| a | b |\n|--|--|\n| $x$ | $$y$$ |",
+    "options": {}
+  },
+  {
+    "id": "phase6-quote-list",
+    "group": "math",
+    "markdown": "> $x\n> y$\n\n- $$x\n  y$$",
+    "options": {}
+  },
+  {
+    "id": "phase6-continuation-indent",
+    "group": "math",
+    "markdown": "$x\n  y$\n\n$$\n    z\n$$",
+    "options": {}
+  },
+  {
+    "id": "phase6-heading",
+    "group": "math",
+    "markdown": "# Math $x+y$ $$z$$\n\n## $x$",
+    "options": {
+      "partial": false
+    }
+  },
+  {
+    "id": "phase6-heading-disabled",
+    "group": "math",
+    "markdown": "# Math $x+y$ $$z$$",
+    "options": {
+      "partial": false,
+      "math": false
+    }
+  },
+  {
+    "id": "phase6-disabled-markdown",
+    "group": "math",
+    "markdown": "$**bold**$ $$*em*$$",
+    "options": {
+      "math": false
+    }
+  },
+  {
+    "id": "phase6-yaml-disabled",
+    "group": "math",
+    "markdown": "---\nvfm: {math: false}\n---\n$**bold**$ $$x$$",
+    "options": {
+      "math": true
+    }
+  },
+  {
+    "id": "phase6-yaml-enabled",
+    "group": "math",
+    "markdown": "---\nvfm: {math: true}\n---\n$x$",
+    "options": {
+      "math": false
+    }
+  },
+  {
+    "id": "phase6-yaml-invalid",
+    "group": "math",
+    "markdown": "---\nvfm: {math: wrong}\n---\n$x$",
+    "options": {
+      "math": false
+    }
+  },
+  {
+    "id": "phase6-hard-breaks",
+    "group": "math",
+    "markdown": "$a\nb$\nnext",
+    "options": {
+      "hardLineBreaks": true
+    }
+  },
+  {
+    "id": "phase6-full-no-script",
+    "group": "math",
+    "markdown": "$x=y$\n\n$$a$$",
+    "options": {
+      "partial": false
+    }
+  },
+  {
+    "id": "phase6-footnote",
+    "group": "math",
+    "markdown": "body[^n] and ^[note $x$]\n\n[^n]: $$y$$",
+    "options": {}
+  },
+  {
+    "id": "phase6-raw-html",
+    "group": "math",
+    "markdown": "<div>$$x=y$$</div>",
+    "options": {}
+  },
+  {
+    "id": "phase6-raw-mathml",
+    "group": "math",
+    "markdown": "- MathML: <math><mi>x</mi><mo>=</mo><mi>y</mi></math>.",
+    "options": {
+      "partial": false
+    }
+  },
+  {
+    "id": "phase6-block",
+    "group": "toc",
+    "markdown": "[[toc]]",
+    "options": {}
+  },
+  {
+    "id": "phase6-adjacent",
+    "group": "toc",
+    "markdown": "[[toc]][[toc]]\n[[toc]]",
+    "options": {}
+  },
+  {
+    "id": "phase6-arguments",
+    "group": "toc",
+    "markdown": "[[ toc level=\"2\" class=nav ]]",
+    "options": {}
+  },
+  {
+    "id": "phase6-unknown-only",
+    "group": "toc",
+    "markdown": "[[unknown foo=1]]",
+    "options": {}
+  },
+  {
+    "id": "phase6-unknown-case",
+    "group": "toc",
+    "markdown": "[[TOC]]\n[[toc#id]]\n[[toc]]",
+    "options": {}
+  },
+  {
+    "id": "phase6-inside-paragraph",
+    "group": "toc",
+    "markdown": "text [[toc]]\n[[toc]]\nnext",
+    "options": {}
+  },
+  {
+    "id": "phase6-unclosed",
+    "group": "toc",
+    "markdown": "[[toc\n\nText",
+    "options": {}
+  },
+  {
+    "id": "phase6-toc-empty",
+    "group": "toc",
+    "markdown": "[[]]\n\n[[ ]]",
+    "options": {}
+  },
+  {
+    "id": "phase6-setext",
+    "group": "toc",
+    "markdown": "[[toc]]\n---\n\n[[toc]]\n===",
+    "options": {}
+  },
+  {
+    "id": "phase6-containers",
+    "group": "toc",
+    "markdown": "> [[toc]]\n\n- [[toc]]\n- [[unknown]]",
+    "options": {}
+  },
+  {
+    "id": "phase6-multiline",
+    "group": "toc",
+    "markdown": "[[\ntoc\nlevel=2\n]]\n\nAfter",
+    "options": {}
+  },
+  {
+    "id": "phase6-multiline-quote",
+    "group": "toc",
+    "markdown": "> [[toc\n> foo]]\n\nAfter",
+    "options": {}
+  },
+  {
+    "id": "phase6-same-line-tail",
+    "group": "toc",
+    "markdown": "[[toc]]# Title\n\n[[unknown]]text",
+    "options": {}
+  },
+  {
+    "id": "phase6-code",
+    "group": "toc",
+    "markdown": "`[[toc]]`\n\n```\n[[toc]]\n```\n\n    [[toc]]",
+    "options": {}
+  },
+  {
+    "id": "phase6-yaml-flag",
+    "group": "toc",
+    "markdown": "---\nvfm: {toc: true}\n---\n# Title",
+    "options": {
+      "partial": false
+    }
+  },
+  {
+    "id": "phase6-yaml-false",
+    "group": "toc",
+    "markdown": "---\nvfm: {toc: false}\n---\n[[toc]]\n\n# Title",
+    "options": {
+      "partial": false
+    }
   }
 ]

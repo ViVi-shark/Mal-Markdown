@@ -3,14 +3,17 @@ import re
 from collections.abc import Mapping
 
 from ...nodes import (
-    BlockNode, CodeBlock, CodeSpan, Document, Emphasis, FootnoteDefinition,
+    BlockNode, CodeBlock, CodeSpan, DisplayMath, Document, Emphasis, FootnoteDefinition,
     FootnoteDefinitionPosition, FootnoteReference, HardBreak, Heading, HtmlBlock, HtmlInline,
-    Image, InlineFootnote, InlineNode, Link, ListBlock, ListItem, Node, Paragraph, Ruby, Section,
+    Image, InlineFootnote, InlineMath, InlineNode, Link, ListBlock, ListItem, MathBlock, Node,
+    Paragraph, Ruby, Section, Shortcode,
     SoftBreak,
     StrongEmphasis,
     Strikethrough, Text, VfmYamlFrontMatter, GitHubYamlFrontMatter,
 )
 from ..commonmark.html import Parts
+from ..gfm_on_github.math import MathRenderer, code_math
+from ...nodes.base import require_string
 from ..commonmark.support import Capabilities
 from .metadata import VfmMetadata, attrs
 from .footnotes import FootnotePlan, Call, Note, NoteCall
@@ -29,13 +32,14 @@ class VfmOutput(GfmOutput):
     capabilities = Capabilities(
         containers=GfmOutput.capabilities.containers + (Ruby, FootnoteDefinition, InlineFootnote),
         leaves=GfmOutput.capabilities.leaves + (GitHubYamlFrontMatter, VfmYamlFrontMatter,
-                                                FootnoteReference, FootnoteDefinitionPosition),
+                                                FootnoteReference, FootnoteDefinitionPosition,
+                                                DisplayMath, InlineMath, MathBlock, Shortcode),
         tasks=True, attributes=True, figure_metadata=True,
     )
 
     def __init__(self, *, pretty: bool, line_numbers: bool, allow_raw_html: bool,
                  metadata: VfmMetadata, options: VfmOptions, safety: VfmSafetyOptions,
-                 full_document: bool) -> None:
+                 full_document: bool, math_renderer: MathRenderer = code_math) -> None:
         super().__init__(pretty=not metadata.boolean('disableFormatHtml', not pretty),
                          line_numbers=line_numbers, allow_raw_html=allow_raw_html)
         self.metadata = metadata
@@ -46,6 +50,8 @@ class VfmOutput(GfmOutput):
         self.footnotes: FootnotePlan | None = None
         self.link_notes: list[NoteCall] | None = None
         self.full_document = not metadata.boolean('partial', not full_document)
+        self.math_enabled = metadata.boolean("math", options.math)
+        self.math_renderer = math_renderer
         self.hard_line_breaks = metadata.boolean('hardLineBreaks', options.hard_line_breaks)
         self.extensions = options.extensions(metadata.setting('rewriteRelativeHrefExtensions'))
         self.img_figcaption_order = choice(metadata.setting('imgFigcaptionOrder'),
@@ -252,8 +258,37 @@ class VfmOutput(GfmOutput):
         return f'<input type="checkbox"{checked} disabled{self.location(item)}> '
 
     @staticmethod
+    def formula_source(node: InlineMath | DisplayMath | MathBlock) -> str:
+        marker = '$' if isinstance(node, InlineMath) else '$$'
+        return marker + node.text + marker
+
+    @staticmethod
+    def formula_text(node: InlineMath | DisplayMath | MathBlock) -> str:
+        if isinstance(node, InlineMath):
+            return '\\(' + node.text + '\\)'
+        return VfmOutput.formula_source(node)
+
+    @staticmethod
     def extra_text(node: InlineNode) -> str | tuple[InlineNode, ...]:
+        if isinstance(node, (InlineMath, DisplayMath)):
+            # Metadata reads the heading before the VFM math transform.
+            return VfmOutput.formula_source(node)
         return node.contents if isinstance(node, Ruby) else GfmOutput.extra_text(node)
+
+    def math(self, node: InlineMath | DisplayMath | MathBlock) -> str:
+        if not self.math_enabled:
+            return escaped(self.formula_source(node))
+        if self.math_renderer is not code_math:
+            markup = self.math_renderer(node.text, display=not isinstance(node, InlineMath),
+                                        line=node.line if self.line_numbers else None)
+            require_string(markup, 'math_renderer result')
+            return markup
+        # Native VFM's source-only MathJax markup is inert, absent a script.
+        # Never load or insert MathJax or turn TeX into MathML automatically.
+        mode = 'inline' if isinstance(node, InlineMath) else 'display'
+        loc = self.location(node)
+        return (f'<span class="math {mode}" data-math-typeset="true"{loc}>'
+                + escaped(self.formula_text(node)) + '</span>')
 
     def raw_html(self, node: HtmlBlock | HtmlInline) -> str:
         if self.safety.allow_unfiltered_raw_html:
@@ -283,6 +318,15 @@ class VfmOutput(GfmOutput):
                 note = self.footnotes.placements.get(id(node))
                 if note is not None:
                     yield from self.asides([note], depth)
+        elif isinstance(node, Shortcode):
+            if node.identifier == 'toc':
+                yield f'{self.indent(depth)}<div{self.location(node)}></div>{self.nl}'
+        elif isinstance(node, MathBlock):
+            markup = self.math(node)
+            if self.math_renderer is code_math or not self.math_enabled:
+                yield f'{self.indent(depth)}<p>{markup}</p>{self.nl}'
+            else:
+                yield f'{self.indent(depth)}{markup}{self.nl}'
         elif isinstance(node, CodeBlock):
             yield from self.code_block(node, depth)
         elif isinstance(node, Paragraph) and self.paragraph_is_block(node):
@@ -364,6 +408,9 @@ class VfmOutput(GfmOutput):
                 parts.append(properties['aria-label'])
             elif isinstance(node, (Text, CodeSpan)):
                 parts.append(node.text)
+            elif isinstance(node, (InlineMath, DisplayMath, MathBlock)):
+                parts.append(self.formula_text(node) if self.math_enabled
+                             else self.formula_source(node))
             elif isinstance(node, Image):
                 parts.append(self.image_properties(node).get('alt', ''))
             elif isinstance(node, Ruby):
@@ -460,6 +507,8 @@ class VfmOutput(GfmOutput):
                 yield from self.footnote_call(node)
             else:
                 self.link_notes.append(node)
+        elif isinstance(node, (InlineMath, DisplayMath)):
+            yield self.math(node)
         elif isinstance(node, Ruby):
             yield f'<ruby{loc}>'
             for child in node.contents:

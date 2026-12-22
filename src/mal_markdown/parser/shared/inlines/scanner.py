@@ -4,6 +4,7 @@ from dataclasses import dataclass, field
 import re
 
 from ..common.link_syntax import DestinationIndex
+from ...vfm.math import MathDelimiters
 
 
 @dataclass(slots=True)
@@ -11,6 +12,7 @@ class InlineScanner:
     text: str
     position: int = 0
     line: int | None = field(default=None, kw_only=True)
+    _vfm_math: MathDelimiters | None = field(default=None, init=False, repr=False)
     _note_brackets: dict[int, int] | None = field(default=None, init=False, repr=False)
     _ruby_pipes: list[int] | None = field(default=None, init=False, repr=False)
     _ticks: dict[int, list[int]] = field(init=False, default_factory=dict, repr=False)
@@ -59,6 +61,11 @@ class InlineScanner:
         end = self.text.find(marker, start)
         self._terminators[marker] = (start, end)
         return end
+
+    def vfm_math_bounds(self) -> tuple[int, int] | None:
+        if self._vfm_math is None:
+            self._vfm_math = MathDelimiters(self.text)
+        return self._vfm_math.bounds(self.text, self.position)
 
     def ruby_bounds(self) -> tuple[int, int] | None:
         """Find the earliest valid pipe and close brace on this physical line."""

@@ -1,14 +1,16 @@
 """Phase 1: line-oriented container stack with reusable leaf rules."""
-from collections.abc import Iterator
+from collections.abc import Iterator, Mapping
+from bisect import bisect_left
 from itertools import chain, islice, tee
 import re
 
+from ..._syntax import Fragment, Segment
 from ...gfm_on_github.alerts import alert_kind
 from ...gfm_on_github.footnotes import definition as github_definition
 from ...vfm.footnotes import definition as vfm_definition
 from ...gfm_on_github.front_matter import front_matter
 from ...vfm.front_matter import front_matter as vfm_yaml_front_matter
-from ....nodes import VfmYamlFrontMatter, GitHubYamlFrontMatter
+from ....nodes import VfmYamlFrontMatter, GitHubYamlFrontMatter, Shortcode, SourceSpan
 from ...gfm_on_github.math import display_math
 from ..common.references import normalize_label
 from ...spec import features_for, normalize_spec
@@ -62,6 +64,7 @@ class _BlockSession:
         features = features_for(context.spec)
         self.features = features
         self.lines: Iterator[SourceLine] = iter(())
+        self.shortcode_closers: list[int] = []
         self.tasks = features.tasks
         self.table = TableRule() if features.tables else None
         self.rules: tuple[BlockRule[BlockState, Frame], ...] = (
@@ -113,6 +116,15 @@ class _BlockSession:
                 metadata = front_matter(reader.text, self.context)
             else:
                 metadata = None
+            self.context._vfm_math_enabled = self.context.vfm_math
+            if (self.features.vfm_math and metadata is not None
+                    and isinstance(metadata.data, Mapping)):
+                settings = metadata.data.get('vfm')
+                value = settings.get('math') if isinstance(settings, Mapping) else None
+                if isinstance(value, bool):
+                    self.context._vfm_math_enabled = value
+            if self.features.vfm_shortcodes:
+                self.shortcode_closers = [m.start() for m in re.finditer(r'(?=\]\])', reader.text)]
             self.lines = iter(reader)
             if metadata is not None:
                 assert metadata.source is not None
@@ -285,6 +297,91 @@ class _BlockSession:
             container.end = math.source.end
         return True
 
+    def _shortcode(self, line: LineScanner) -> bool:
+        """Recognize a block shortcode, committing lookahead only on success."""
+        if line.indent or not line.content.startswith('[['):
+            return False
+        first = line.line
+        start = first.start + first.text_offset
+        index = bisect_left(self.shortcode_closers, start + 2)
+        if index == len(self.shortcode_closers):
+            return False
+        limit = self.shortcode_closers[index]
+        self.lines, ahead = tee(self.lines)
+        syntax = self.context._syntax
+        checkpoint = len(syntax.captures) if syntax is not None else 0
+        residual = first
+        offset = 2
+        parts: list[str] = []
+        segments: list[Segment] = []
+        length = 0
+        while True:
+            raw = residual.text
+            close = raw.find(']]', offset)
+            text = raw[offset:close if close >= 0 else len(raw)]
+            padding = max(0, residual._padding - offset)
+            if syntax is not None and len(text) > padding:
+                original = syntax.original(residual.start + residual.text_offset
+                                           + max(0, offset - residual._padding))
+                segments.append(Segment(length + padding, length + len(text), original))
+            parts.append(text)
+            length += len(text) + 1
+            if close >= 0:
+                break
+            physical = next(ahead, None)
+            if physical is None or physical.start > limit:
+                if syntax is not None:
+                    del syntax.captures[checkpoint:]
+                return False
+            next_line = self._residual(physical)
+            if next_line is None:
+                if syntax is not None:
+                    del syntax.captures[checkpoint:]
+                return False
+            residual = next_line
+            offset = 0
+        inner = '\n'.join(parts)
+        word = re.search(r'\S+', inner)
+        if word is None:
+            if syntax is not None:
+                del syntax.captures[checkpoint:]
+            return False
+        tail = raw[close + 2:]
+        if not tail.strip(' \t'):
+            # Setext has precedence over shortcode tokenization in VFM.
+            ahead, peek = tee(ahead)
+            following = next(peek, None)
+            saved = len(syntax.captures) if syntax is not None else 0
+            candidate = self._residual(following) if following is not None else None
+            if syntax is not None:
+                del syntax.captures[saved:]
+            if candidate is not None:
+                scanner = LineScanner(candidate)
+                if scanner.indent < 4 and re.fullmatch(r'(?:=+|-+)[ \t]*', scanner.content):
+                    if syntax is not None:
+                        del syntax.captures[checkpoint:]
+                    return False
+        end = residual.start + residual.text_offset + close + 2 - residual._padding
+        if syntax is not None:
+            syntax.marker('shortcode', syntax.original(start), syntax.original(start + 2))
+            fragment = Fragment(tuple(segments), syntax.captures, window=syntax.window)
+            fragment.record('shortcode.identifier', word.start(), word.end())
+            remainder = inner[word.end():]
+            trimmed = remainder.strip()
+            if trimmed:
+                begin = word.end() + len(remainder) - len(remainder.lstrip())
+                fragment.record('shortcode.arguments', begin, begin + len(trimmed))
+            syntax.marker('shortcode', syntax.original(end - 2), syntax.original(end))
+        self.lines = ahead
+        self.state.emit(Shortcode(word[0], inner[word.end():].strip(),
+                                  source=SourceSpan(start, end)), self.context)
+        for container in self.stack:
+            container.end = residual.end
+        if tail.strip(' \t'):
+            rest = SourceLine(tail, end, residual.end, residual.number, residual.has_ending)
+            self.state.scanner = LineScanner(rest)
+        return True
+
     def _start_blocks(self, physical: SourceLine) -> None:
         """Open containers and dispatch the remaining leaf content."""
         # Start containers repeatedly on the same physical line. A thematic
@@ -304,6 +401,12 @@ class _BlockSession:
             if (self.table is not None and self.state.rule is self.paragraph
                     and self.table.try_start(self.state, self.context)):
                 return
+            if (self.features.vfm_shortcodes and self.state.rule is not self.paragraph
+                    and self._shortcode(line)):
+                if self.state.scanner is None:
+                    return
+                physical = self.state.line.line
+                continue
             if self.features.github_math and line.first == '$' and self._math(line):
                 return
             if self.features.github_footnotes or self.features.vfm_footnotes:

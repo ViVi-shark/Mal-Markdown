@@ -31,6 +31,7 @@ class VfmOptions:
     language: str | None = None
     style: str | tuple[str, ...] = ()
     hard_line_breaks: bool = False
+    math: bool = True
     rewrite_relative_href_extensions: bool | tuple[str, ...] = False
     img_figcaption_order: str = 'img-figcaption'
     assign_id_to_figcaption: bool = False
@@ -48,7 +49,8 @@ class VfmOptions:
         else:
             styles = _string_tuple(styles, 'style')
         object.__setattr__(self, 'style', styles)
-        for name in ('hard_line_breaks', 'assign_id_to_figcaption', 'parse_figcaption_as_inline'):
+        for name in ('hard_line_breaks', 'math', 'assign_id_to_figcaption',
+                     'parse_figcaption_as_inline'):
             if type(getattr(self, name)) is not bool:
                 raise TypeError(f'{name} must be a boolean')
         for name, allowed in (

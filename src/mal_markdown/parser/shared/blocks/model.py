@@ -10,7 +10,7 @@ from typing import ClassVar, TypeAlias
 
 from ....nodes import (
     CodeBlock, FootnoteDefinitionPosition, HtmlBlock, LinkDefinition, MathBlock, SourceSpan,
-    ThematicBreak,
+    Shortcode, ThematicBreak,
     VfmYamlFrontMatter, GitHubYamlFrontMatter,
 )
 
@@ -53,7 +53,7 @@ class RawTable(_Located):
 
 LeafBlock: TypeAlias = (
     RawTable | RawParagraph | RawHeading | CodeBlock | HtmlBlock | ThematicBreak | MathBlock
-    | FootnoteDefinitionPosition
+    | FootnoteDefinitionPosition | Shortcode
 )
 
 

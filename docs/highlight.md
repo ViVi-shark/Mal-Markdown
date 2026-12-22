@@ -73,7 +73,7 @@ session.clear()
 通常の `highlight` では呼び出しをまたいで原文を保持しません。
 
 各回でブロック構造と定義を再確認し、同じ入力に対するインライン解析だけを再利用します。
-リンクの参照表や脚注の識別子が変わると、以前の結果を使わず解析し直します。
+リンクの参照表、脚注の識別子、VFM の有効な数式設定が変わると、以前の結果を使わず解析し直します。
 長い単一段落を編集した場合や定義が変化した場合は、再利用による短縮が小さくなります。
 
 ## 座標とタグの読み方
@@ -121,7 +121,8 @@ assert (utf8[-1].start, utf8[-1].end) == (11, 13)
 | GitHub の YAML フロントマター | Yamlgreipr の各タグに `yaml.` を付加（例 `yaml.mapping.key`、`yaml.string.plain`） | `punctuation.front_matter` |
 | GitHub / VFM の脚注 | `footnote.reference`、`footnote.definition`、`footnote.inline`（VFM のみ） | `punctuation.footnote` |
 | GitHub の注意・補足ブロック | — | `alert.marker` |
-| GitHub の数式 | `math.inline`、`math.block` | `punctuation.math` |
+| GitHub / VFM の数式 | `math.inline`、`math.block`（GitHub）、`math.display`（VFM） | `punctuation.math` |
+| VFM のショートコード | `shortcode.identifier`、`shortcode.arguments` | `punctuation.shortcode` |
 | GitHub の絵文字ショートコード | `emoji` | ショートコード全体に付与 |
 
 自動リンクは原文の URL やメールアドレスに `link.destination` が付きます。
@@ -132,7 +133,8 @@ VFM の認識済み YAML フロントマターも Yamlgreipr のタグに `yaml.
 不正な VFM フロントマターは通常のパースと同じ `VfmFrontMatterError` になります。
 VFM の fenced code の言語とキャプションを `code.language`、`code.caption` で取得できます。
 属性リストは `punctuation.attribute`、コード本体は従来の `code.block` です。
-コードや数式の中の言語は解析しません。`math` を指定したフェンスは GFM on GitHub で数式として扱い、情報文字列は `code.info` で取得できます。
+コードや数式の中の言語は解析しません。`math` を指定したフェンスは GFM on GitHub で数式として扱い、情報文字列は `code.info` で取得できます。VFM の math フェンスは通常のコードです。
+VFM の `vfm_math=False` は数式ハイライトを無効にし、有効な YAML の `vfm.math` を優先します。
 
 ## JSON と CLI
 

@@ -82,11 +82,6 @@ class VfmPhase4Tests(unittest.TestCase):
                     # Prism output is intentionally excluded; preserve code text and all
                     # remaining elements/attributes. No other inline spans are stripped.
                     reference = re.sub(r'<span class="token[^"]*">|</span>', '', reference)
-                if name == 'image-caption-markdown':
-                    # Math parsing is a later phase; Ruby and strong must already match.
-                    reference = reference.replace(
-                        '<span class="math inline" data-math-typeset="true">\\(x\\)</span>',
-                        '$x$').replace('\\(x\\)', '$x$')
                 actual = output(case['markdown'], **output_options(case['options'], 'vfm'))
                 self.assertEqual(HtmlEvents(actual).canonical(),
                                  HtmlEvents(reference).canonical())

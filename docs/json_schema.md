@@ -38,6 +38,7 @@ Python のクラスは `mal_markdown.nodes` からインポートできます。
 | `Table` | `table` | alignments: string[], contents: table_row[] | — |
 | `Alert` | `alert` | kind: note / tip / important / warning / caution, contents: block[] | — |
 | `MathBlock` | `math_block` | text: str | — |
+| `Shortcode` | `shortcode` | identifier: str, arguments: str | — |
 
 ## インラインノード
 
@@ -58,6 +59,7 @@ Python のクラスは `mal_markdown.nodes` からインポートできます。
 | `FootnoteReference` | `footnote_reference` | label: str | attributes: object |
 | `InlineFootnote` | `inline_footnote` | contents: inline[] | — |
 | `InlineMath` | `inline_math` | text: str | — |
+| `DisplayMath` | `display_math` | text: str | — |
 
 ## リストと表の構成要素
 
@@ -191,3 +193,10 @@ Section の直下には standalone な Heading を置けます。
 VFM のリスト項目内の Section は見出し属性を持ちます。
 Ruby は `{ "type": "ruby", "contents": [...], "reading": "..." }` で、
 親文字のインラインノード列と読みの文字列を分けます。
+
+### Phase 6 の変更
+
+VFM の `DisplayMath` は段落中にも置けるインラインノードであり、
+GFM on GitHub のブロック型 `MathBlock` とは区別します。
+`Shortcode` は VFM のブロックノードで、識別子・前後空白を除いた引数文字列を保持します。
+未知のショートコードも AST / JSON に保持しますが HTML 出力はしません。

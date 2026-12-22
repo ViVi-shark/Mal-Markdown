@@ -7,7 +7,7 @@ from collections.abc import Iterator, Mapping
 from ..nodes.front_matter import YamlValue
 from ..nodes import (
     Alert, Emoji, FootnoteDefinition, FootnoteDefinitionPosition, FootnoteReference,
-    InlineFootnote, InlineMath, MathBlock, Ruby,
+    DisplayMath, InlineFootnote, InlineMath, MathBlock, Ruby, Shortcode,
     BlockQuote, CodeBlock, CodeSpan, Document, Emphasis, HardBreak, Heading, LinkDefinition,
     HtmlBlock, HtmlInline, Image, Link, ListBlock, ListItem, Node, Paragraph, Section,
     SoftBreak, Strikethrough, StrongEmphasis, Table, TableCell, TableRow, Text, ThematicBreak,
@@ -137,7 +137,7 @@ class JsonSerializer:
             Paragraph, BlockQuote, ListItem, Emphasis, StrongEmphasis, Section,
             Strikethrough, Table, TableRow, TableCell,
             Alert, Emoji, FootnoteDefinition, FootnoteDefinitionPosition, FootnoteReference,
-            InlineFootnote, InlineMath, MathBlock, Ruby,
+            DisplayMath, InlineFootnote, InlineMath, MathBlock, Ruby, Shortcode,
         ) or node.type is None:
             raise TypeError(f'unsupported AST node: {type(node).__name__}')
         result: JsonObject = {'type': node.type}
@@ -165,11 +165,15 @@ class JsonSerializer:
         if isinstance(node, (FootnoteReference, FootnoteDefinition, FootnoteDefinitionPosition)):
             result['label'] = node.label
             return result
+        if isinstance(node, Shortcode):
+            result['identifier'] = node.identifier
+            result['arguments'] = node.arguments
+            return result
         if isinstance(node, Alert):
             result['kind'] = node.kind
             return result
         if isinstance(node, (Text, CodeSpan, HtmlInline, HtmlBlock, CodeBlock,
-                             InlineMath, MathBlock)):
+                             InlineMath, DisplayMath, MathBlock)):
             result['text'] = node.text
             if isinstance(node, (HtmlBlock, HtmlInline)) and node.tagfilter is not None:
                 result['tagfilter'] = node.tagfilter

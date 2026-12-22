@@ -37,6 +37,8 @@ def configure(subparser: argparse.ArgumentParser) -> None:
     subparser.add_argument('--table-cell',
                            choices=('align-attribute', 'align-class', 'align-style'),
                            help='VFM table cell alignment policy')
+    subparser.add_argument('--math', action=argparse.BooleanOptionalAction, default=None,
+                           help='enable VFM dollar math (default: enabled)')
     subparser.add_argument('--footnote', choices=('pandoc', 'dpub', 'gcpm'),
                            help='VFM footnote output mode')
     subparser.add_argument('--unsupported', choices=('ignore', 'warn', 'error'), default='warn',
@@ -66,7 +68,7 @@ def run(args: argparse.Namespace) -> int:
             or args.rewrite_relative_href_extensions or args.rewrite_extension
             or args.img_figcaption_order or args.assign_id_to_figcaption
             or args.captionless_image_policy or args.parse_figcaption_as_inline
-            or args.table_cell or args.footnote):
+            or args.table_cell or args.footnote or args.math is not None):
         if args.spec != 'vfm':
             args.command_parser.error('VFM output options require --spec vfm')
         vfm_options = VfmOptions(
@@ -78,6 +80,7 @@ def run(args: argparse.Namespace) -> int:
             parse_figcaption_as_inline=args.parse_figcaption_as_inline,
             table_cell=args.table_cell or 'align-attribute',
             footnote=args.footnote or 'pandoc',
+            math=True if args.math is None else args.math,
             rewrite_relative_href_extensions=(tuple(args.rewrite_extension)
                                               if args.rewrite_extension
                                               else args.rewrite_relative_href_extensions),
@@ -95,7 +98,8 @@ def run(args: argparse.Namespace) -> int:
     diagnostics = (args.parse_spec != 'commonmark' and args.parse_spec != args.spec
                    and args.unsupported != 'ignore')
     document = parse_ast(_read_source(args.input), spec=args.parse_spec,
-                         line_numbers=args.line_numbers or diagnostics)
+                         line_numbers=args.line_numbers or diagnostics,
+                         vfm_math=(args.math is not False if args.parse_spec == "vfm" else True))
     renderer = HtmlRenderer(spec=args.spec, unsupported=args.unsupported,
                             line_numbers=args.line_numbers, allow_raw_html=args.allow_raw_html,
                             pretty=args.pretty, vfm_options=vfm_options, vfm_safety_options=safety)

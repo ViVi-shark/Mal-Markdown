@@ -1,0 +1,56 @@
+{
+  "type": "root",
+  "line": 1,
+  "contents": [
+    {
+      "type": "shortcode",
+      "line": 1,
+      "identifier": "toc",
+      "arguments": "level=2"
+    },
+    {
+      "type": "section",
+      "line": 3,
+      "heading_attributes": {
+        "id": "数式-"
+      },
+      "level": 1,
+      "heading": [
+        {
+          "type": "text",
+          "line": 3,
+          "text": "数式 "
+        },
+        {
+          "type": "inline_math",
+          "line": 3,
+          "text": "x"
+        }
+      ],
+      "contents": [
+        {
+          "type": "paragraph",
+          "line": 5,
+          "contents": [
+            {
+              "type": "text",
+              "line": 5,
+              "text": "式 "
+            },
+            {
+              "type": "display_math",
+              "line": 5,
+              "text": "\ny+x\n"
+            }
+          ]
+        },
+        {
+          "type": "shortcode",
+          "line": 9,
+          "identifier": "unknown",
+          "arguments": "message=\"example\""
+        }
+      ]
+    }
+  ]
+}

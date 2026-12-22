@@ -51,3 +51,31 @@ class FootnoteDefinitionPosition(BlockNode):
         require_string(self.label, 'label')
         if not self.label.strip(' \t\r\n'):
             raise ValueError('label must not be empty')
+
+
+@dataclass(frozen=True, slots=True)
+class DisplayMath(InlineNode):
+    """A VFM double-dollar formula: display style, but inline AST placement."""
+
+    type: ClassVar[str] = 'display_math'
+    text: str
+
+    def __post_init__(self) -> None:
+        Node.__post_init__(self)
+        require_string(self.text, 'text')
+
+
+@dataclass(frozen=True, slots=True)
+class Shortcode(BlockNode):
+    """A VFM block shortcode. Only the exact identifier toc emits HTML."""
+
+    type: ClassVar[str] = 'shortcode'
+    identifier: str
+    arguments: str = ''
+
+    def __post_init__(self) -> None:
+        Node.__post_init__(self)
+        require_string(self.identifier, 'identifier')
+        require_string(self.arguments, 'arguments')
+        if not self.identifier or any(c.isspace() for c in self.identifier):
+            raise ValueError('identifier must be a nonempty word')

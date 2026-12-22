@@ -32,6 +32,7 @@ class InlineCache:
     """One session's preceding inputs, with all document-wide inline dependencies."""
     references: Mapping[str, ReferenceDefinition] = field(default_factory=dict)
     footnotes: dict[str, str] = field(default_factory=dict)
+    vfm_math: bool = True
     entries: dict[tuple[str, bool], tuple[LocalCapture, ...]] = field(default_factory=dict)
 
 
@@ -39,9 +40,12 @@ class MarkdownParser:
     """Produce a sectioned semantic AST for the selected specification."""
 
     def __init__(self, *, spec: str = MarkdownSpec.COMMONMARK,
-                 line_numbers: bool = False) -> None:
+                 line_numbers: bool = False, vfm_math: bool = True) -> None:
         self.line_numbers = check_line_numbers(line_numbers)
         self.spec = normalize_spec(spec)
+        self.vfm_math = vfm_math
+        # Validate once even for an empty highlight window.
+        ParseContext(spec=self.spec, vfm_math=vfm_math)
         self.blocks = BlockParser()
         self.inlines = InlineParser()
 
@@ -51,13 +55,14 @@ class MarkdownParser:
         context = ParseContext(
             spec=self.spec if spec is None else spec,
             line_numbers=self.line_numbers if line_numbers is None else line_numbers,
+            vfm_math=self.vfm_math,
         )
         return self._parse(source, context)
 
     def _syntax_only(self, source: str, window: Window | None,
                      cache: InlineCache | None = None) -> tuple[Capture, ...]:
         """Resolve references globally, then scan only requested inline inputs."""
-        context = ParseContext(spec=self.spec)
+        context = ParseContext(spec=self.spec, vfm_math=self.vfm_math)
         syntax = context._syntax = SyntaxRecorder(source, window)
         # All committed paragraphs, headings and cells are bound by the block
         # rules. No semantic block tree or section grouping is needed here.
@@ -66,7 +71,8 @@ class MarkdownParser:
         previous: dict[tuple[str, bool], tuple[LocalCapture, ...]] = {}
         current: dict[tuple[str, bool], tuple[LocalCapture, ...]] = {}
         if (cache is not None and references == cache.references
-                and context.footnotes == cache.footnotes):
+                and context.footnotes == cache.footnotes
+                and context._vfm_math_enabled == cache.vfm_math):
             previous = cache.entries
         for key in list(syntax.fragments):
             fragment = syntax.fragments[key]
@@ -88,6 +94,7 @@ class MarkdownParser:
         if cache is not None:
             cache.references = references
             cache.footnotes = context.footnotes
+            cache.vfm_math = context._vfm_math_enabled
             cache.entries = current
         return syntax.finish()
 
@@ -95,7 +102,8 @@ class MarkdownParser:
         self, source: str, window: Window | None = None,
     ) -> tuple[Document, tuple[Capture, ...]]:
         """Collect source ranges and the semantic document in a single parse."""
-        context = ParseContext(spec=self.spec, line_numbers=self.line_numbers)
+        context = ParseContext(spec=self.spec, line_numbers=self.line_numbers,
+                               vfm_math=self.vfm_math)
         context._syntax = SyntaxRecorder(source, window)
         document = self._parse(source, context)
         return document, context._syntax.finish()
@@ -165,7 +173,7 @@ class MarkdownParser:
                                                     child.source.start,
                                                     preserve_trailing=slugger is not None)
                 if slugger is not None:
-                    body = self._figure_caption(body)
+                    body = self._figure_caption(body, context)
                 output.append(Paragraph(body, source=child.source, line=child.line))
             elif isinstance(child, RawHeading):
                 title = self.inlines._parse_fragment(child.raw, context, child.line,
@@ -184,7 +192,8 @@ class MarkdownParser:
                 output.append(child)
         raise AssertionError('missing document frame')
 
-    def _figure_caption(self, contents: tuple[InlineNode, ...]) -> tuple[InlineNode, ...]:
+    def _figure_caption(self, contents: tuple[InlineNode, ...],
+                        parent: ParseContext) -> tuple[InlineNode, ...]:
         index = lone_image_index(contents)
         if index is None:
             return contents
@@ -196,7 +205,7 @@ class MarkdownParser:
         # uses the first paragraph. Keep both forms so render-time options
         # can change the projection without importing a parser into renderers.
         # No recursive figure conversion: nested images are inline content.
-        context = ParseContext(spec=MarkdownSpec.VFM)
+        context = ParseContext(spec=MarkdownSpec.VFM, vfm_math=parent._vfm_math_enabled)
         try:
             parsed = self.blocks.parse(image.alt_text, context=context)
         except VfmFrontMatterError:
@@ -210,6 +219,6 @@ class MarkdownParser:
 
 
 def parse_ast(source: str, *, spec: str = MarkdownSpec.COMMONMARK,
-              line_numbers: bool = False) -> Document:
+              line_numbers: bool = False, vfm_math: bool = True) -> Document:
     """Parse a Markdown document into its semantic AST."""
-    return MarkdownParser(spec=spec, line_numbers=line_numbers).parse(source)
+    return MarkdownParser(spec=spec, line_numbers=line_numbers, vfm_math=vfm_math).parse(source)

@@ -87,3 +87,10 @@ VFM フロントマターは独立した認識規則と `VfmYamlFrontMatter` ノ
 VFM の脚注は、定義本文を Document.footnotes、定義位置を FootnoteDefinitionPosition、
 インライン脚注を InlineFootnote に保持します。レンダラーは文書単位の FootnotePlan で
 出力方式別の番号・重複・配置を計算し、同じ AST の再利用やストリーミングを保証します。
+
+### VFM Phase 6
+
+`parser/vfm/math.py` が閉じドルを一度索引化し、共有インラインディスパッチャから VFM 規則だけを起動します。
+ブロックパーサーは VFM かつブロック先頭のショートコードに専用の投機的先読みを行い、成功時だけ入力と構文範囲を確定します。
+設定は入力側 `ParseContext` と出力側 `VfmOptions` に分離し、有効な YAML を双方で優先します。
+ハイライトの再利用キーにも有効な math 設定を反映します。レンダラーは AST のみから原文マークアップを生成し、外部処理や再解析を行いません。

@@ -29,6 +29,9 @@ assert json.loads(parse_json(source, spec="gfm", indent=2)) == data
 同じ文書を複数の形式に変換する場合は、`parse_ast` の結果を `JsonSerializer` や [HTML レンダラー](render.md) に渡すと、解析を一度にまとめられます。
 JSON から AST への復元には対応していません。
 
+VFM 専用の入力設定 `vfm_math=False` を指定すると数式を通常 Markdown として解析します。
+有効な YAML の `vfm.math` を優先します。低レベル API では `ParseContext(spec="vfm", vfm_math=False)` を共有してください。
+
 ## 文書の構造
 
 `Document.contents` は本文のブロック列です。文書直下の見出しは、本文と下位の見出しを含む [Section](sections.md) になります。
@@ -36,6 +39,7 @@ JSON から AST への復元には対応していません。
 VFM では `VfmYamlFrontMatter` として解析値・原文を保持し、認識された不正 YAML は `VfmFrontMatterError` になります。
 脚注とリンクの定義は `Document.footnotes` と `Document.link_definitions` から取得できます。
 VFM は `FootnoteDefinitionPosition` で定義位置も保持し、`InlineFootnote` はその場でインライン本文を持ちます。
+数式は `InlineMath` / `DisplayMath`、ブロックショートコードは `Shortcode` として保持します。
 定義が参照より後ろにあっても、`Link` と `Image` には解決したリンク先が入ります。
 
 ```python

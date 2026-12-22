@@ -20,9 +20,14 @@ def render(source: str | Document, *, full_document: bool,
                             vfm_safety_options=vfm_safety_options)
     if isinstance(source, str):
         from .parser import parse_ast
+        from .parser.spec import normalize_spec, MarkdownSpec
 
         grammar = 'commonmark' if parse_spec is None else parse_spec
-        document = parse_ast(source, spec=grammar, line_numbers=line_numbers)
+        # A native VFM math flag affects parsing as well as HTML, but
+        # must never change the independent CommonMark/GFM input grammar.
+        math = (vfm_options.math if vfm_options is not None
+                and normalize_spec(grammar) == MarkdownSpec.VFM else True)
+        document = parse_ast(source, spec=grammar, line_numbers=line_numbers, vfm_math=math)
     elif isinstance(source, Document):
         if parse_spec is not None:
             raise ValueError('parse_spec applies only to Markdown source')

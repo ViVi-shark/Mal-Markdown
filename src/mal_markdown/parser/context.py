@@ -22,6 +22,8 @@ class ParseContext:
     references: ReferenceMap = field(default_factory=ReferenceMap)
     spec: str = field(default=MarkdownSpec.COMMONMARK, kw_only=True)
     line_numbers: bool = field(default=False, kw_only=True)
+    vfm_math: bool = field(default=True, kw_only=True)
+    _vfm_math_enabled: bool = field(default=True, init=False, repr=False)
     footnotes: dict[str, str] = field(default_factory=dict, init=False, repr=False)
     link_definitions: list[LinkDefinition] = field(default_factory=list, init=False, repr=False)
     _syntax: SyntaxRecorder | None = field(default=None, init=False, repr=False, compare=False)
@@ -30,6 +32,11 @@ class ParseContext:
     def __post_init__(self) -> None:
         self.spec = normalize_spec(self.spec)
         check_line_numbers(self.line_numbers)
+        if type(self.vfm_math) is not bool:
+            raise TypeError("vfm_math must be a boolean")
+        if not self.vfm_math and self.spec != MarkdownSpec.VFM:
+            raise ValueError("vfm_math=False requires the VFM input specification")
+        self._vfm_math_enabled = self.vfm_math
 
     def index_source(self, normalized: str) -> None:
         if self.line_numbers:

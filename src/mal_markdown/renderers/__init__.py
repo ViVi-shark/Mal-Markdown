@@ -114,7 +114,7 @@ class HtmlRenderer:
                             metadata=VfmMetadata.from_document(document),
                             options=self.vfm_options or VfmOptions(),
                             safety=self.vfm_safety_options or VfmSafetyOptions(),
-                            full_document=full_document)
+                            full_document=full_document, math_renderer=self.math_renderer)
             return vfm.fragments(document, title)
         if full_document:
             if title is None:

@@ -14,10 +14,20 @@ def paragraph_raw(frame: Frame) -> str:
 
 
 def _consume(state: BlockState, context: ParseContext) -> None:
+    line = state.line
+    # In VFM, a formula can include literal indentation on later physical
+    # lines. Outside formulas the inline line-break rule skips indentation.
+    preserve = (context.spec == MarkdownSpec.VFM and context._vfm_math_enabled
+                and state.frame is not None and state.frame.vfm_math_seen
+                and not line.line._padding)
     if context._syntax is not None:
-        line = state.line
-        context._syntax.content_starts[line.line.start] = context._syntax.content_start(line)
-    state.consume(state.line.content)
+        syntax = context._syntax
+        syntax.content_starts[line.line.start] = (
+            syntax.original(line.line.start + line.line.text_offset)
+            if preserve else syntax.content_start(line))
+    if context.spec == MarkdownSpec.VFM and state.frame is not None:
+        state.frame.vfm_math_seen |= '$' in line.content
+    state.consume(line.line.text if preserve else line.content)
 
 
 class ParagraphRule:

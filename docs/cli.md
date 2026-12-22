@@ -56,6 +56,8 @@ VFM では `vfm.partial` が出力範囲を上書きできます。
 図版・表の VFM 専用フラグは `--img-figcaption-order`、`--assign-id-to-figcaption`、
 `--captionless-image-policy`、`--parse-figcaption-as-inline`、`--table-cell` です。
 脚注方式は `--footnote pandoc|dpub|gcpm` で指定できます（VFM 出力専用）。
+VFM の数式は `--math` / `--no-math` で切り替えます。入力仕様も VFM なら解析に適用されます。
+`parse` / `highlight` でも `--spec vfm --no-math` が使え、YAML の有効な `vfm.math` を優先します。
 詳細は [VFM の設定](vfm.md) を参照してください。
 生 HTML、未対応ノード、その他のオプションは [HTML レンダラー](render.md) を参照してください。
 

@@ -65,9 +65,10 @@ def extract_definitions(frame: Frame, context: ParseContext) -> int:
     pos = 0
     consumed = 0
     while pos < len(text):
-        if context.spec == MarkdownSpec.VFM and text.startswith('[^', pos):
+        begin = _space(text, pos) if context.spec == MarkdownSpec.VFM else pos
+        if context.spec == MarkdownSpec.VFM and text.startswith('[^', begin):
             break
-        found = scan_definition(text, pos, syntax=syntax)
+        found = scan_definition(text, begin, syntax=syntax)
         if found is None:
             break
         label, definition, end = found

@@ -17,6 +17,7 @@ class Frame:
     end: int
     lines: list[str] = field(default_factory=list)
     line_starts: list[int] = field(default_factory=list)
+    vfm_math_seen: bool = field(default=False, kw_only=True)
 
     @property
     def span(self) -> SourceSpan:

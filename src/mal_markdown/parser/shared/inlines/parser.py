@@ -1,4 +1,5 @@
 """Shared phase 2 dispatcher and specification-specific inline rules."""
+from .vfm_math import VfmMathRule
 from .vfm_footnotes import VfmFootnoteReferenceRule, VfmInlineFootnoteRule
 from ...gfm_on_github.emoji import EmojiRule
 from ...gfm_on_github.inlines import FootnoteRule, InlineMathRule
@@ -44,6 +45,9 @@ class InlineParser:
         stops = ''
         if features.github_math:
             rules.append(InlineMathRule())
+            stops += '$'
+        if features.vfm_math:
+            rules.append(VfmMathRule())
             stops += '$'
         if features.github_footnotes:
             rules.append(FootnoteRule())

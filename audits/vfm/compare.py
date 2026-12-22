@@ -18,7 +18,7 @@ PROFILES = ('commonmark', 'gfm', 'gfm-on-github', 'vfm')
 VFM_OPTIONS = {'partial', 'title', 'language', 'style', 'hardLineBreaks',
                'rewriteRelativeHrefExtensions', 'disableFormatHtml',
                'imgFigcaptionOrder', 'assignIdToFigcaption', 'captionlessImagePolicy',
-               'parseFigcaptionAsInline', 'table', 'footnote'}
+               'parseFigcaptionAsInline', 'table', 'footnote', 'math'}
 
 
 def output_options(options, spec):
@@ -38,6 +38,7 @@ def output_options(options, spec):
                 parse_figcaption_as_inline=options.get('parseFigcaptionAsInline', False),
                 table_cell=options.get('table', {}).get('cell', 'align-attribute'),
                 footnote=options.get('footnote', 'pandoc'),
+                math=options.get('math', True),
                 style=styles if isinstance(styles, str) else tuple(styles),
                 hard_line_breaks=options.get('hardLineBreaks', False),
                 rewrite_relative_href_extensions=(tuple(rewrite)
@@ -58,7 +59,8 @@ def compare(spec, *, trusted_vfm=False):
         original = results[case['id']]
         # Record AST shape even when rendering options cannot be mapped.
         try:
-            doc = parse_ast(case['markdown'], spec=spec)
+            doc = parse_ast(case['markdown'], spec=spec,
+                            vfm_math=options.get('math', True) if spec == 'vfm' else True)
         except VfmFrontMatterError as exc:
             row['status'] = 'reference-error' if 'error' in original else 'parse-error'
             row['error'] = str(exc)
