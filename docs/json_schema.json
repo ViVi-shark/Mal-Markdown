@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "Mal Markdown semantic AST (draft 6)",
+  "title": "Mal Markdown semantic AST (draft 7)",
   "type": "object",
   "properties": {
     "type": {
@@ -17,7 +17,10 @@
       }
     },
     "front_matter": {
-      "$ref": "#/$defs/yaml_front_matter"
+      "oneOf": [
+        {"$ref": "#/$defs/yaml_front_matter"},
+        {"$ref": "#/$defs/vfm_front_matter"}
+      ]
     },
     "footnotes": {
       "type": "array",
@@ -59,6 +62,51 @@
         "type",
         "text",
         "data"
+      ],
+      "additionalProperties": false
+    },
+    "vfm_front_matter": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "vfm_front_matter"
+        },
+        "text": {
+          "type": "string"
+        },
+        "data": {
+          "type": [
+            "object",
+            "array",
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "non_finite": {
+          "type": "object",
+          "propertyNames": {
+            "pattern": "^(?:/(?:[^~/]|~[01])*)*$"
+          },
+          "additionalProperties": {
+            "enum": [
+              "NaN",
+              "Infinity",
+              "-Infinity"
+            ]
+          }
+        },
+        "line": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "type",
+        "text",
+        "data",
+        "non_finite"
       ],
       "additionalProperties": false
     },

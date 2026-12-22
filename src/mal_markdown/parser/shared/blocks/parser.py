@@ -1,10 +1,12 @@
 """Phase 1: line-oriented container stack with reusable leaf rules."""
 from collections.abc import Iterator
-from itertools import islice, tee
+from itertools import chain, islice, tee
 
 from ...gfm_on_github.alerts import alert_kind
 from ...gfm_on_github.footnotes import definition
 from ...gfm_on_github.front_matter import front_matter
+from ...vfm.front_matter import front_matter as vfm_front_matter
+from ....nodes import VfmFrontMatter, YamlFrontMatter
 from ...gfm_on_github.math import display_math
 from ..common.references import normalize_label
 from ...spec import features_for, normalize_spec
@@ -102,11 +104,24 @@ class _BlockSession:
             reader = SourceReader(source)
             self.context.index_source(reader.text)
             first_link = len(self.context.link_definitions)
-            metadata = (front_matter(reader.text, self.context)
-                        if self.features.github_front_matter else None)
+            metadata: VfmFrontMatter | YamlFrontMatter | None
+            if self.features.vfm_front_matter:
+                metadata = vfm_front_matter(reader.text, self.context)
+            elif self.features.github_front_matter:
+                metadata = front_matter(reader.text, self.context)
+            else:
+                metadata = None
             self.lines = iter(reader)
             if metadata is not None:
-                self.lines = islice(self.lines, metadata.text.count('\n') + 2, None)
+                assert metadata.source is not None
+                end = metadata.source.end
+                self.lines = islice(self.lines, reader.text.count('\n', 0, end), None)
+                if end and reader.text[end - 1] != '\n':
+                    line = next(self.lines, None)
+                    if line is not None and end < line.end:
+                        rest = SourceLine(reader.text[end:line.end - int(line.has_ending)],
+                                          end, line.end, line.number, line.has_ending)
+                        self.lines = chain((rest,), self.lines)
             while (line := next(self.lines, None)) is not None:
                 self._line(line)
             self._close_to(1)

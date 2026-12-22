@@ -644,6 +644,241 @@
         },
         "title": "Body"
       }
+    },
+    {
+      "id": "metadata-partial-priority",
+      "html": "<p>a<br>\nb</p>",
+      "metadata": {
+        "vfm": {
+          "toc": false,
+          "assignIdToFigcaption": false,
+          "hardLineBreaks": true,
+          "partial": true
+        }
+      }
+    },
+    {
+      "id": "metadata-full-priority",
+      "html": "<!doctype html>\n<html>\n<head>\n<meta charset=\"utf-8\">\n<title>YAML</title>\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n</head>\n<body>\n<p>a\nb</p>\n</body>\n</html>\n",
+      "metadata": {
+        "title": "YAML",
+        "vfm": {
+          "toc": false,
+          "assignIdToFigcaption": false,
+          "hardLineBreaks": false,
+          "partial": false
+        }
+      }
+    },
+    {
+      "id": "metadata-style-option",
+      "html": "<!doctype html>\n<html lang=\"ja\">\n<head>\n<meta charset=\"utf-8\">\n<title>Fallback</title>\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n\n<link rel=\"stylesheet\" href=\"first.css\">\n<link rel=\"stylesheet\" type=\"text/css\" href=\"second.css\">\n<link rel=\"stylesheet\" type=\"text/css\" href=\"third.css\">\n</head>\n<body>\n<p>Text</p>\n</body>\n</html>\n",
+      "metadata": {
+        "link": [
+          [
+            {
+              "name": "rel",
+              "value": "stylesheet"
+            },
+            {
+              "name": "href",
+              "value": "first.css"
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "id": "metadata-title-fallback",
+      "html": "<!doctype html>\n<html>\n<head>\n<meta charset=\"utf-8\">\n<title>First heading</title>\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n</head>\n<body>\n<section class=\"level3\"><h3 id=\"first-heading\">First heading</h3></section>\n<section class=\"level1\"><h1 id=\"second-heading\">Second heading</h1></section>\n</body>\n</html>\n",
+      "metadata": {
+        "title": "First heading"
+      }
+    },
+    {
+      "id": "metadata-empty-title",
+      "html": "<!doctype html>\n<html lang=\"\">\n<head>\n<meta charset=\"utf-8\">\n<title></title>\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n</head>\n<body>\n<p>Text</p>\n</body>\n</html>\n",
+      "metadata": {
+        "title": "",
+        "lang": ""
+      }
+    },
+    {
+      "id": "metadata-sequence",
+      "html": "<!doctype html>\n<html>\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"0\" content=\"first\">\n<meta name=\"1\" content=\"second\">\n</head>\n<body>\n<p>Text</p>\n</body>\n</html>\n",
+      "metadata": {
+        "meta": [
+          [
+            {
+              "name": "name",
+              "value": "0"
+            },
+            {
+              "name": "content",
+              "value": "first"
+            }
+          ],
+          [
+            {
+              "name": "name",
+              "value": "1"
+            },
+            {
+              "name": "content",
+              "value": "second"
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "id": "metadata-scalar-full",
+      "html": "<!doctype html>\n<html>\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n</head>\n<body>\n<p>Text</p>\n</body>\n</html>\n",
+      "metadata": {}
+    },
+    {
+      "id": "metadata-nonfinite-full",
+      "html": "<!doctype html>\n<html>\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"positive\" content=\"Infinity\">\n<meta name=\"negative\" content=\"-Infinity\">\n<meta name=\"nan\" content=\"NaN\">\n<meta name=\"values\" content=\",Infinity,-Infinity,NaN\">\n</head>\n<body>\n<p>Text</p>\n</body>\n</html>\n",
+      "metadata": {
+        "meta": [
+          [
+            {
+              "name": "name",
+              "value": "positive"
+            },
+            {
+              "name": "content",
+              "value": "Infinity"
+            }
+          ],
+          [
+            {
+              "name": "name",
+              "value": "negative"
+            },
+            {
+              "name": "content",
+              "value": "-Infinity"
+            }
+          ],
+          [
+            {
+              "name": "name",
+              "value": "nan"
+            },
+            {
+              "name": "content",
+              "value": "NaN"
+            }
+          ],
+          [
+            {
+              "name": "name",
+              "value": "values"
+            },
+            {
+              "name": "content",
+              "value": ",Infinity,-Infinity,NaN"
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "id": "metadata-close-suffix",
+      "html": "<p>suffix</p>",
+      "metadata": {
+        "title": "Example"
+      }
+    },
+    {
+      "id": "metadata-close-space",
+      "html": "<p>Text</p>",
+      "metadata": {
+        "title": "Example"
+      }
+    },
+    {
+      "id": "metadata-invalid-settings",
+      "html": "<p>a<br>\nb</p>",
+      "metadata": {
+        "vfm": {
+          "toc": false,
+          "assignIdToFigcaption": false,
+          "partial": true
+        }
+      }
+    },
+    {
+      "id": "metadata-rewrite-options",
+      "html": "<p><a href=\"./a.html?q=1#x\">a</a> <a href=\"../b.html\">b</a> <a href=\"/c.md\">c</a> <a href=\"https://example.org/d.md\">d</a> <a href=\"//example.org/e.md\">e</a></p>",
+      "metadata": {
+        "vfm": {
+          "toc": false,
+          "assignIdToFigcaption": false,
+          "rewriteRelativeHrefExtensions": [
+            "md",
+            ".adoc"
+          ]
+        }
+      }
+    },
+    {
+      "id": "metadata-reserved",
+      "html": "<!doctype html>\n<html>\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"custom\" content=\"[object Object]\">\n</head>\n<body>\n<p>Text</p>\n</body>\n</html>\n",
+      "metadata": {
+        "meta": [
+          [
+            {
+              "name": "name",
+              "value": "custom"
+            },
+            {
+              "name": "content",
+              "value": "[object Object]"
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "id": "metadata-scalar-keys",
+      "html": "<!doctype html>\n<html>\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"1\" content=\"one\">\n<meta name=\"false\" content=\"no\">\n</head>\n<body>\n<p>Text</p>\n</body>\n</html>\n",
+      "metadata": {
+        "meta": [
+          [
+            {
+              "name": "name",
+              "value": "1"
+            },
+            {
+              "name": "content",
+              "value": "one"
+            }
+          ],
+          [
+            {
+              "name": "name",
+              "value": "false"
+            },
+            {
+              "name": "content",
+              "value": "no"
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "id": "metadata-document-format",
+      "html": "<!doctype html>\n<html>\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n</head>\n<body>\n<p>Text</p>\n</body>\n</html>\n",
+      "metadata": {
+        "vfm": {
+          "toc": false,
+          "assignIdToFigcaption": false,
+          "disableFormatHtml": true
+        }
+      }
     }
   ]
 }

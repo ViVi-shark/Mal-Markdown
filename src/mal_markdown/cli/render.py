@@ -15,7 +15,16 @@ def configure(subparser: argparse.ArgumentParser) -> None:
     mode = subparser.add_mutually_exclusive_group(required=True)
     mode.add_argument('--full', action='store_true', help='produce a full HTML document')
     mode.add_argument('--fragment', action='store_true', help='produce only the HTML fragment')
-    subparser.add_argument('--title', help='override the level-1 heading or filename (--full)')
+    subparser.add_argument('--title', help='title for full output (VFM metadata takes precedence)')
+    subparser.add_argument('--language', help='VFM fallback document language')
+    subparser.add_argument('--style', action='append', help='VFM stylesheet URL (repeatable)')
+    subparser.add_argument('--hard-line-breaks', action='store_true',
+                           help='render VFM soft line breaks as br')
+    rewrite = subparser.add_mutually_exclusive_group()
+    rewrite.add_argument('--rewrite-relative-href-extensions', action='store_true',
+                         help='rewrite VFM relative .md links to .html')
+    rewrite.add_argument('--rewrite-extension', action='append', metavar='EXT',
+                         help='rewrite VFM relative links with EXT to .html (repeatable)')
     subparser.add_argument('--unsupported', choices=('ignore', 'warn', 'error'), default='warn',
                            help='handle unsupported AST nodes (default: warn and omit)')
     subparser.add_argument('--line-numbers', action='store_true',
@@ -28,12 +37,25 @@ def configure(subparser: argparse.ArgumentParser) -> None:
 
 
 def run(args: argparse.Namespace) -> int:
-    if args.title is not None and not args.full:
+    if args.title is not None and not args.full and args.spec != 'vfm':
         args.command_parser.error('--title requires --full')
     from ..parser import parse_ast
     from ..renderers import (
-        HtmlRenderer, UnsupportedNodeError, UnsupportedNodeWarning,
+        HtmlRenderer, UnsupportedNodeError, UnsupportedNodeWarning, VfmOptions,
     )
+
+    vfm_options = None
+    if (args.language is not None or args.style or args.hard_line_breaks
+            or args.rewrite_relative_href_extensions or args.rewrite_extension):
+        if args.spec != 'vfm':
+            args.command_parser.error('VFM output options require --spec vfm')
+        vfm_options = VfmOptions(
+            language=args.language, style=tuple(args.style or ()),
+            hard_line_breaks=args.hard_line_breaks,
+            rewrite_relative_href_extensions=(tuple(args.rewrite_extension)
+                                              if args.rewrite_extension
+                                              else args.rewrite_relative_href_extensions),
+        )
 
     diagnostics = (args.parse_spec != 'commonmark' and args.parse_spec != args.spec
                    and args.unsupported != 'ignore')
@@ -41,7 +63,7 @@ def run(args: argparse.Namespace) -> int:
                          line_numbers=args.line_numbers or diagnostics)
     renderer = HtmlRenderer(spec=args.spec, unsupported=args.unsupported,
                             line_numbers=args.line_numbers, allow_raw_html=args.allow_raw_html,
-                            pretty=args.pretty)
+                            pretty=args.pretty, vfm_options=vfm_options)
     title = args.title
     if args.full and title is None and args.input != '-':
         title = renderer.document_title(document) or Path(args.input).name.removesuffix('.md')

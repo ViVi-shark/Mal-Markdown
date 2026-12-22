@@ -16,8 +16,9 @@ Python のクラスは `mal_markdown.nodes` からインポートできます。
 
 | Python | JSON の `type` | 必須フィールド（`type` 以外） | 任意フィールド（`line` 以外） |
 |---|---|---|---|
-| `Document` | `root` | contents: block[] | front_matter: yaml_front_matter, footnotes: footnote_definition[], link_definitions: link_definition[] |
+| `Document` | `root` | contents: block[] | front_matter: yaml_front_matter または vfm_front_matter, footnotes: footnote_definition[], link_definitions: link_definition[] |
 | `YamlFrontMatter` | `yaml_front_matter` | text: str, data: object | — |
+| `VfmFrontMatter` | `vfm_front_matter` | text: str, data: JSON 値, non_finite: object | — |
 | `LinkDefinition` | `link_definition` | label: str, destination: str | title: str |
 | `FootnoteDefinition` | `footnote_definition` | label: str, contents: block[] | — |
 
@@ -85,6 +86,9 @@ assert serializer.to_json(doc) == parse_json(source, line_numbers=True)
 
 [YAML フロントマター](gfm-on-github.md#yaml-フロントマター) はルートの `front_matter` に入ります。存在しない場合は Python では `None`、JSON では省略します。
 `data` 内の読み取り専用マッピングとタプルは、JSON ではオブジェクトと配列になります。YAML の null は JSON の null として残ります。
+[VFM フロントマター](vfm.md#phase-2-yaml-フロントマター) は独立した `vfm_front_matter` 型です。配列・スカラー・null のルートも `data` に保持します。
+非有限数は `data` の該当箇所を null にし、`non_finite` に JSON Pointer と `Infinity`、`-Infinity`、`NaN` の対応を保持します。
+例えば `a: [.inf, null]` なら `data: {"a":[null,null]}`、`non_finite: {"/a/0":"Infinity"}` です。
 
 脚注定義とリンク参照定義は、ルートの `footnotes` と `link_definitions` にそれぞれ記述順で入ります。空の定義配列は JSON から省略します。
 未使用の定義や重複した定義も保持し、ラベルの解決には正規化したラベルごとに先頭の定義を使います。

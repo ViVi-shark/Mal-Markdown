@@ -16,13 +16,14 @@ if TYPE_CHECKING:
         UnsupportedNodeWarning as UnsupportedNodeWarning,
         UnsupportedPolicy as UnsupportedPolicy,
         HtmlRenderer as HtmlRenderer, RenderSpec as RenderSpec, render_html as render_html,
+        VfmOptions as VfmOptions,
     )
     from .api import dump_json as dump_json, parse as parse, parse_json as parse_json
     from .nodes import Document as Document, Section as Section
     from .parser import (
         BlockDocument as BlockDocument, BlockParser as BlockParser,
         InlineParser as InlineParser, MarkdownParser as MarkdownParser,
-        MarkdownSpec as MarkdownSpec,
+        MarkdownSpec as MarkdownSpec, VfmFrontMatterError as VfmFrontMatterError,
         parse_ast as parse_ast, parse_blocks as parse_blocks,
         parse_inlines as parse_inlines,
     )
@@ -37,10 +38,10 @@ _EXPORTS = {
     'UnsupportedPolicy': '.renderers', 'UnsupportedNodeError': '.renderers',
     'UnsupportedNodeWarning': '.renderers',
     'render': '._render', 'render_html': '.renderers',
-    'HtmlRenderer': '.renderers', 'RenderSpec': '.renderers',
+    'HtmlRenderer': '.renderers', 'RenderSpec': '.renderers', 'VfmOptions': '.renderers',
     'BlockDocument': '.parser', 'BlockParser': '.parser',
     'InlineParser': '.parser', 'MarkdownParser': '.parser',
-    'MarkdownSpec': '.parser',
+    'MarkdownSpec': '.parser', 'VfmFrontMatterError': '.parser',
     'parse_blocks': '.parser', 'parse_inlines': '.parser', 'parse_ast': '.parser',
     'Document': '.nodes', 'Section': '.nodes', 'JsonSerializer': '.serializers',
     'parse': '.api', 'parse_json': '.api', 'dump_json': '.api',
@@ -51,10 +52,10 @@ __all__ = [
     'Analysis', 'HighlightSpan', 'analyze', 'highlight', 'convert_offsets', 'highlight_json',
     'MathRenderer', 'code_math',
     'UnsupportedPolicy', 'UnsupportedNodeError', 'UnsupportedNodeWarning',
-    'render', 'render_html', 'HtmlRenderer', 'RenderSpec',
+    'render', 'render_html', 'HtmlRenderer', 'RenderSpec', 'VfmOptions',
     'BlockDocument', 'BlockParser', 'Document', 'InlineParser', 'MarkdownParser',
     'parse_blocks', 'parse_inlines', 'parse_ast', 'parse', 'parse_json', 'dump_json',
-    'JsonSerializer', 'Section', 'MarkdownSpec',
+    'JsonSerializer', 'Section', 'MarkdownSpec', 'VfmFrontMatterError',
 ]
 
 

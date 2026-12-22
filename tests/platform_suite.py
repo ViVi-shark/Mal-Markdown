@@ -18,6 +18,8 @@ def load_tests(loader, tests, pattern):
         'tests.integration.test_specs.SpecTests.test_cli_and_streaming',
         'tests.integration.test_locations.LineTests.test_cli_and_apis',
         'tests.integration.test_front_matter.FrontMatterTests.test_html_and_cli',
+        'tests.integration.test_vfm_phase2.VfmPhase2Tests.test_errors_and_cli_atomicity',
+        'tests.integration.test_vfm_phase2.VfmPhase2Tests.test_cli_options_and_validation',
         'tests.integration.test_gfm_on_github.GitHubTests.test_api_cli_and_json',
         'tests.integration.test_render.RenderCliTests',
         'tests.integration.test_render_options.RenderOptionsCliTests',

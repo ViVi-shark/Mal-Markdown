@@ -43,15 +43,22 @@ mal-markdown render --full --parse-spec gfm-on-github --spec gfm-on-github --tit
 mal-markdown render --fragment --parse-spec vfm --spec vfm document.md
 ```
 
-`--full` と `--fragment` の一方だけを必ず指定します。完全 HTML では `--title`、文書直下の唯一のレベル1見出し、
+`--full` と `--fragment` の一方だけを必ず指定します。CommonMark・GFM・GFM on GitHub の完全 HTML では `--title`、文書直下の唯一のレベル1見出し、
 入力ファイル名（末尾の `.md` を除く）の順にタイトルを決定します。標準入力からの変換でタイトルを決められない場合は `--title` が必要です。
 
 [YAML フロントマター](gfm-on-github.md#yaml-フロントマター) を表にするには `--parse-spec gfm-on-github --spec gfm-on-github` を指定します。
 `--parse-spec` は入力、`--spec` は出力に適用します。どちらも `commonmark` が既定です。
 `--line-numbers` は生成した HTML 要素に `data-source-line` を付けます。`--pretty` はブロックを改行とインデントで整形します。
+VFM の完全 HTML では YAML のタイトル、最初の見出し、`--title`、ファイル名の順で候補を選び、タイトルなしも許容します。
+VFM では `vfm.partial` が出力範囲を上書きできます。
+`--language`、繰り返し指定できる `--style`、`--hard-line-breaks`、
+`--rewrite-relative-href-extensions` または繰り返し指定できる `--rewrite-extension EXT` は `--spec vfm` 専用です。
+詳細は [VFM の設定](vfm.md) を参照してください。
 生 HTML、未対応ノード、その他のオプションは [HTML レンダラー](render.md) を参照してください。
 
 ## 入出力と終了コード
+
+VFM の認識済みフロントマターに不正 YAML があれば終了コード 1 になり、出力先は置き換えません。
 
 入力ファイルを省略するか `-` を指定すると標準入力を読みます。`-o FILE` または `--output FILE` で出力先を指定します。
 出力先を省略するか `-o -` を指定すると標準出力に書き込みます。出力は BOM なしの UTF-8 です。

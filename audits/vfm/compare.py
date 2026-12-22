@@ -9,10 +9,34 @@ import json
 from collections import Counter
 from pathlib import Path
 
-from mal_markdown import parse, render
+from mal_markdown import VfmFrontMatterError, VfmOptions, parse_ast, render_html
 
 ROOT = Path(__file__).resolve().parents[2] / 'tests' / 'fixtures' / 'vfm'
 PROFILES = ('commonmark', 'gfm', 'gfm-on-github', 'vfm')
+
+
+VFM_OPTIONS = {'partial', 'title', 'language', 'style', 'hardLineBreaks',
+               'rewriteRelativeHrefExtensions', 'disableFormatHtml'}
+
+
+def output_options(options, spec):
+    result = {'full_document': not options.get('partial', True),
+              'allow_raw_html': True}
+    if spec == 'vfm':
+        styles = options.get('style', ())
+        rewrite = options.get('rewriteRelativeHrefExtensions', False)
+        result.update(
+            title=options.get('title'),
+            pretty=not options.get('disableFormatHtml', True),
+            vfm_options=VfmOptions(
+                language=options.get('language'),
+                style=styles if isinstance(styles, str) else tuple(styles),
+                hard_line_breaks=options.get('hardLineBreaks', False),
+                rewrite_relative_href_extensions=(tuple(rewrite)
+                                                  if isinstance(rewrite, list) else rewrite),
+            ),
+        )
+    return result
 
 
 def compare(spec):
@@ -24,19 +48,24 @@ def compare(spec):
         row = {'id': case['id'], 'group': case['group']}
         options = case['options']
         original = results[case['id']]
-        # Always record AST shape, even when rendering options cannot be mapped.
-        doc = parse(case['markdown'], spec=spec)
-        row['types'] = [node['type'] for node in doc['contents']]
-        row['front_matter'] = 'front_matter' in doc
+        # Record AST shape even when rendering options cannot be mapped.
+        try:
+            doc = parse_ast(case['markdown'], spec=spec)
+        except VfmFrontMatterError as exc:
+            row['status'] = 'reference-error' if 'error' in original else 'parse-error'
+            row['error'] = str(exc)
+            rows.append(row)
+            continue
+        row['types'] = [node.type for node in doc.contents]
+        row['front_matter'] = doc.front_matter is not None
+        supported = VFM_OPTIONS if spec == 'vfm' else {'partial'}
         if 'error' in original:
             row['status'] = 'reference-error'
-        elif set(options) - {'partial'}:
+        elif set(options) - supported:
             row['status'] = 'unmapped-options'
         else:
             try:
-                actual = render(case['markdown'], parse_spec=spec, spec=spec,
-                                full_document=not options.get('partial', True),
-                                allow_raw_html=True)
+                actual = render_html(doc, spec=spec, **output_options(options, spec))
             except ValueError as exc:
                 row['status'] = 'render-error'
                 row['error'] = str(exc)

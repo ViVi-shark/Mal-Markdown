@@ -10,6 +10,7 @@ from ..nodes import (
     BlockQuote, CodeBlock, CodeSpan, Document, Emphasis, HardBreak, Heading, LinkDefinition,
     HtmlBlock, HtmlInline, Image, Link, ListBlock, ListItem, Node, Paragraph, Section,
     SoftBreak, Strikethrough, StrongEmphasis, Table, TableCell, TableRow, Text, ThematicBreak,
+    VfmFrontMatter,
 )
 
 JsonValue: TypeAlias = 'str | int | float | bool | None | list[JsonValue] | dict[str, JsonValue]'
@@ -58,6 +59,8 @@ class JsonSerializer:
                                   'data': _metadata(metadata.data)}
             if metadata.line is not None:
                 fields['line'] = metadata.line
+            if isinstance(metadata, VfmFrontMatter):
+                fields['non_finite'] = dict(metadata.non_finite)
             root['front_matter'] = fields
         stack: list[tuple[Iterator[Node], list[JsonValue]]] = []
         for name, nodes in (('contents', document.contents),

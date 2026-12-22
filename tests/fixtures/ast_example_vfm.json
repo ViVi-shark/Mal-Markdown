@@ -1,0 +1,34 @@
+{
+  "type": "root",
+  "front_matter": {
+    "type": "vfm_front_matter",
+    "text": "value: [42, null, .inf, -.inf, .nan]\n",
+    "data": {
+      "value": [
+        42,
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    "non_finite": {
+      "/value/2": "Infinity",
+      "/value/3": "-Infinity",
+      "/value/4": "NaN"
+    }
+  },
+  "contents": [
+    {
+      "type": "section",
+      "level": 1,
+      "heading": [
+        {
+          "type": "text",
+          "text": "VFM"
+        }
+      ],
+      "contents": []
+    }
+  ]
+}

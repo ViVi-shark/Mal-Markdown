@@ -32,7 +32,8 @@ JSON から AST への復元には対応していません。
 ## 文書の構造
 
 `Document.contents` は本文のブロック列です。文書直下の見出しは、本文と下位の見出しを含む [Section](sections.md) になります。
-[YAML フロントマター](gfm-on-github.md#yaml-フロントマター) は `Document.front_matter` に入ります。
+[GitHub の YAML フロントマター](gfm-on-github.md#yaml-フロントマター) と [VFM のフロントマター](vfm.md#phase-2-yaml-フロントマター) は `Document.front_matter` に入ります。
+VFM では `VfmFrontMatter` として解析値・原文を保持し、認識された不正 YAML は `VfmFrontMatterError` になります。
 脚注とリンクの定義は `Document.footnotes` と `Document.link_definitions` から取得できます。
 定義が参照より後ろにあっても、`Link` と `Image` には解決したリンク先が入ります。
 

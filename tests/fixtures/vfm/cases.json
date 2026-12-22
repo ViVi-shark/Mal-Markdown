@@ -590,5 +590,134 @@
       "infinity",
       "word"
     ]
+  },
+  {
+    "id": "metadata-partial-priority",
+    "group": "metadata",
+    "markdown": "---\nvfm:\n  partial: true\n  hardLineBreaks: true\n---\na\nb",
+    "options": {
+      "partial": false,
+      "hardLineBreaks": false
+    }
+  },
+  {
+    "id": "metadata-full-priority",
+    "group": "metadata",
+    "markdown": "---\ntitle: YAML\nvfm:\n  partial: false\n  hardLineBreaks: false\n---\na\nb",
+    "options": {
+      "partial": true,
+      "hardLineBreaks": true
+    }
+  },
+  {
+    "id": "metadata-style-option",
+    "group": "metadata",
+    "markdown": "---\nlink: [{rel: stylesheet, href: first.css}]\n---\nText",
+    "options": {
+      "partial": false,
+      "language": "ja",
+      "title": "Fallback",
+      "style": [
+        "second.css",
+        "third.css"
+      ]
+    }
+  },
+  {
+    "id": "metadata-title-fallback",
+    "group": "metadata",
+    "markdown": "### First heading\n\n# Second heading",
+    "options": {
+      "partial": false,
+      "title": "Fallback"
+    }
+  },
+  {
+    "id": "metadata-empty-title",
+    "group": "metadata",
+    "markdown": "---\ntitle: null\nlang: null\n---\nText",
+    "options": {
+      "partial": false,
+      "title": "Fallback",
+      "language": "en"
+    }
+  },
+  {
+    "id": "metadata-sequence",
+    "group": "metadata",
+    "markdown": "---\n[first, second]\n---\nText",
+    "options": {
+      "partial": false
+    }
+  },
+  {
+    "id": "metadata-scalar-full",
+    "group": "metadata",
+    "markdown": "---\nplain\n---\nText",
+    "options": {
+      "partial": false
+    }
+  },
+  {
+    "id": "metadata-nonfinite-full",
+    "group": "metadata",
+    "markdown": "---\npositive: .inf\nnegative: -.inf\nnan: .nan\nvalues: [null, .inf, -.inf, .nan]\n---\nText",
+    "options": {
+      "partial": false
+    }
+  },
+  {
+    "id": "metadata-close-suffix",
+    "group": "metadata",
+    "markdown": "---\ntitle: Example\n---suffix",
+    "options": {}
+  },
+  {
+    "id": "metadata-close-space",
+    "group": "metadata",
+    "markdown": "---\ntitle: Example\n--- \t\nText",
+    "options": {}
+  },
+  {
+    "id": "metadata-invalid-settings",
+    "group": "metadata",
+    "markdown": "---\nvfm:\n  hardLineBreaks: nope\n  partial: true\n---\na\nb",
+    "options": {
+      "partial": false,
+      "hardLineBreaks": true
+    }
+  },
+  {
+    "id": "metadata-rewrite-options",
+    "group": "metadata",
+    "markdown": "---\nvfm:\n  rewriteRelativeHrefExtensions: [md, .adoc]\n---\n[a](./a.md?q=1#x) [b](../b.adoc) [c](/c.md) [d](https://example.org/d.md) [e](//example.org/e.md)",
+    "options": {
+      "rewriteRelativeHrefExtensions": false
+    }
+  },
+  {
+    "id": "metadata-reserved",
+    "group": "metadata",
+    "markdown": "---\nstyle: ignored\nhead: ignored\ncustom: {k: v}\n---\nText",
+    "options": {
+      "partial": false
+    }
+  },
+  {
+    "id": "metadata-scalar-keys",
+    "group": "metadata",
+    "markdown": "---\n1: one\nfalse: no\n---\nText",
+    "options": {
+      "partial": false
+    }
+  },
+  {
+    "id": "metadata-document-format",
+    "group": "metadata",
+    "markdown": "---\nvfm:\n  disableFormatHtml: true\n---\nText",
+    "options": {
+      "partial": false,
+      "disableFormatHtml": false
+    }
   }
 ]

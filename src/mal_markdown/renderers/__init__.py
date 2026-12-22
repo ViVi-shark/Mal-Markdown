@@ -8,7 +8,8 @@ from ..nodes import Document, Node
 from ..nodes.base import require_optional_string
 from .commonmark import CommonMarkOutput
 from .gfm import GfmOutput
-from .vfm import VfmOutput
+from .vfm import VfmOptions, VfmOutput
+from .vfm.metadata import VfmMetadata
 from .gfm_on_github import GitHubOutput, MathRenderer, code_math
 
 
@@ -55,12 +56,18 @@ class HtmlRenderer:
     allow_raw_html: bool = False
     pretty: bool = False
     math_renderer: MathRenderer = code_math
+    vfm_options: VfmOptions | None = None
 
     def __post_init__(self) -> None:
         if not isinstance(self.spec, str):
             raise TypeError('spec must be a string or RenderSpec')
         name = self.spec.lower().replace(' ', '-').replace('_', '-')
         object.__setattr__(self, 'spec', RenderSpec(name))
+        if self.vfm_options is not None:
+            if not isinstance(self.vfm_options, VfmOptions):
+                raise TypeError('vfm_options must be a VfmOptions or None')
+            if self.spec != RenderSpec.VFM:
+                raise ValueError('vfm_options requires the VFM output specification')
         if not callable(self.math_renderer):
             raise TypeError('math_renderer must be callable')
         if not isinstance(self.unsupported, str):
@@ -92,9 +99,15 @@ class HtmlRenderer:
         if type(full_document) is not bool:
             raise TypeError('full_document must be a boolean')
         require_optional_string(title, 'title')
-        if title is not None and not full_document:
+        if title is not None and not full_document and self.spec != RenderSpec.VFM:
             raise ValueError('title is only valid for a full document')
         self._check_support(document)
+        if self.spec == RenderSpec.VFM:
+            vfm = VfmOutput(pretty=self.pretty, line_numbers=self.line_numbers,
+                            allow_raw_html=self.allow_raw_html,
+                            metadata=VfmMetadata.from_document(document),
+                            options=self.vfm_options or VfmOptions(), full_document=full_document)
+            return vfm.fragments(document, title)
         if full_document:
             if title is None:
                 title = self.document_title(document)
@@ -121,15 +134,16 @@ def render_html(document: Document, *, full_document: bool,
                 spec: str = RenderSpec.COMMONMARK, title: str | None = None,
                 unsupported: str = UnsupportedPolicy.WARN, line_numbers: bool = False,
                 allow_raw_html: bool = False, pretty: bool = False,
-                math_renderer: MathRenderer = code_math) -> str:
+                math_renderer: MathRenderer = code_math,
+                vfm_options: VfmOptions | None = None) -> str:
     """Render an AST. Raw HTML is removed unless explicitly enabled."""
     renderer = HtmlRenderer(spec=spec, unsupported=unsupported, line_numbers=line_numbers,
                             allow_raw_html=allow_raw_html, pretty=pretty,
-                            math_renderer=math_renderer)
+                            math_renderer=math_renderer, vfm_options=vfm_options)
     return renderer.render(document, full_document=full_document, title=title)
 
 
 __all__ = [
     'HtmlRenderer', 'MathRenderer', 'code_math', 'RenderSpec', 'UnsupportedPolicy',
-    'UnsupportedNodeError', 'UnsupportedNodeWarning', 'render_html',
+    'UnsupportedNodeError', 'UnsupportedNodeWarning', 'render_html', 'VfmOptions',
 ]

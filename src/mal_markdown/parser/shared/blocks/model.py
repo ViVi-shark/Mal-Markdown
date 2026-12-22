@@ -9,7 +9,8 @@ from ..common.references import ReferenceDefinition
 from typing import ClassVar, TypeAlias
 
 from ....nodes import (
-    CodeBlock, HtmlBlock, LinkDefinition, MathBlock, SourceSpan, ThematicBreak, YamlFrontMatter,
+    CodeBlock, HtmlBlock, LinkDefinition, MathBlock, SourceSpan, ThematicBreak,
+    VfmFrontMatter, YamlFrontMatter,
 )
 
 
@@ -101,4 +102,4 @@ class BlockDocument(_Located):
         default_factory=lambda: MappingProxyType({}))
     footnotes: tuple[RawFootnoteDefinition, ...] = ()
     link_definitions: tuple[LinkDefinition, ...] = ()
-    front_matter: YamlFrontMatter | None = None
+    front_matter: YamlFrontMatter | VfmFrontMatter | None = None

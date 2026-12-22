@@ -94,7 +94,7 @@ class GitHubOutput(GfmOutput):
 
     def body(self, document: Document, depth: int) -> Parts:
         metadata = document.front_matter
-        if metadata is not None and metadata.data:
+        if isinstance(metadata, YamlFrontMatter) and metadata.data:
             yield self.indent(depth)
             yield from self.metadata(metadata.data, depth, self.location(metadata))
             yield self.nl

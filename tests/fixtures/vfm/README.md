@@ -1,7 +1,8 @@
 # VFM 2.7.2 互換性の参照データ
 
-このディレクトリには VFM の構文解析を実装する前に採取した参照出力を置く。
-実装済みの VFM モードや適合試験の合格を意味しない。
+このディレクトリには固定した公式 VFM 2.7.2 の参照出力を置く。
+Phase 0 の87件に Phase 2 の15件を追加した（旧ケースの参照出力は変更していない）。
+参照データの存在は全ケースの適合試験合格を意味しない。
 
 - `cases.json`: Markdown 入力、分類、個別の stringify オプション。
   `upstream` は [VFM 2.7.2 のソース](https://github.com/vivliostyle/vfm/tree/@vivliostyle/vfm@2.7.2) の参照元。
