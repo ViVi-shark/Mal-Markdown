@@ -4,7 +4,9 @@ from bisect import bisect_right
 
 from ._slug_chars import BOUNDS
 
-from ...nodes import CodeSpan, Heading, HtmlInline, Image, InlineNode, Ruby, Strikethrough, Text
+from ...nodes import (
+    CodeSpan, Heading, HtmlInline, Image, InlineFootnote, InlineNode, Ruby, Strikethrough, Text,
+)
 
 
 def heading_text(nodes: tuple[InlineNode, ...]) -> str:
@@ -19,6 +21,8 @@ def heading_text(nodes: tuple[InlineNode, ...]) -> str:
                 stack.extend(reversed(node.contents))
             else:
                 parts.append(node.alt_text)
+        elif isinstance(node, InlineFootnote):
+            continue
         elif isinstance(node, Ruby):
             stack.extend(reversed(node.contents))
         elif isinstance(node, Strikethrough) or hasattr(node, 'contents'):

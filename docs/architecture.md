@@ -83,3 +83,7 @@ VFM フロントマターは独立した認識規則と `VfmYamlFrontMatter` ノ
 完全 HTML と部分 HTML は同じ本文生成処理を使い、整形はブロックの出力時に行います。
 
 [パーサー](parse.md) ・ [AST ノード一覧](json_schema.md) ・ [HTML レンダラー](render.md)
+
+VFM の脚注は、定義本文を Document.footnotes、定義位置を FootnoteDefinitionPosition、
+インライン脚注を InlineFootnote に保持します。レンダラーは文書単位の FootnotePlan で
+出力方式別の番号・重複・配置を計算し、同じ AST の再利用やストリーミングを保証します。

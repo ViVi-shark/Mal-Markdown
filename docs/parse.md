@@ -35,6 +35,7 @@ JSON から AST への復元には対応していません。
 [GitHub の YAML フロントマター](gfm-on-github.md#yaml-フロントマター) と [VFM のフロントマター](vfm.md#phase-2-yaml-フロントマター) は `Document.front_matter` に入ります。
 VFM では `VfmYamlFrontMatter` として解析値・原文を保持し、認識された不正 YAML は `VfmFrontMatterError` になります。
 脚注とリンクの定義は `Document.footnotes` と `Document.link_definitions` から取得できます。
+VFM は `FootnoteDefinitionPosition` で定義位置も保持し、`InlineFootnote` はその場でインライン本文を持ちます。
 定義が参照より後ろにあっても、`Link` と `Image` には解決したリンク先が入ります。
 
 ```python

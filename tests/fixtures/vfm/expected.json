@@ -1220,6 +1220,260 @@
       "metadata": {
         "title": "**x** 語"
       }
+    },
+    {
+      "id": "phase5-placement-pandoc",
+      "html": "<section class=\"level1\"><h1 id=\"a\">A</h1><p>A<a id=\"fnref1\" href=\"#fn1\" class=\"footnote-ref\" role=\"doc-noteref\"><sup>1</sup></a> and <a id=\"fnref2\" href=\"#fn2\" class=\"footnote-ref\" role=\"doc-noteref\"><sup>2</sup></a>.</p></section>\n<section class=\"level1\"><h1 id=\"b\">B</h1><p>B<a id=\"fnref3\" href=\"#fn3\" class=\"footnote-ref\" role=\"doc-noteref\"><sup>3</sup></a>.</p></section>\n<section class=\"footnotes\" role=\"doc-endnotes\">\n<hr>\n<ol>\n<li id=\"fn1\" role=\"doc-endnote\">before<a href=\"#fnref1\" class=\"footnote-back\" role=\"doc-backlink\">↩</a></li>\n<li id=\"fn2\" role=\"doc-endnote\">inline<a href=\"#fnref2\" class=\"footnote-back\" role=\"doc-backlink\">↩</a></li>\n<li id=\"fn3\" role=\"doc-endnote\">after<a href=\"#fnref3\" class=\"footnote-back\" role=\"doc-backlink\">↩</a></li>\n</ol>\n</section>",
+      "metadata": {
+        "title": "A"
+      }
+    },
+    {
+      "id": "phase5-placement-dpub",
+      "html": "<section class=\"level1\"><h1 id=\"a\">A</h1><aside id=\"fn1\" class=\"footnote\" role=\"doc-footnote\"><a href=\"#fnref1\" class=\"footnote-back\" role=\"doc-backlink\"><sup>1</sup></a>before</aside><p>A<a id=\"fnref1\" href=\"#fn1\" class=\"footnote-ref\" role=\"doc-noteref\"><sup>1</sup></a> and <a id=\"fnref2\" href=\"#fn2\" class=\"footnote-ref\" role=\"doc-noteref\"><sup>2</sup></a>.</p><aside id=\"fn2\" class=\"footnote\" role=\"doc-footnote\"><a href=\"#fnref2\" class=\"footnote-back\" role=\"doc-backlink\"><sup>2</sup></a>inline</aside></section>\n<section class=\"level1\"><h1 id=\"b\">B</h1><p>B<a id=\"fnref3\" href=\"#fn3\" class=\"footnote-ref\" role=\"doc-noteref\"><sup>3</sup></a>.</p><aside id=\"fn3\" class=\"footnote\" role=\"doc-footnote\"><a href=\"#fnref3\" class=\"footnote-back\" role=\"doc-backlink\"><sup>3</sup></a>after</aside></section>",
+      "metadata": {
+        "title": "A"
+      }
+    },
+    {
+      "id": "phase5-placement-gcpm",
+      "html": "<section class=\"level1\"><h1 id=\"a\">A</h1><p>A<span class=\"footnote\" id=\"fn-x\" role=\"doc-footnote\">before</span> and <span class=\"footnote\" id=\"fn-1\" role=\"doc-footnote\">inline</span>.</p></section>\n<section class=\"level1\"><h1 id=\"b\">B</h1><p>B<span class=\"footnote\" id=\"fn-y\" role=\"doc-footnote\">after</span>.</p></section>",
+      "metadata": {
+        "title": "A"
+      }
+    },
+    {
+      "id": "phase5-missing-pandoc",
+      "html": "<p>A<a id=\"fnref1\" href=\"#fn1\" class=\"footnote-ref\" role=\"doc-noteref\"><sup>1</sup></a> and Z<a id=\"fnref2\" href=\"#fn2\" class=\"footnote-ref\" role=\"doc-noteref\"><sup>2</sup></a>.</p>\n<section class=\"footnotes\" role=\"doc-endnotes\">\n<hr>\n<ol>\n<li id=\"fn2\" role=\"doc-endnote\">Z<a href=\"#fnref2\" class=\"footnote-back\" role=\"doc-backlink\">↩</a></li>\n</ol>\n</section>",
+      "metadata": {}
+    },
+    {
+      "id": "phase5-missing-dpub",
+      "html": "<p>A and Z<a id=\"fnref1\" href=\"#fn1\" class=\"footnote-ref\" role=\"doc-noteref\"><sup>1</sup></a>.</p>\n<aside id=\"fn1\" class=\"footnote\" role=\"doc-footnote\"><a href=\"#fnref1\" class=\"footnote-back\" role=\"doc-backlink\"><sup>1</sup></a>Z</aside>",
+      "metadata": {}
+    },
+    {
+      "id": "phase5-missing-gcpm",
+      "html": "<p>A and Z<span class=\"footnote\" id=\"fn-z\" role=\"doc-footnote\">Z</span>.</p>",
+      "metadata": {}
+    },
+    {
+      "id": "phase5-case-pandoc",
+      "html": "<p>A<a id=\"fnref1\" href=\"#fn1\" class=\"footnote-ref\" role=\"doc-noteref\"><sup>1</sup></a> B<a id=\"fnref1-1\" href=\"#fn1\" class=\"footnote-ref\" role=\"doc-noteref\"><sup>1</sup></a> C<a id=\"fnref1-2\" href=\"#fn1\" class=\"footnote-ref\" role=\"doc-noteref\"><sup>1</sup></a></p>\n<section class=\"footnotes\" role=\"doc-endnotes\">\n<hr>\n<ol>\n<li id=\"fn1\" role=\"doc-endnote\">note<a href=\"#fnref1\" class=\"footnote-back\" role=\"doc-backlink\">↩</a><a href=\"#fnref1-1\" class=\"footnote-back\" role=\"doc-backlink\">↩</a><a href=\"#fnref1-2\" class=\"footnote-back\" role=\"doc-backlink\">↩</a></li>\n</ol>\n</section>",
+      "metadata": {}
+    },
+    {
+      "id": "phase5-case-dpub",
+      "html": "<p>A<a id=\"fnref1\" href=\"#fn1\" class=\"footnote-ref\" role=\"doc-noteref\"><sup>1</sup></a> B<a id=\"fnref1-1\" href=\"#fn1\" class=\"footnote-ref\" role=\"doc-noteref\"><sup>1</sup></a> C<a id=\"fnref1-2\" href=\"#fn1\" class=\"footnote-ref\" role=\"doc-noteref\"><sup>1</sup></a></p>\n<aside id=\"fn1\" class=\"footnote\" role=\"doc-footnote\"><a href=\"#fnref1\" class=\"footnote-back\" role=\"doc-backlink\"><sup>1</sup></a>note</aside>",
+      "metadata": {}
+    },
+    {
+      "id": "phase5-case-gcpm",
+      "html": "<p>A<span class=\"footnote\" id=\"fn-ab\" role=\"doc-footnote\">note</span> B<a href=\"#fn-ab\" class=\"footnote-duplicated-call\" role=\"doc-noteref\"></a> C<a href=\"#fn-ab\" class=\"footnote-duplicated-call\" role=\"doc-noteref\"></a></p>",
+      "metadata": {}
+    },
+    {
+      "id": "phase5-nested-pandoc",
+      "html": "<p>A<a id=\"fnref1\" href=\"#fn1\" class=\"footnote-ref\" role=\"doc-noteref\"><sup>1</sup></a>.</p>\n<section class=\"footnotes\" role=\"doc-endnotes\">\n<hr>\n<ol>\n<li id=\"fn1\" role=\"doc-endnote\">note <a id=\"fnref2\" href=\"#fn2\" class=\"footnote-ref\" role=\"doc-noteref\"><sup>2</sup></a><a href=\"#fnref1\" class=\"footnote-back\" role=\"doc-backlink\">↩</a></li>\n</ol>\n</section>",
+      "metadata": {}
+    },
+    {
+      "id": "phase5-nested-dpub",
+      "html": "<p>A<a id=\"fnref1\" href=\"#fn1\" class=\"footnote-ref\" role=\"doc-noteref\"><sup>1</sup></a>.</p>\n<aside id=\"fn1\" class=\"footnote\" role=\"doc-footnote\"><a href=\"#fnref1\" class=\"footnote-back\" role=\"doc-backlink\"><sup>1</sup></a>note <a id=\"fnref2\" href=\"#fn2\" class=\"footnote-ref\" role=\"doc-noteref\"><sup>2</sup></a></aside>\n<aside id=\"fn2\" class=\"footnote\" role=\"doc-footnote\"><a href=\"#fnref2\" class=\"footnote-back\" role=\"doc-backlink\"><sup>2</sup></a>Y</aside>",
+      "metadata": {}
+    },
+    {
+      "id": "phase5-nested-gcpm",
+      "html": "<p>A<span class=\"footnote\" id=\"fn-x\" role=\"doc-footnote\">note <span class=\"footnote\" id=\"fn-y\" role=\"doc-footnote\">Y</span></span>.</p>",
+      "metadata": {}
+    },
+    {
+      "id": "phase5-cycle-pandoc",
+      "html": "<p>A<a id=\"fnref1\" href=\"#fn1\" class=\"footnote-ref\" role=\"doc-noteref\"><sup>1</sup></a>.</p>\n<section class=\"footnotes\" role=\"doc-endnotes\">\n<hr>\n<ol>\n<li id=\"fn1\" role=\"doc-endnote\">note<a id=\"fnref1-1\" href=\"#fn1\" class=\"footnote-ref\" role=\"doc-noteref\"><sup>1</sup></a><a href=\"#fnref1\" class=\"footnote-back\" role=\"doc-backlink\">↩</a><a href=\"#fnref1-1\" class=\"footnote-back\" role=\"doc-backlink\">↩</a></li>\n</ol>\n</section>",
+      "metadata": {}
+    },
+    {
+      "id": "phase5-cycle-dpub",
+      "html": "<p>A<a id=\"fnref1\" href=\"#fn1\" class=\"footnote-ref\" role=\"doc-noteref\"><sup>1</sup></a>.</p>\n<aside id=\"fn1\" class=\"footnote\" role=\"doc-footnote\"><a href=\"#fnref1\" class=\"footnote-back\" role=\"doc-backlink\"><sup>1</sup></a>note<a id=\"fnref1-1\" href=\"#fn1\" class=\"footnote-ref\" role=\"doc-noteref\"><sup>1</sup></a></aside>",
+      "metadata": {}
+    },
+    {
+      "id": "phase5-cycle-gcpm",
+      "html": "<p>A<span class=\"footnote\" id=\"fn-x\" role=\"doc-footnote\">note<a href=\"#fn-x\" class=\"footnote-duplicated-call\" role=\"doc-noteref\"></a></span>.</p>",
+      "metadata": {}
+    },
+    {
+      "id": "phase5-inline-nested-pandoc",
+      "html": "<p>a<a id=\"fnref1\" href=\"#fn1\" class=\"footnote-ref\" role=\"doc-noteref\"><sup>1</sup></a> b</p>\n<section class=\"footnotes\" role=\"doc-endnotes\">\n<hr>\n<ol>\n<li id=\"fn1\" role=\"doc-endnote\">outer <a id=\"fnref2\" href=\"#fn2\" class=\"footnote-ref\" role=\"doc-noteref\"><sup>2</sup></a><a href=\"#fnref1\" class=\"footnote-back\" role=\"doc-backlink\">↩</a></li>\n</ol>\n</section>",
+      "metadata": {}
+    },
+    {
+      "id": "phase5-inline-nested-dpub",
+      "html": "<p>a<a id=\"fnref1\" href=\"#fn1\" class=\"footnote-ref\" role=\"doc-noteref\"><sup>1</sup></a> b</p><aside id=\"fn1\" class=\"footnote\" role=\"doc-footnote\"><a href=\"#fnref1\" class=\"footnote-back\" role=\"doc-backlink\"><sup>1</sup></a>outer <a id=\"fnref2\" href=\"#fn2\" class=\"footnote-ref\" role=\"doc-noteref\"><sup>2</sup></a></aside><aside id=\"fn2\" class=\"footnote\" role=\"doc-footnote\"><a href=\"#fnref2\" class=\"footnote-back\" role=\"doc-backlink\"><sup>2</sup></a>inner</aside>",
+      "metadata": {}
+    },
+    {
+      "id": "phase5-inline-nested-gcpm",
+      "html": "<p>a<span class=\"footnote\" id=\"fn-1\" role=\"doc-footnote\">outer <span class=\"footnote\" id=\"fn-2\" role=\"doc-footnote\">inner</span></span> b</p>",
+      "metadata": {}
+    },
+    {
+      "id": "phase5-table-duplicates-pandoc",
+      "html": "\n\n\n\n\n\n\n\n\n\n\n\n\n<table><thead><tr><th>a</th><th>b</th></tr></thead><tbody><tr><td>x<a id=\"fnref1\" href=\"#fn1\" class=\"footnote-ref\" role=\"doc-noteref\"><sup>1</sup></a></td><td>y<a id=\"fnref1-1\" href=\"#fn1\" class=\"footnote-ref\" role=\"doc-noteref\"><sup>1</sup></a></td></tr></tbody></table>\n<section class=\"footnotes\" role=\"doc-endnotes\">\n<hr>\n<ol>\n<li id=\"fn1\" role=\"doc-endnote\">note<a href=\"#fnref1\" class=\"footnote-back\" role=\"doc-backlink\">↩</a><a href=\"#fnref1-1\" class=\"footnote-back\" role=\"doc-backlink\">↩</a></li>\n</ol>\n</section>",
+      "metadata": {}
+    },
+    {
+      "id": "phase5-table-duplicates-dpub",
+      "html": "\n\n\n\n\n\n\n\n\n\n\n\n\n<table><thead><tr><th>a</th><th>b</th></tr></thead><tbody><tr><td>x<a id=\"fnref1-1\" href=\"#fn1\" class=\"footnote-ref\" role=\"doc-noteref\"><sup>1</sup></a></td><td>y<a id=\"fnref1\" href=\"#fn1\" class=\"footnote-ref\" role=\"doc-noteref\"><sup>1</sup></a></td></tr></tbody></table>\n<aside id=\"fn1\" class=\"footnote\" role=\"doc-footnote\"><a href=\"#fnref1\" class=\"footnote-back\" role=\"doc-backlink\"><sup>1</sup></a>note</aside>",
+      "metadata": {}
+    },
+    {
+      "id": "phase5-table-duplicates-gcpm",
+      "html": "\n\n\n\n\n\n\n\n\n\n\n\n\n<table><thead><tr><th>a</th><th>b</th></tr></thead><tbody><tr><td>x<a href=\"#fn-n\" class=\"footnote-duplicated-call\" role=\"doc-noteref\"></a></td><td>y<span class=\"footnote\" id=\"fn-n\" role=\"doc-footnote\">note</span></td></tr></tbody></table>",
+      "metadata": {}
+    },
+    {
+      "id": "phase5-list-table-inline-pandoc",
+      "html": "<ul>\n<li>A<a id=\"fnref1\" href=\"#fn1\" class=\"footnote-ref\" role=\"doc-noteref\"><sup>1</sup></a></li>\n<li>B<a id=\"fnref2\" href=\"#fn2\" class=\"footnote-ref\" role=\"doc-noteref\"><sup>2</sup></a></li>\n</ul>\n\n\n\n\n\n\n\n\n\n\n\n\n\n<table><thead><tr><th>a</th><th>b</th></tr></thead><tbody><tr><td>x<a id=\"fnref3\" href=\"#fn3\" class=\"footnote-ref\" role=\"doc-noteref\"><sup>3</sup></a></td><td>y<a id=\"fnref4\" href=\"#fn4\" class=\"footnote-ref\" role=\"doc-noteref\"><sup>4</sup></a></td></tr></tbody></table>\n<section class=\"footnotes\" role=\"doc-endnotes\">\n<hr>\n<ol>\n<li id=\"fn1\" role=\"doc-endnote\">first<a href=\"#fnref1\" class=\"footnote-back\" role=\"doc-backlink\">↩</a></li>\n<li id=\"fn2\" role=\"doc-endnote\">second<a href=\"#fnref2\" class=\"footnote-back\" role=\"doc-backlink\">↩</a></li>\n<li id=\"fn3\" role=\"doc-endnote\">third<a href=\"#fnref3\" class=\"footnote-back\" role=\"doc-backlink\">↩</a></li>\n<li id=\"fn4\" role=\"doc-endnote\">fourth<a href=\"#fnref4\" class=\"footnote-back\" role=\"doc-backlink\">↩</a></li>\n</ol>\n</section>",
+      "metadata": {}
+    },
+    {
+      "id": "phase5-list-table-inline-dpub",
+      "html": "<ul>\n<li>A<a id=\"fnref1\" href=\"#fn1\" class=\"footnote-ref\" role=\"doc-noteref\"><sup>1</sup></a></li>\n<li>B<a id=\"fnref2\" href=\"#fn2\" class=\"footnote-ref\" role=\"doc-noteref\"><sup>2</sup></a></li>\n</ul><aside id=\"fn1\" class=\"footnote\" role=\"doc-footnote\"><a href=\"#fnref1\" class=\"footnote-back\" role=\"doc-backlink\"><sup>1</sup></a>first</aside><aside id=\"fn2\" class=\"footnote\" role=\"doc-footnote\"><a href=\"#fnref2\" class=\"footnote-back\" role=\"doc-backlink\"><sup>2</sup></a>second</aside>\n\n\n\n\n\n\n\n\n\n\n\n\n\n<table><thead><tr><th>a</th><th>b</th></tr></thead><tbody><tr><td>x<a id=\"fnref3\" href=\"#fn3\" class=\"footnote-ref\" role=\"doc-noteref\"><sup>3</sup></a></td><td>y<a id=\"fnref4\" href=\"#fn4\" class=\"footnote-ref\" role=\"doc-noteref\"><sup>4</sup></a></td></tr></tbody></table><aside id=\"fn3\" class=\"footnote\" role=\"doc-footnote\"><a href=\"#fnref3\" class=\"footnote-back\" role=\"doc-backlink\"><sup>3</sup></a>third</aside><aside id=\"fn4\" class=\"footnote\" role=\"doc-footnote\"><a href=\"#fnref4\" class=\"footnote-back\" role=\"doc-backlink\"><sup>4</sup></a>fourth</aside>",
+      "metadata": {}
+    },
+    {
+      "id": "phase5-list-table-inline-gcpm",
+      "html": "<ul>\n<li>A<span class=\"footnote\" id=\"fn-1\" role=\"doc-footnote\">first</span></li>\n<li>B<span class=\"footnote\" id=\"fn-2\" role=\"doc-footnote\">second</span></li>\n</ul>\n\n\n\n\n\n\n\n\n\n\n\n\n\n<table><thead><tr><th>a</th><th>b</th></tr></thead><tbody><tr><td>x<span class=\"footnote\" id=\"fn-4\" role=\"doc-footnote\">third</span></td><td>y<span class=\"footnote\" id=\"fn-3\" role=\"doc-footnote\">fourth</span></td></tr></tbody></table>",
+      "metadata": {}
+    },
+    {
+      "id": "phase5-caption-pandoc",
+      "html": "<figure><img src=\"x\" alt=\"grapha and 1\"><figcaption aria-hidden=\"true\">graph<a id=\"fnref1\" href=\"#fn1\" class=\"footnote-ref\" role=\"doc-noteref\"><sup>1</sup></a> and <a id=\"fnref2\" href=\"#fn2\" class=\"footnote-ref\" role=\"doc-noteref\"><sup>2</sup></a></figcaption></figure>\n<section class=\"footnotes\" role=\"doc-endnotes\">\n<hr>\n<ol>\n<li id=\"fn1\" role=\"doc-endnote\">note<a href=\"#fnref1\" class=\"footnote-back\" role=\"doc-backlink\">↩</a></li>\n<li id=\"fn2\" role=\"doc-endnote\">inline<a href=\"#fnref2\" class=\"footnote-back\" role=\"doc-backlink\">↩</a></li>\n</ol>\n</section>",
+      "metadata": {}
+    },
+    {
+      "id": "phase5-caption-dpub",
+      "html": "<figure><img src=\"x\" alt=\"graph1 and 2\"><figcaption aria-hidden=\"true\">graph<a id=\"fnref1\" href=\"#fn1\" class=\"footnote-ref\" role=\"doc-noteref\"><sup>1</sup></a> and <a id=\"fnref2\" href=\"#fn2\" class=\"footnote-ref\" role=\"doc-noteref\"><sup>2</sup></a></figcaption></figure>\n<aside id=\"fn1\" class=\"footnote\" role=\"doc-footnote\"><a href=\"#fnref1\" class=\"footnote-back\" role=\"doc-backlink\"><sup>1</sup></a>note</aside><aside id=\"fn2\" class=\"footnote\" role=\"doc-footnote\"><a href=\"#fnref2\" class=\"footnote-back\" role=\"doc-backlink\"><sup>2</sup></a>inline</aside>",
+      "metadata": {}
+    },
+    {
+      "id": "phase5-caption-gcpm",
+      "html": "<figure><img src=\"x\" alt=\"graphnote and inline\"><figcaption aria-hidden=\"true\">graph<span class=\"footnote\" id=\"fn-a\" role=\"doc-footnote\">note</span> and <span class=\"footnote\" id=\"fn-1\" role=\"doc-footnote\">inline</span></figcaption></figure>",
+      "metadata": {}
+    },
+    {
+      "id": "phase5-heading-pandoc",
+      "html": "<section class=\"level1\"><h1 id=\"test\">Test<a id=\"fnref1\" href=\"#fn1\" class=\"footnote-ref\" role=\"doc-noteref\"><sup>1</sup></a><a id=\"fnref2\" href=\"#fn2\" class=\"footnote-ref\" role=\"doc-noteref\"><sup>2</sup></a></h1></section>\n<section class=\"footnotes\" role=\"doc-endnotes\">\n<hr>\n<ol>\n<li id=\"fn1\" role=\"doc-endnote\">Note<a href=\"#fnref1\" class=\"footnote-back\" role=\"doc-backlink\">↩</a></li>\n<li id=\"fn2\" role=\"doc-endnote\">Inline<a href=\"#fnref2\" class=\"footnote-back\" role=\"doc-backlink\">↩</a></li>\n</ol>\n</section>",
+      "metadata": {
+        "title": "Test"
+      }
+    },
+    {
+      "id": "phase5-heading-dpub",
+      "html": "<section class=\"level1\"><h1 id=\"test\">Test<a id=\"fnref1\" href=\"#fn1\" class=\"footnote-ref\" role=\"doc-noteref\"><sup>1</sup></a><a id=\"fnref2\" href=\"#fn2\" class=\"footnote-ref\" role=\"doc-noteref\"><sup>2</sup></a></h1><aside id=\"fn2\" class=\"footnote\" role=\"doc-footnote\"><a href=\"#fnref2\" class=\"footnote-back\" role=\"doc-backlink\"><sup>2</sup></a>Inline</aside><aside id=\"fn1\" class=\"footnote\" role=\"doc-footnote\"><a href=\"#fnref1\" class=\"footnote-back\" role=\"doc-backlink\"><sup>1</sup></a>Note</aside></section>",
+      "metadata": {
+        "title": "Test"
+      }
+    },
+    {
+      "id": "phase5-heading-gcpm",
+      "html": "<section class=\"level1\"><h1 id=\"test\">Test<span class=\"footnote\" id=\"fn-a\" role=\"doc-footnote\">Note</span><span class=\"footnote\" id=\"fn-1\" role=\"doc-footnote\">Inline</span></h1></section>",
+      "metadata": {
+        "title": "Test"
+      }
+    },
+    {
+      "id": "phase5-multipara-pandoc",
+      "html": "<p>A<a id=\"fnref1\" href=\"#fn1\" class=\"footnote-ref\" role=\"doc-noteref\"><sup>1</sup></a> and B<a id=\"fnref1-1\" href=\"#fn1\" class=\"footnote-ref\" role=\"doc-noteref\"><sup>1</sup></a>.</p>\n<section class=\"footnotes\" role=\"doc-endnotes\">\n<hr>\n<ol>\n<li id=\"fn1\" role=\"doc-endnote\">\n<p>Para</p>\n<p>Next paragraph</p>\n<ul>\n<li>list</li>\n</ul>\n<p><a href=\"#fnref1\" class=\"footnote-back\" role=\"doc-backlink\">↩</a></p>\n<a href=\"#fnref1-1\" class=\"footnote-back\" role=\"doc-backlink\">↩</a></li>\n</ol>\n</section>",
+      "metadata": {}
+    },
+    {
+      "id": "phase5-multipara-dpub",
+      "html": "<p>A<a id=\"fnref1\" href=\"#fn1\" class=\"footnote-ref\" role=\"doc-noteref\"><sup>1</sup></a> and B<a id=\"fnref1-1\" href=\"#fn1\" class=\"footnote-ref\" role=\"doc-noteref\"><sup>1</sup></a>.</p>\n<aside id=\"fn1\" class=\"footnote\" role=\"doc-footnote\"><a href=\"#fnref1\" class=\"footnote-back\" role=\"doc-backlink\"><sup>1</sup></a>Para</aside>",
+      "metadata": {}
+    },
+    {
+      "id": "phase5-multipara-gcpm",
+      "html": "<p>A<span class=\"footnote\" id=\"fn-x\" role=\"doc-footnote\">Para</span> and B<a href=\"#fn-x\" class=\"footnote-duplicated-call\" role=\"doc-noteref\"></a>.</p>",
+      "metadata": {}
+    },
+    {
+      "id": "phase5-inline-escaped",
+      "html": "<p><a id=\"fnref1\" href=\"#fn1\" class=\"footnote-ref\" role=\"doc-noteref\"><sup>1</sup></a></p>\n<section class=\"footnotes\" role=\"doc-endnotes\">\n<hr>\n<ol>\n<li id=\"fn1\" role=\"doc-endnote\">with <a href=\"url\">link</a> and <code>]</code> and ]<a href=\"#fnref1\" class=\"footnote-back\" role=\"doc-backlink\">↩</a></li>\n</ol>\n</section>",
+      "metadata": {}
+    },
+    {
+      "id": "phase5-inline-number-collision",
+      "html": "<p>A<span class=\"footnote\" id=\"fn-3\" role=\"doc-footnote\">inline</span> B<span class=\"footnote\" id=\"fn-1\" role=\"doc-footnote\">one</span> C<span class=\"footnote\" id=\"fn-4\" role=\"doc-footnote\">next</span> D<span class=\"footnote\" id=\"fn-2\" role=\"doc-footnote\">two</span></p>",
+      "metadata": {}
+    },
+    {
+      "id": "phase5-empty",
+      "html": "<p>A<a id=\"fnref1\" href=\"#fn1\" class=\"footnote-ref\" role=\"doc-noteref\"><sup>1</sup></a> B<a id=\"fnref2\" href=\"#fn2\" class=\"footnote-ref\" role=\"doc-noteref\"><sup>2</sup></a></p>\n<section class=\"footnotes\" role=\"doc-endnotes\">\n<hr>\n<ol>\n<li id=\"fn1\" role=\"doc-endnote\"><a href=\"#fnref1\" class=\"footnote-back\" role=\"doc-backlink\">↩</a></li>\n<li id=\"fn2\" role=\"doc-endnote\"><a href=\"#fnref2\" class=\"footnote-back\" role=\"doc-backlink\">↩</a></li>\n</ol>\n</section>",
+      "metadata": {}
+    },
+    {
+      "id": "phase5-reference-attributes",
+      "html": "<p>A<sup id=\"fnref-a\"><a href=\"#fn-a\" class=\"custom\" id=\"call\" data-x=\"Y\">a</a></sup> B<a id=\"fnref1\" href=\"#fn1\" class=\"footnote-ref\" role=\"doc-noteref\"><sup>1</sup></a>{.y}</p>\n<section class=\"footnotes\" role=\"doc-endnotes\">\n<hr>\n<ol>\n<li id=\"fn-a\">note<a href=\"#fnref-a\" class=\"footnote-backref\">↩</a></li>\n<li id=\"fn1\" role=\"doc-endnote\">inline<a href=\"#fnref1\" class=\"footnote-back\" role=\"doc-backlink\">↩</a></li>\n</ol>\n</section>",
+      "metadata": {}
+    },
+    {
+      "id": "phase5-no-paragraph-interruption",
+      "html": "<p>Text<a id=\"fnref1\" href=\"#fn1\" class=\"footnote-ref\" role=\"doc-noteref\"><sup>1</sup></a>\n<a id=\"fnref1-1\" href=\"#fn1\" class=\"footnote-ref\" role=\"doc-noteref\"><sup>1</sup></a>: first\ncontinuation</p>\n<p>After</p>",
+      "metadata": {}
+    },
+    {
+      "id": "phase5-dpub-quote",
+      "html": "<blockquote>\n<aside id=\"fn1\" class=\"footnote\" role=\"doc-footnote\"><a href=\"#fnref1\" class=\"footnote-back\" role=\"doc-backlink\"><sup>1</sup></a>quote note</aside>\n<p>Text<a id=\"fnref1\" href=\"#fn1\" class=\"footnote-ref\" role=\"doc-noteref\"><sup>1</sup></a>.</p>\n</blockquote>",
+      "metadata": {}
+    },
+    {
+      "id": "phase5-dpub-nested-order",
+      "html": "<aside id=\"fn2\" class=\"footnote\" role=\"doc-footnote\"><a href=\"#fnref2\" class=\"footnote-back\" role=\"doc-backlink\"><sup>2</sup></a>N<a id=\"fnref1\" href=\"#fn1\" class=\"footnote-ref\" role=\"doc-noteref\"><sup>1</sup></a></aside>\n<p>Text<a id=\"fnref2\" href=\"#fn2\" class=\"footnote-ref\" role=\"doc-noteref\"><sup>2</sup></a></p>\n<aside id=\"fn1\" class=\"footnote\" role=\"doc-footnote\"><a href=\"#fnref1\" class=\"footnote-back\" role=\"doc-backlink\"><sup>1</sup></a>B</aside>",
+      "metadata": {}
+    },
+    {
+      "id": "phase5-dpub-custom",
+      "html": "<p>A<a id=\"fnref1\" href=\"#fn1\" class=\"footnote-ref\" role=\"doc-noteref\" data-test=\"c\"><sup>1</sup></a> B<a id=\"fnref1-1\" href=\"#fn1\" class=\"footnote-ref\" role=\"doc-noteref\" data-test=\"c\"><sup>1</sup></a> <a id=\"fnref2\" href=\"#fn2\" class=\"footnote-ref\" role=\"doc-noteref\" data-test=\"c\"><sup>2</sup></a></p><aside id=\"fn2\" class=\"footnote a b\" role=\"doc-footnote\" aria-label=\"note\"><a href=\"#fnref2\" class=\"footnote-back\" role=\"doc-backlink\"><sup>2</sup></a>inline</aside>\n<aside id=\"fn1\" class=\"footnote a b\" role=\"doc-footnote\" aria-label=\"note\"><a href=\"#fnref1\" class=\"footnote-back\" role=\"doc-backlink\"><sup>1</sup></a>note</aside>",
+      "metadata": {}
+    },
+    {
+      "id": "phase5-gcpm-custom",
+      "html": "<p>A<span id=\"fn-a\" role=\"doc-footnote\" data-note=\"yes\">note</span> B<a href=\"#fn-a\" class=\"dup\" role=\"doc-noteref\" aria-label=\"back\"></a> <span id=\"fn-1\" role=\"doc-footnote\" data-note=\"yes\">inline</span></p>",
+      "metadata": {}
+    },
+    {
+      "id": "phase5-yaml-options",
+      "html": "<p>Text<span id=\"fn-a\" role=\"doc-footnote\" class=\"my-footnote\" data-type=\"note\">note</span>.</p>",
+      "metadata": {
+        "vfm": {
+          "toc": false,
+          "assignIdToFigcaption": false,
+          "footnote": {
+            "mode": "gcpm",
+            "body": {
+              "class": "my-footnote",
+              "data-type": "note"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "phase5-unused",
+      "html": "<p>Text</p>",
+      "metadata": {}
+    },
+    {
+      "id": "phase5-plain-caption",
+      "html": "<figure><img src=\"x\" alt=\"graph[^a]\"><figcaption aria-hidden=\"true\">graph[^a]</figcaption></figure>",
+      "metadata": {}
+    },
+    {
+      "id": "phase5-unicode-gcpm",
+      "html": "<p>A<span class=\"footnote\" id=\"fn-注\" role=\"doc-footnote\">note</span> B<a href=\"#fn-注\" class=\"footnote-duplicated-call\" role=\"doc-noteref\"></a></p>",
+      "metadata": {}
     }
   ]
 }

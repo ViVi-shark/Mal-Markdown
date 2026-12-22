@@ -1,5 +1,8 @@
 """Queries on semantic nodes used by VFM figure parsing and rendering."""
-from .base import InlineNode
+from dataclasses import dataclass
+from typing import ClassVar
+
+from .base import BlockNode, InlineNode, Node, children_tuple, require_string
 from .inline import HtmlInline, Image
 
 
@@ -22,3 +25,29 @@ def lone_image_index(contents: tuple[InlineNode, ...]) -> int | None:
             return None
         found = index
     return found
+
+
+@dataclass(frozen=True, slots=True)
+class InlineFootnote(InlineNode):
+    """A VFM inline note; rendered numbering is not part of the AST."""
+
+    type: ClassVar[str] = 'inline_footnote'
+    contents: tuple[InlineNode, ...] = ()
+
+    def __post_init__(self) -> None:
+        Node.__post_init__(self)
+        object.__setattr__(self, 'contents', children_tuple(self.contents, InlineNode))
+
+
+@dataclass(frozen=True, slots=True)
+class FootnoteDefinitionPosition(BlockNode):
+    """Definition placement for VFM DPUB, with the body in Document.footnotes."""
+
+    type: ClassVar[str] = 'footnote_definition_position'
+    label: str
+
+    def __post_init__(self) -> None:
+        Node.__post_init__(self)
+        require_string(self.label, 'label')
+        if not self.label.strip(' \t\r\n'):
+            raise ValueError('label must not be empty')

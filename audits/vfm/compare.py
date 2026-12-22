@@ -18,7 +18,7 @@ PROFILES = ('commonmark', 'gfm', 'gfm-on-github', 'vfm')
 VFM_OPTIONS = {'partial', 'title', 'language', 'style', 'hardLineBreaks',
                'rewriteRelativeHrefExtensions', 'disableFormatHtml',
                'imgFigcaptionOrder', 'assignIdToFigcaption', 'captionlessImagePolicy',
-               'parseFigcaptionAsInline', 'table'}
+               'parseFigcaptionAsInline', 'table', 'footnote'}
 
 
 def output_options(options, spec):
@@ -37,6 +37,7 @@ def output_options(options, spec):
                 captionless_image_policy=options.get('captionlessImagePolicy', 'paragraph'),
                 parse_figcaption_as_inline=options.get('parseFigcaptionAsInline', False),
                 table_cell=options.get('table', {}).get('cell', 'align-attribute'),
+                footnote=options.get('footnote', 'pandoc'),
                 style=styles if isinstance(styles, str) else tuple(styles),
                 hard_line_breaks=options.get('hardLineBreaks', False),
                 rewrite_relative_href_extensions=(tuple(rewrite)

@@ -666,7 +666,8 @@
             "emoji",
             "footnote_reference",
             "inline_math",
-            "ruby"
+            "ruby",
+            "inline_footnote"
           ]
         }
       },
@@ -838,6 +839,18 @@
           "then": {
             "$ref": "#/$defs/ruby"
           }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "inline_footnote"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/inline_footnote"
+          }
         }
       ]
     },
@@ -859,7 +872,8 @@
             "section",
             "table",
             "alert",
-            "math_block"
+            "math_block",
+            "footnote_definition_position"
           ]
         }
       },
@@ -994,6 +1008,18 @@
           },
           "then": {
             "$ref": "#/$defs/math_block"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "footnote_definition_position"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/footnote_definition_position"
           }
         }
       ]
@@ -1487,6 +1513,12 @@
         "line": {
           "type": "integer",
           "minimum": 1
+        },
+        "attributes": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
         }
       },
       "required": [
@@ -1567,6 +1599,50 @@
         "type",
         "contents",
         "reading"
+      ],
+      "additionalProperties": false
+    },
+    "inline_footnote": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "inline_footnote"
+        },
+        "line": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "contents": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/inline"
+          }
+        }
+      },
+      "required": [
+        "type",
+        "contents"
+      ],
+      "additionalProperties": false
+    },
+    "footnote_definition_position": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "footnote_definition_position"
+        },
+        "label": {
+          "type": "string",
+          "pattern": "[^ \\t\\r\\n]"
+        },
+        "line": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "type",
+        "label"
       ],
       "additionalProperties": false
     }

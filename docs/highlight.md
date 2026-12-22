@@ -119,13 +119,15 @@ assert (utf8[-1].start, utf8[-1].end) == (11, 13)
 | GFM の表 | `table.header` | `punctuation.table` |
 | GFM のタスク | `task.checked`、`task.unchecked` | チェックボックス全体に付与 |
 | GitHub の YAML フロントマター | Yamlgreipr の各タグに `yaml.` を付加（例 `yaml.mapping.key`、`yaml.string.plain`） | `punctuation.front_matter` |
-| GitHub の脚注 | `footnote.reference`、`footnote.definition` | `punctuation.footnote` |
+| GitHub / VFM の脚注 | `footnote.reference`、`footnote.definition`、`footnote.inline`（VFM のみ） | `punctuation.footnote` |
 | GitHub の注意・補足ブロック | — | `alert.marker` |
 | GitHub の数式 | `math.inline`、`math.block` | `punctuation.math` |
 | GitHub の絵文字ショートコード | `emoji` | ショートコード全体に付与 |
 
 自動リンクは原文の URL やメールアドレスに `link.destination` が付きます。
-参照形式のリンクと脚注は文書内の定義を解決してから判定します。脚注タグは識別子に付き、定義本文は通常の Markdown として扱います。
+参照形式のリンクと脚注は文書内の定義を解決してから判定します。GitHub の脚注タグは解決済みの参照と識別子に付きます。VFM は未定義の参照も認識し、
+インライン脚注の本文には `footnote.inline` と内部記法のタグを同時に付けます。
+定義本文は通常の Markdown として扱います。
 VFM の認識済み YAML フロントマターも Yamlgreipr のタグに `yaml.` を付けて返し、区切りを `punctuation.front_matter` とします。
 不正な VFM フロントマターは通常のパースと同じ `VfmFrontMatterError` になります。
 VFM の fenced code の言語とキャプションを `code.language`、`code.caption` で取得できます。

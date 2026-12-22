@@ -1010,5 +1010,385 @@
     "group": "section",
     "markdown": "# ![**x** {語|ご}](a)",
     "options": {}
+  },
+  {
+    "id": "phase5-placement-pandoc",
+    "group": "footnote",
+    "markdown": "# A\n\n[^x]: before\n\nA[^x] and ^[inline].\n\n# B\n\nB[^y].\n\n[^y]: after",
+    "options": {
+      "footnote": "pandoc"
+    }
+  },
+  {
+    "id": "phase5-placement-dpub",
+    "group": "footnote",
+    "markdown": "# A\n\n[^x]: before\n\nA[^x] and ^[inline].\n\n# B\n\nB[^y].\n\n[^y]: after",
+    "options": {
+      "footnote": "dpub"
+    }
+  },
+  {
+    "id": "phase5-placement-gcpm",
+    "group": "footnote",
+    "markdown": "# A\n\n[^x]: before\n\nA[^x] and ^[inline].\n\n# B\n\nB[^y].\n\n[^y]: after",
+    "options": {
+      "footnote": "gcpm"
+    }
+  },
+  {
+    "id": "phase5-missing-pandoc",
+    "group": "footnote",
+    "markdown": "A[^missing] and Z[^z].\n\n[^z]: Z",
+    "options": {
+      "footnote": "pandoc"
+    }
+  },
+  {
+    "id": "phase5-missing-dpub",
+    "group": "footnote",
+    "markdown": "A[^missing] and Z[^z].\n\n[^z]: Z",
+    "options": {
+      "footnote": "dpub"
+    }
+  },
+  {
+    "id": "phase5-missing-gcpm",
+    "group": "footnote",
+    "markdown": "A[^missing] and Z[^z].\n\n[^z]: Z",
+    "options": {
+      "footnote": "gcpm"
+    }
+  },
+  {
+    "id": "phase5-case-pandoc",
+    "group": "footnote",
+    "markdown": "A[^AB] B[^ab] C[^Ab]\n\n[^aB]: note",
+    "options": {
+      "footnote": "pandoc"
+    }
+  },
+  {
+    "id": "phase5-case-dpub",
+    "group": "footnote",
+    "markdown": "A[^AB] B[^ab] C[^Ab]\n\n[^aB]: note",
+    "options": {
+      "footnote": "dpub"
+    }
+  },
+  {
+    "id": "phase5-case-gcpm",
+    "group": "footnote",
+    "markdown": "A[^AB] B[^ab] C[^Ab]\n\n[^aB]: note",
+    "options": {
+      "footnote": "gcpm"
+    }
+  },
+  {
+    "id": "phase5-nested-pandoc",
+    "group": "footnote",
+    "markdown": "A[^x].\n\n[^x]: note [^y]\n\n[^y]: Y",
+    "options": {
+      "footnote": "pandoc"
+    }
+  },
+  {
+    "id": "phase5-nested-dpub",
+    "group": "footnote",
+    "markdown": "A[^x].\n\n[^x]: note [^y]\n\n[^y]: Y",
+    "options": {
+      "footnote": "dpub"
+    }
+  },
+  {
+    "id": "phase5-nested-gcpm",
+    "group": "footnote",
+    "markdown": "A[^x].\n\n[^x]: note [^y]\n\n[^y]: Y",
+    "options": {
+      "footnote": "gcpm"
+    }
+  },
+  {
+    "id": "phase5-cycle-pandoc",
+    "group": "footnote",
+    "markdown": "A[^x].\n\n[^x]: note[^x]",
+    "options": {
+      "footnote": "pandoc"
+    }
+  },
+  {
+    "id": "phase5-cycle-dpub",
+    "group": "footnote",
+    "markdown": "A[^x].\n\n[^x]: note[^x]",
+    "options": {
+      "footnote": "dpub"
+    }
+  },
+  {
+    "id": "phase5-cycle-gcpm",
+    "group": "footnote",
+    "markdown": "A[^x].\n\n[^x]: note[^x]",
+    "options": {
+      "footnote": "gcpm"
+    }
+  },
+  {
+    "id": "phase5-inline-nested-pandoc",
+    "group": "footnote",
+    "markdown": "a^[outer ^[inner]] b",
+    "options": {
+      "footnote": "pandoc"
+    }
+  },
+  {
+    "id": "phase5-inline-nested-dpub",
+    "group": "footnote",
+    "markdown": "a^[outer ^[inner]] b",
+    "options": {
+      "footnote": "dpub"
+    }
+  },
+  {
+    "id": "phase5-inline-nested-gcpm",
+    "group": "footnote",
+    "markdown": "a^[outer ^[inner]] b",
+    "options": {
+      "footnote": "gcpm"
+    }
+  },
+  {
+    "id": "phase5-table-duplicates-pandoc",
+    "group": "footnote",
+    "markdown": "| a | b |\n| --- | --- |\n| x[^n] | y[^n] |\n\n[^n]: note",
+    "options": {
+      "footnote": "pandoc"
+    }
+  },
+  {
+    "id": "phase5-table-duplicates-dpub",
+    "group": "footnote",
+    "markdown": "| a | b |\n| --- | --- |\n| x[^n] | y[^n] |\n\n[^n]: note",
+    "options": {
+      "footnote": "dpub"
+    }
+  },
+  {
+    "id": "phase5-table-duplicates-gcpm",
+    "group": "footnote",
+    "markdown": "| a | b |\n| --- | --- |\n| x[^n] | y[^n] |\n\n[^n]: note",
+    "options": {
+      "footnote": "gcpm"
+    }
+  },
+  {
+    "id": "phase5-list-table-inline-pandoc",
+    "group": "footnote",
+    "markdown": "- A^[first]\n- B^[second]\n\n| a | b |\n| --- | --- |\n| x^[third] | y^[fourth] |",
+    "options": {
+      "footnote": "pandoc"
+    }
+  },
+  {
+    "id": "phase5-list-table-inline-dpub",
+    "group": "footnote",
+    "markdown": "- A^[first]\n- B^[second]\n\n| a | b |\n| --- | --- |\n| x^[third] | y^[fourth] |",
+    "options": {
+      "footnote": "dpub"
+    }
+  },
+  {
+    "id": "phase5-list-table-inline-gcpm",
+    "group": "footnote",
+    "markdown": "- A^[first]\n- B^[second]\n\n| a | b |\n| --- | --- |\n| x^[third] | y^[fourth] |",
+    "options": {
+      "footnote": "gcpm"
+    }
+  },
+  {
+    "id": "phase5-caption-pandoc",
+    "group": "footnote",
+    "markdown": "![graph[^a] and ^[inline]](x)\n\n[^a]: note",
+    "options": {
+      "footnote": "pandoc",
+      "parseFigcaptionAsInline": true
+    }
+  },
+  {
+    "id": "phase5-caption-dpub",
+    "group": "footnote",
+    "markdown": "![graph[^a] and ^[inline]](x)\n\n[^a]: note",
+    "options": {
+      "footnote": "dpub",
+      "parseFigcaptionAsInline": true
+    }
+  },
+  {
+    "id": "phase5-caption-gcpm",
+    "group": "footnote",
+    "markdown": "![graph[^a] and ^[inline]](x)\n\n[^a]: note",
+    "options": {
+      "footnote": "gcpm",
+      "parseFigcaptionAsInline": true
+    }
+  },
+  {
+    "id": "phase5-heading-pandoc",
+    "group": "footnote",
+    "markdown": "# Test[^a]^[Inline]\n\n[^a]: Note",
+    "options": {
+      "footnote": "pandoc"
+    }
+  },
+  {
+    "id": "phase5-heading-dpub",
+    "group": "footnote",
+    "markdown": "# Test[^a]^[Inline]\n\n[^a]: Note",
+    "options": {
+      "footnote": "dpub"
+    }
+  },
+  {
+    "id": "phase5-heading-gcpm",
+    "group": "footnote",
+    "markdown": "# Test[^a]^[Inline]\n\n[^a]: Note",
+    "options": {
+      "footnote": "gcpm"
+    }
+  },
+  {
+    "id": "phase5-multipara-pandoc",
+    "group": "footnote",
+    "markdown": "A[^x] and B[^x].\n\n[^x]: Para\n\n    Next paragraph\n\n    - list",
+    "options": {
+      "footnote": "pandoc"
+    }
+  },
+  {
+    "id": "phase5-multipara-dpub",
+    "group": "footnote",
+    "markdown": "A[^x] and B[^x].\n\n[^x]: Para\n\n    Next paragraph\n\n    - list",
+    "options": {
+      "footnote": "dpub"
+    }
+  },
+  {
+    "id": "phase5-multipara-gcpm",
+    "group": "footnote",
+    "markdown": "A[^x] and B[^x].\n\n[^x]: Para\n\n    Next paragraph\n\n    - list",
+    "options": {
+      "footnote": "gcpm"
+    }
+  },
+  {
+    "id": "phase5-inline-escaped",
+    "group": "footnote",
+    "markdown": "^[with [link](url) and `]` and \\]]",
+    "options": {}
+  },
+  {
+    "id": "phase5-inline-number-collision",
+    "group": "footnote",
+    "markdown": "A^[inline] B[^1] C^[next] D[^2]\n\n[^1]: one\n\n[^2]: two",
+    "options": {
+      "footnote": "gcpm"
+    }
+  },
+  {
+    "id": "phase5-empty",
+    "group": "footnote",
+    "markdown": "A^[] B[^e]\n\n[^e]:",
+    "options": {}
+  },
+  {
+    "id": "phase5-reference-attributes",
+    "group": "footnote",
+    "markdown": "A[^a]{#call .custom data-x=Y} B^[inline]{.y}\n\n[^a]: note",
+    "options": {}
+  },
+  {
+    "id": "phase5-no-paragraph-interruption",
+    "group": "footnote",
+    "markdown": "Text[^a]\n[^a]: first\ncontinuation\n\nAfter",
+    "options": {}
+  },
+  {
+    "id": "phase5-dpub-quote",
+    "group": "footnote",
+    "markdown": "> [^a]: quote note\n>\n> Text[^a].",
+    "options": {
+      "footnote": "dpub"
+    }
+  },
+  {
+    "id": "phase5-dpub-nested-order",
+    "group": "footnote",
+    "markdown": "[^a]: N[^b]\n\nText[^a]\n\n[^b]: B",
+    "options": {
+      "footnote": "dpub"
+    }
+  },
+  {
+    "id": "phase5-dpub-custom",
+    "group": "footnote",
+    "markdown": "A[^a] B[^a] ^[inline]\n\n[^a]: note",
+    "options": {
+      "footnote": {
+        "mode": "dpub",
+        "call": {
+          "data-test": "c"
+        },
+        "body": {
+          "className": [
+            "a",
+            "b"
+          ],
+          "aria-label": "note"
+        }
+      }
+    }
+  },
+  {
+    "id": "phase5-gcpm-custom",
+    "group": "footnote",
+    "markdown": "A[^a] B[^a] ^[inline]\n\n[^a]: note",
+    "options": {
+      "footnote": {
+        "mode": "gcpm",
+        "body": {
+          "data-note": "yes"
+        },
+        "duplicatedCall": {
+          "class": "dup",
+          "aria-label": "back"
+        }
+      }
+    }
+  },
+  {
+    "id": "phase5-yaml-options",
+    "group": "footnote",
+    "markdown": "---\nvfm:\n  footnote:\n    mode: gcpm\n    body:\n      class: my-footnote\n      data-type: note\n---\nText[^a].\n\n[^a]: note",
+    "options": {
+      "footnote": "dpub"
+    }
+  },
+  {
+    "id": "phase5-unused",
+    "group": "footnote",
+    "markdown": "[^unused]: note\n\nText",
+    "options": {}
+  },
+  {
+    "id": "phase5-plain-caption",
+    "group": "footnote",
+    "markdown": "![graph[^a]](x)\n\n[^a]: note",
+    "options": {}
+  },
+  {
+    "id": "phase5-unicode-gcpm",
+    "group": "footnote",
+    "markdown": "A[^注] B[^注]\n\n[^注]: note",
+    "options": {
+      "footnote": "gcpm"
+    }
   }
 ]

@@ -3,14 +3,18 @@ import re
 from collections.abc import Mapping
 
 from ...nodes import (
-    CodeBlock, CodeSpan, Document, Emphasis, HardBreak, Heading, HtmlBlock, HtmlInline,
-    Image, InlineNode, Link, ListBlock, ListItem, Node, Paragraph, Ruby, Section, SoftBreak,
+    BlockNode, CodeBlock, CodeSpan, Document, Emphasis, FootnoteDefinition,
+    FootnoteDefinitionPosition, FootnoteReference, HardBreak, Heading, HtmlBlock, HtmlInline,
+    Image, InlineFootnote, InlineNode, Link, ListBlock, ListItem, Node, Paragraph, Ruby, Section,
+    SoftBreak,
     StrongEmphasis,
     Strikethrough, Text, VfmYamlFrontMatter, GitHubYamlFrontMatter,
 )
 from ..commonmark.html import Parts
 from ..commonmark.support import Capabilities
 from .metadata import VfmMetadata, attrs
+from .footnotes import FootnotePlan, Call, Note, NoteCall
+from .footnote_options import effective_footnote_option, customize
 from .options import (
     VfmOptions, VfmSafetyOptions, choice, IMG_FIGCAPTION_ORDERS,
     CAPTIONLESS_IMAGE_POLICIES, TABLE_CELL_POLICIES,
@@ -23,8 +27,9 @@ from ..gfm import GfmOutput
 class VfmOutput(GfmOutput):
 
     capabilities = Capabilities(
-        containers=GfmOutput.capabilities.containers + (Ruby,),
-        leaves=GfmOutput.capabilities.leaves + (GitHubYamlFrontMatter, VfmYamlFrontMatter),
+        containers=GfmOutput.capabilities.containers + (Ruby, FootnoteDefinition, InlineFootnote),
+        leaves=GfmOutput.capabilities.leaves + (GitHubYamlFrontMatter, VfmYamlFrontMatter,
+                                                FootnoteReference, FootnoteDefinitionPosition),
         tasks=True, attributes=True, figure_metadata=True,
     )
 
@@ -36,6 +41,10 @@ class VfmOutput(GfmOutput):
         self.metadata = metadata
         self.options = options
         self.safety = safety
+        self.footnote_config = effective_footnote_option(metadata.setting('footnote'),
+                                                        options.footnote)
+        self.footnotes: FootnotePlan | None = None
+        self.link_notes: list[NoteCall] | None = None
         self.full_document = not metadata.boolean('partial', not full_document)
         self.hard_line_breaks = metadata.boolean('hardLineBreaks', options.hard_line_breaks)
         self.extensions = options.extensions(metadata.setting('rewriteRelativeHrefExtensions'))
@@ -75,6 +84,148 @@ class VfmOutput(GfmOutput):
         yield self.indent(1) + f'<body{body}>' + self.nl
         yield from self.body(document, 2)
         yield self.indent(1) + '</body>' + self.nl + '</html>' + self.nl
+
+    def body(self, document: Document, depth: int) -> Parts:
+        self.footnotes = FootnotePlan(document, self.footnote_config.mode, self.figure_caption)
+        yield from super().body(document, depth)
+        if self.footnote_config.mode == 'pandoc':
+            yield from self.endnotes(depth)
+        elif self.footnote_config.mode == 'dpub':
+            yield from self.asides(self.footnotes.trailing, depth)
+
+    def figure_caption(self, node: Paragraph) -> tuple[InlineNode, ...] | None:
+        """Only the caption branch actually emitted by the figure renderer."""
+        if not self.paragraph_is_block(node):
+            return None
+        index = lone_image_index(node.contents)
+        assert index is not None
+        image = node.contents[index]
+        assert isinstance(image, Image)
+        if not self.parse_figcaption_as_inline:
+            return ()
+        if image.caption_contents is not None:
+            return image.caption_contents
+        return image.contents if image.alt_text is None else ()
+
+    def call_properties(self, call: Call, node: NoteCall) -> dict[str, str]:
+        note = call.note
+        if self.footnote_config.mode == 'gcpm':
+            if call.ordinal:
+                return customize({'href': '#fn-' + note.key,
+                                  'class': 'footnote-duplicated-call', 'role': 'doc-noteref'},
+                                 self.footnote_config.duplicated_call)
+            properties = {'class': 'footnote'} if self.footnote_config.body is None else {}
+            properties.update({'id': 'fn-' + note.key, 'role': 'doc-footnote'})
+            return customize(properties, self.footnote_config.body)
+        if not call.numbered:
+            properties = {'href': '#fn-' + note.key, 'class': 'footnote-ref'}
+            if isinstance(node, FootnoteReference):
+                properties.update(node.attributes)
+            return properties
+        properties = {'id': call.call_id, 'href': '#' + note.endnote_id,
+                      'class': 'footnote-ref', 'role': 'doc-noteref'}
+        return customize(properties, self.footnote_config.call)
+
+    def footnote_call(self, node: NoteCall) -> Parts:
+        assert self.footnotes is not None
+        call = self.footnotes.call(node, consume=True)
+        if call is None:
+            return  # Undefined calls disappear in DPUB/GCPM.
+        note = call.note
+        loc = self.location(node)
+        properties = self.call_properties(call, node)
+        if self.footnote_config.mode == 'gcpm' and not call.ordinal:
+            markup = attrs('span', properties, self.safety, markdown=True, allow_events=True)
+            yield f'<span{markup}{loc}>'
+            for child in note.inline_body():
+                yield child, 0
+            yield '</span>'
+        else:
+            # Markdown call attributes follow the ordinary Markdown safety
+            # rules; declarative DPUB/GCPM customizers may opt in to events.
+            markup = attrs('a', properties, self.safety, markdown=True,
+                           allow_events=self.footnote_config.mode != 'pandoc')
+            if not call.numbered:
+                yield f'<sup id="{escaped(call.call_id)}"{loc}><a{markup}>'
+                yield escaped(note.key)
+                yield '</a></sup>'
+            else:
+                yield f'<a{markup}{loc}>'
+                if self.footnote_config.mode != 'gcpm':
+                    yield f'<sup>{note.number}</sup>'
+                yield '</a>'
+
+    def backlink(self, note: Note, ordinal: int = 0, *, dpub: bool = False) -> str:
+        if not note.number:
+            properties = {'href': '#fnref-' + note.key, 'class': 'footnote-backref'}
+        else:
+            suffix = f'-{ordinal}' if ordinal else ''
+            properties = {'href': f'#fnref{note.number}{suffix}', 'class': 'footnote-back',
+                          'role': 'doc-backlink'}
+        markup = attrs('a', properties, self.safety, markdown=True)
+        text = f'<sup>{note.number}</sup>' if dpub else '↩'
+        return f'<a{markup}>{text}</a>'
+
+    def asides(self, notes: list[Note], depth: int) -> Parts:
+        assert self.footnotes is not None
+        # Inline notes nested inside an aside are placed after it, not inside
+        # the footnote call anchor. Use an iterative insertion stack.
+        stack = list(reversed(notes))
+        while stack:
+            note = stack.pop()
+            properties = customize({'id': note.endnote_id, 'class': 'footnote',
+                                    'role': 'doc-footnote'}, self.footnote_config.body)
+            markup = attrs('aside', properties, self.safety, markdown=True, allow_events=True)
+            loc = self.location(note.origin) if note.origin is not None else ''
+            yield f'{self.indent(depth)}<aside{markup}{loc}>'
+            yield self.backlink(note, dpub=True)
+            for child in note.inline_body():
+                yield child, depth + 1 if isinstance(child, BlockNode) else 0
+            yield f'</aside>{self.nl}'
+            stack.extend(reversed(self.footnotes.after.get(id(note), ())))
+
+    def asides_after(self, anchor: int, depth: int) -> Parts:
+        if self.footnote_config.mode == 'dpub' and self.footnotes is not None:
+            yield from self.asides(self.footnotes.after.get(anchor, []), depth)
+
+    def endnotes(self, depth: int) -> Parts:
+        assert self.footnotes is not None
+        if not self.footnotes.endnotes:
+            return
+        pad, inner, item = (self.indent(depth + i) for i in range(3))
+        yield f'{pad}<section class="footnotes" role="doc-endnotes">{self.nl}'
+        yield f'{inner}<hr>{self.nl}{inner}<ol>{self.nl}'
+        for note in self.footnotes.endnotes:
+            loc = self.location(note.origin) if note.origin is not None else ''
+            props = {'id': note.endnote_id}
+            if note.number:
+                props['role'] = 'doc-endnote'
+            markup = attrs('li', props, self.safety, markdown=True)
+            yield f'{item}<li{markup}{loc}>'
+            body = note.body()
+            if note.inline is not None or not body:
+                for child in body:
+                    yield child, 0
+                yield self.backlink(note)
+            elif len(body) == 1 and isinstance(body[0], Paragraph):
+                for child in body[0].contents:
+                    yield child, 0
+                yield self.backlink(note)
+            else:
+                yield self.nl
+                tail = body[-1]
+                for child in body[:-1] if isinstance(tail, Paragraph) else body:
+                    yield child, depth + 3
+                yield self.indent(depth + 3) + '<p>'
+                if isinstance(tail, Paragraph):
+                    for child in tail.contents:
+                        yield child, 0
+                yield self.backlink(note) + '</p>' + self.nl
+                yield item
+            for ordinal in range(1, note.calls):
+                yield self.backlink(note, ordinal)
+            yield f'</li>{self.nl}'
+        yield f'{inner}</ol>{self.nl}{pad}</section>{self.nl}'
 
     def _rewrite_href(self, href: str) -> str:
         if not self.extensions or href.startswith('/') or re.match(r'^[a-zA-Z][\w+.-]*:', href):
@@ -123,15 +274,23 @@ class VfmOutput(GfmOutput):
                 yield child, 0
             yield f'</{tag}>{self.nl}'
             if isinstance(node, Section):
+                yield from self.asides_after(id(node), depth + 1)
                 for block in node.contents:
                     yield block, depth + 1
                 yield f'{pad}</section>{self.nl}'
+        elif isinstance(node, FootnoteDefinitionPosition):
+            if self.footnotes is not None and self.footnote_config.mode == 'dpub':
+                note = self.footnotes.placements.get(id(node))
+                if note is not None:
+                    yield from self.asides([note], depth)
         elif isinstance(node, CodeBlock):
             yield from self.code_block(node, depth)
         elif isinstance(node, Paragraph) and self.paragraph_is_block(node):
             yield from self.figure(node, depth)
         else:
             yield from super().expand(node, depth)
+        if not isinstance(node, Section):
+            yield from self.asides_after(id(node), depth)
 
     def cell_alignment(self, align: str) -> str:
         if align == 'none':
@@ -168,12 +327,33 @@ class VfmOutput(GfmOutput):
 
     def accessible_caption(self, nodes: tuple[InlineNode, ...]) -> str:
         """Compute a plain name for generated inline nodes without executing HTML."""
-        stack: list[InlineNode | str] = list(reversed(nodes))
+        stack: list[Node | str] = list(reversed(nodes))
         parts: list[str] = []
+        preview_counts: dict[int, int] = {}
         while stack:
             node = stack.pop()
             if isinstance(node, str):
                 parts.append(node)
+                continue
+            if isinstance(node, (FootnoteReference, InlineFootnote)):
+                offset = preview_counts.get(id(node), 0)
+                preview_counts[id(node)] = offset + 1
+                call = (self.footnotes.call(node, offset=offset)
+                        if self.footnotes is not None else None)
+                if call is None:
+                    continue
+                properties = self.call_properties(call, node)
+                if properties.get('aria-hidden') == 'true':
+                    continue
+                if properties.get('aria-label'):
+                    parts.append(properties['aria-label'])
+                elif self.footnote_config.mode == 'pandoc':
+                    # Upstream derives alt before renumbering the original labels.
+                    parts.append(call.note.key)
+                elif self.footnote_config.mode == 'dpub':
+                    parts.append(str(call.note.number))
+                elif not call.ordinal:
+                    stack.extend(reversed(call.note.inline_body()))
                 continue
             properties = {key.lower(): value for key, value in
                           getattr(node, 'attributes', {}).items()}
@@ -191,6 +371,8 @@ class VfmOutput(GfmOutput):
                 stack.extend(reversed(node.contents))
             elif isinstance(node, (Link, Emphasis, StrongEmphasis, Strikethrough)):
                 stack.extend(reversed(node.contents))
+            elif isinstance(node, BlockNode):
+                stack.extend(reversed(getattr(node, 'contents', ())))
             elif isinstance(node, (HardBreak, SoftBreak)):
                 # VFM inserts a linefeed after an emitted br.
                 parts.append('\n')
@@ -213,10 +395,8 @@ class VfmOutput(GfmOutput):
         # A VFM-parsed image keeps the decoded literal and the independently
         # parsed caption. For a manually built/non-VFM AST, use its inline
         # description if that is the only form available.
-        content = image.caption_contents
-        if content is None and image.alt_text is None:
-            content = image.contents
-        reparsed = self.parse_figcaption_as_inline and bool(content)
+        content = self.figure_caption(node)
+        reparsed = bool(content)
         if emit_caption and self.parse_figcaption_as_inline:
             properties['alt'] = (self.accessible_caption(content or ()) if reparsed
                                  else raw_caption)
@@ -266,7 +446,7 @@ class VfmOutput(GfmOutput):
             yield f'{self.indent(depth)}<figcaption{caption}{loc}>'
             yield escaped(node.caption)
             yield '</figcaption>' + self.nl
-        markup = attrs('code', properties, self.safety, markdown=True, code=True)
+        markup = attrs('code', properties, self.safety, markdown=True, allow_events=True)
         yield f'{self.indent(depth)}<pre{wrapper}{loc}><code{markup}{loc}>'
         yield escaped(node.text.removesuffix('\n'))
         yield f'</code></pre>{self.nl}'
@@ -275,7 +455,12 @@ class VfmOutput(GfmOutput):
 
     def inline(self, node: InlineNode) -> Parts:
         loc = self.location(node)
-        if isinstance(node, Ruby):
+        if isinstance(node, (FootnoteReference, InlineFootnote)):
+            if self.link_notes is None:
+                yield from self.footnote_call(node)
+            else:
+                self.link_notes.append(node)
+        elif isinstance(node, Ruby):
             yield f'<ruby{loc}>'
             for child in node.contents:
                 yield child, 0
@@ -302,10 +487,18 @@ class VfmOutput(GfmOutput):
             properties.update(node.attributes)
             properties['href'] = self._rewrite_href(properties['href'])
             markup = attrs('a', properties, self.safety, markdown=True)
+            outer_link = self.link_notes is None
+            if outer_link:
+                self.link_notes = []
             yield f'<a{markup}{loc}>'
             for child in node.contents:
                 yield child, 0
             yield '</a>'
+            if outer_link:
+                deferred = self.link_notes
+                self.link_notes = None
+                for call in deferred or ():
+                    yield from self.footnote_call(call)
         elif isinstance(node, SoftBreak):
             yield f'<br{loc}>\n' if self.hard_line_breaks else '\n'
         elif isinstance(node, HardBreak):

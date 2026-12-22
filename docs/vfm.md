@@ -3,7 +3,7 @@
 [VFM 記法リファレンス](https://docs.vivliostyle.org/ja/vfm/vfm/) と
 [VFM 2.7.2](https://github.com/vivliostyle/vfm/tree/@vivliostyle/vfm@2.7.2) を参照する開発中の仕様です。
 [Phase 0](vfm-phase0.md) で固定した参照出力に基づき、段階的に実装します。
-Phase 1 はプロファイルと基礎記法、Phase 2 は YAML フロントマターと文書設定、Phase 3 はルビ・属性・見出し ID・セクション構造、Phase 4 は画像・コードの図版とキャプション、表の配置設定の対応です。
+Phase 1 はプロファイルと基礎記法、Phase 2 は YAML フロントマターと文書設定、Phase 3 はルビ・属性・見出し ID・セクション構造、Phase 4 は画像・コードの図版とキャプション、表の配置設定、Phase 5 は VFM の脚注です。
 現時点では VFM 全記法への適合を保証するものではありません。
 
 ## 選択方法
@@ -38,9 +38,9 @@ mal-markdown render --fragment --parse-spec vfm --spec vfm document.md
 - 既存の AST/JSON Schema、行番号、Markdown 構文ハイライト、ストリーミング出力、
   入力仕様と出力仕様の独立指定を維持します。
 
-GitHub 固有の注意ブロック、絵文字、数式フェンス、脚注、GitHub 形式のフロントマター表は
+GitHub 固有の注意ブロック、絵文字、数式フェンス、GitHub 形式の脚注・フロントマター表は
 VFM のプロファイルを選んだだけでは有効になりません。
-VFM 自身の脚注・数式は後続フェーズで対応します。
+VFM 自身の脚注は Phase 5 で対応し、数式は後続フェーズで扱います。
 複雑な強調・表の境界、HTML の解析規則、リンクの境界は参照実装と異なる場合があります。
 
 ## Phase 2: YAML フロントマター
@@ -126,6 +126,7 @@ CLI でファイルから読み込む場合はファイル名を最後の候補�
 | `VfmOptions(captionless_image_policy="paragraph")` | `--captionless-image-policy` | `vfm.captionlessImagePolicy` |
 | `VfmOptions(parse_figcaption_as_inline=False)` | `--parse-figcaption-as-inline` | `vfm.parseFigcaptionAsInline` |
 | `VfmOptions(table_cell="align-attribute")` | `--table-cell` | `vfm.table.cell` |
+| `VfmOptions(footnote="pandoc")` | `--footnote {pandoc,dpub,gcpm}` | `vfm.footnote`（文字列または設定マッピング） |
 | `full_document` | `--full` / `--fragment` | `vfm.partial`（逆の真偽値） |
 | `pretty=False` | `--pretty` | `vfm.disableFormatHtml`（逆の真偽値） |
 
@@ -136,9 +137,9 @@ CLI でファイルから読み込む場合はファイル名を最後の候補�
 相対リンク変換は Markdown から解析されたリンクが対象で、画像・絶対 URL・ルート相対パス・
 生 HTML の href には適用しません。クエリ・フラグメントは保持し、拡張子の配列指定にも対応します。
 
-未実装項目（math、mathRenderer、toc、theme、footnote、任意の table.cell コールバック等）は
+未実装項目（math、mathRenderer、toc、theme、任意の table.cell・脚注カスタマイザーのコールバック等）は
 YAML データに保持しますが動作には反映せず、公開オプション型にも含めません。
-脚注・数式記法・目次などは後続フェーズで扱います。
+数式記法・目次などは後続フェーズで扱います。
 stylesheet や base の指定は HTML を生成するだけで、ファイル・URL の読み込みは行いません。
 
 ## Phase 3: ルビ・属性・見出し・セクション
@@ -166,7 +167,7 @@ stylesheet や base の指定は HTML を生成するだけで、ファイル・
 - 構文ハイライトは `punctuation.attribute`、`punctuation.ruby`、
   `ruby.base`、`ruby.reading` を返し、親文字内部の既存マークアップも追跡します。
 - 属性パーサは remark-attr の主要構文を再現します。
-  複雑な引用・エスケープ・異常な属性名、footnoteCall の属性（脚注フェーズ）、
+  複雑な引用・エスケープ・異常な属性名、
   複雑な HTML の整形は今後の互換性検証対象です。
   非 VFM の解析プロファイルではこの構文を有効にしません。
 
@@ -265,12 +266,125 @@ html = render(
   VFM の元の alt や参照形式情報がない場合があり、既存の contents から補います。
 - AST への再解析は出力オプションから独立して行うため、同一 AST から
   プレーンキャプションとマークアップ付きキャプションを出し分けられます。
-- 留保事項: 数式・脚注のキャプション内部での展開は各記法フェーズまで保留。
+- 留保事項: 数式のキャプション内部での展開は数式フェーズまで保留。脚注は Phase 5 で対応。
   ブラウザによる完全なアクセシブルネーム計算、CSS、任意の生 HTML を DOM に展開した
   状態での名前計算や HTML の修復は行いません。複雑なメタデータの引用・エスケープ、
   不正な属性リストや HTML の境界には参照実装との差が残り得ます。
   画像ファイル・外部 URL の取得やコード実行も行いません。
   [YAML スキーマの互換性と留保事項](vfm-yaml-compatibility.md) は Phase 2 から変更していません。
+
+## Phase 5: 脚注
+
+VFM 2.7.2 の脚注は、文書末尾の注（endnote）と CSS 組版用の注（footnote）の
+両方を含みます。入力の脚注記法と出力方式は独立しているため、同じ AST から
+3方式の HTML を生成できます。CSS による実際のページ割り・脚注配置は行いません。
+
+```markdown
+本文[^note]。再参照[^note]。インライン脚注^[**短い注**]。
+
+[^note]: 注の本文。
+    
+    別の段落。
+```
+
+### 解析・AST
+
+- `[^label]` と `[^label]: 本文`、および `^[インライン Markdown]`。
+  ラベルは ASCII 空白を含めず、大文字小文字を区別しない照合を行います。
+  日本語のラベル、複数行・インデントされた定義、同じラベルへの複数参照を扱います。
+  VFM では未定義ラベルも脚注参照になります。直接リンク形式 `[^label](url)` は
+  通常のリンクを優先します。通常段落の途中から定義を開始せず、脚注専用ラベルの
+  不正な定義を通常のリンク定義に読み替えない点も、GitHub モードとは独立しています。
+- `Document.footnotes` に `FootnoteDefinition`、参照は `FootnoteReference`、
+  インライン脚注は新設の `InlineFootnote(contents=...)` を格納します。
+  `FootnoteDefinitionPosition(label=...)` は DPUB で定義位置に本文を出力できるよう、
+  VFM のブロックツリーに位置だけを残します。番号・HTML ID は AST には固定しません。
+  定義が重複しても AST はすべて保持し、出力時は最初の定義を参照します。
+- `FootnoteReference.attributes` は VFM の直結した属性リストを保持します。
+  JSON、Schema、行番号、ストリーミング JSON/HTML、構文ハイライトにも対応します。
+  マーカーは `punctuation.footnote`、ラベルは `footnote.reference` /
+  `footnote.definition`、インライン脚注本文は `footnote.inline`。
+  インライン脚注内部の強調・リンク等のタグも同時に取得できます。
+- 見出し ID・文書タイトルから脚注本文を除外します。
+  `parse_figcaption_as_inline=True` の画像キャプションに含む脚注も各方式で出力し、
+  alt の計算には VFM の方式別挙動（pandoc は元の識別子、dpub は番号、
+  gcpm は脚注内容）を反映します。既定の非展開キャプションには脚注を生成しません。
+
+### 出力方式
+
+| `footnote` | HTML と番号の付け方 |
+|---|---|
+| `pandoc`（既定） | 文書順の番号を持つ `a.footnote-ref`、文末の `section.footnotes[role=doc-endnotes]`、各注の `li[role=doc-endnote]`。重複参照には個別の呼び出し ID と戻りリンク |
+| `dpub` | 番号付き `a[role=doc-noteref]`、定義の位置に `aside[role=doc-footnote]`。インライン脚注の aside は段落・見出し・リスト・表の適切な後方位置に挿入。戻りリンクは最初の呼び出しへ |
+| `gcpm` | 初出の呼び出し位置に `span.footnote[role=doc-footnote]`。重複呼び出しは `a.footnote-duplicated-call`。ラベルを使う ID とインライン脚注用の非衝突の合成識別子 |
+
+pandoc では未定義参照にも番号付きの呼び出しが出力されますが本文は作りません。
+dpub と gcpm は未定義参照自体を出力しません。未参照の定義は全方式で出力しません。
+複数ブロックの定義は pandoc で保持し、dpub / gcpm は VFM 2.7.2 と同様、
+先頭が段落の場合は先頭段落のみを展開します。先頭が段落でない定義はブロックを保持します。
+
+表の中の呼び出しは VFM 2.7.2 で利用されている変換器の挙動を反映し、
+pandoc は表示順の番号・重複接尾辞、dpub は表示順の番号と変換時の逆順の重複接尾辞、
+gcpm は行・セルの逆順に最初の呼び出しと合成 ID を決定します。
+
+### オプション
+
+```python
+from mal_markdown import VfmOptions, render
+
+html = render(
+    "本文[^n]。\n\n[^n]: 注",
+    parse_spec="vfm", spec="vfm", full_document=False,
+    vfm_options=VfmOptions(footnote={
+        "mode": "dpub",
+        "call": {"data-note": "call"},
+        "body": {"class": "my-note", "aria-label": "補足"},
+    }),
+)
+```
+
+VFM 本来の文字列設定とオブジェクト設定に対応します。
+dpub は `call` / `body`、gcpm は `body` / `duplicatedCall` の
+宣言的な属性マッピングをサポートします。pandoc にはモード固有のカスタマイザーはありません。
+値は文字列・真偽値・有限数値・null・文字列/数値の配列に限定し、属性名と値を変換して
+安全方針でフィルターします。Python API のマッピングはコピーして不変化します。
+YAML の `vfm.footnote` にも同じ宣言的な設定を指定できます。不正な設定は API で拒否し、
+型や値が不正な YAML 設定は上書きに使用しません。
+
+```yaml
+vfm:
+  footnote:
+    mode: gcpm
+    body:
+      class: my-footnote
+      data-type: note
+    duplicatedCall:
+      class: repeated-note
+```
+
+CLI は `--footnote pandoc|dpub|gcpm`（属性カスタマイザーは API または YAML）。
+JavaScript の Factory / コールバック API、外部 CSS での組版は対象外です。
+属性のカスタマイズは HTML の class・ID・リンク先等を変更するため、設定によっては
+脚注のナビゲーションが成立しなくなることに注意してください。
+属性・URL の制限は従来の `VfmSafetyOptions` で独立して解除でき、
+YAML から安全制限を変更することはできません。
+
+### 留保事項
+
+- 公式の Pandoc 変換は脚注本文にのみ出現する新しい参照に番号を付ける一方、
+  追加の本文を出力しない場合があります。参照実装のこの挙動を保持します。
+  循環は同じ本文を無限展開しません。
+- DPUB で同名定義が複数ある際の公式実装は同じ ID の aside を重複出力する場合が
+  ありますが、Mal-Markdown は重複 ID を避け最初の定義位置に一度だけ出力します。
+  未定義の数値ラベルと合成インライン脚注 ID の衝突も回避します。
+- 不正な HTML の修復や DOM/CSS の評価は行いません。リンク中の脚注呼び出しは
+  入れ子の a を避けるためリンクの後方に移します。figcaption 内の直接的な
+  インライン脚注の DPUB aside は文書末尾に配置し、複雑なインライン HTML の
+  内部や入れ子の定義、特殊な HAST カスタマイザーの配置と番号付けには差が残り得ます。
+- 入れ子のインライン脚注は再解析深さを32に制限し、極端な入力の残りは通常の
+  Markdown として解析します。定義の特殊なインデント、他の記法との曖昧な境界、
+  Unicode の大文字・小文字変換、URL エンコード表記の細部も留保します。
+- YAML スキーマの互換性・安全範囲は [従来の記録](vfm-yaml-compatibility.md) のままです。
 
 ## Mal-Markdown 固有の安全オプション
 
@@ -283,7 +397,7 @@ CLI の対応する明示フラグで指定します。フロントマターか�
 |---|---|---|
 | `allow_unfiltered_raw_html` | `--vfm-allow-unfiltered-raw-html` | `allow_raw_html=True` と併用した場合に GFM タグフィルターを解除 |
 | `allow_scripts` | `--vfm-allow-scripts` | YAML script の要素を生成 |
-| `allow_unsafe_attributes` | `--vfm-allow-unsafe-attributes` | style・YAML と fenced code メタデータのイベント属性・http-equiv・HTML import 等、VFM が許可する追加属性や要素を出力 |
+| `allow_unsafe_attributes` | `--vfm-allow-unsafe-attributes` | style・YAML、fenced code メタデータ、脚注の宣言的カスタマイザーのイベント属性・http-equiv・HTML import 等、VFM が許可する追加属性や要素を出力 |
 | `allow_unsafe_urls` | `--vfm-allow-unsafe-urls` | 生成される href / src 等の URL フィルターを解除（エスケープは維持） |
 
 たとえば信頼済み入力の script メタデータだけを許可する場合:
@@ -303,7 +417,8 @@ html = render(
 （style や srcset など）や生 HTML を許可すれば、その中の URL まで個別に検証するものではありません。
 VFM 自体が remark-attr の通常の Markdown インライン・見出し属性で拒否するイベントハンドラーは
 引き続き拒否します。fenced code の専用属性パーサに限って VFM が許容するイベント属性を
-保持し、明示的な `allow_unsafe_attributes=True` の場合だけ出力します。HTML 構造を壊す属性名は常に拒否し、値のエスケープは維持します。
+保持し、明示的な `allow_unsafe_attributes=True` の場合だけ出力します。
+DPUB/GCPM の宣言的な脚注カスタマイザーにも同じ制限を適用します。HTML 構造を壊す属性名は常に拒否し、値のエスケープは維持します。
 
 これらは **信頼済みの入力限定** の機能です。既定でも完全な HTML サニタイザーではありません。
 外部リソースの読み込み、スクリプト実行、数式の本格組版、コードの言語ハイライト、

@@ -11,6 +11,7 @@ class InlineScanner:
     text: str
     position: int = 0
     line: int | None = field(default=None, kw_only=True)
+    _note_brackets: dict[int, int] | None = field(default=None, init=False, repr=False)
     _ruby_pipes: list[int] | None = field(default=None, init=False, repr=False)
     _ticks: dict[int, list[int]] = field(init=False, default_factory=dict, repr=False)
 
@@ -73,3 +74,37 @@ class InlineScanner:
         if end == -1 or (newline != -1 and end > newline):
             return None
         return pipe, end
+
+    def inline_note_end(self, start: int) -> int | None:
+        """Index balanced note brackets once, respecting escapes and code spans."""
+        if self._note_brackets is None:
+            self._note_brackets = {}
+            stack: list[int] = []
+            i = 0
+            text = self.text
+            while i < len(text):
+                c = text[i]
+                if c == '\\':
+                    i += 2
+                    continue
+                if c == '`':
+                    end = i + 1
+                    while end < len(text) and text[end] == '`':
+                        end += 1
+                    size = end - i
+                    close = self.closing_ticks(size, end)
+                    if close is not None:
+                        i = close + size
+                        continue
+                    # An unterminated code span invalidates open note candidates.
+                    stack.clear()
+                    i = end
+                    continue
+                if c == '[':
+                    stack.append(i)
+                elif c == ']' and stack:
+                    opening = stack.pop()
+                    if opening and text[opening - 1] == '^':
+                        self._note_brackets[opening - 1] = i
+                i += 1
+        return self._note_brackets.get(start)

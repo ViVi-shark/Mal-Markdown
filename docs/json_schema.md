@@ -26,6 +26,7 @@ Python のクラスは `mal_markdown.nodes` からインポートできます。
 
 | Python | JSON の `type` | 必須フィールド（`type` 以外） | 任意フィールド（`line` 以外） |
 |---|---|---|---|
+| `FootnoteDefinitionPosition` | `footnote_definition_position` | label: str | — |
 | `Paragraph` | `paragraph` | contents: inline[] | — |
 | `Heading` | `heading` | level: int (1–6), contents: inline[] | attributes: object, standalone: bool |
 | `ThematicBreak` | `thematic_break` | — | — |
@@ -54,7 +55,8 @@ Python のクラスは `mal_markdown.nodes` からインポートできます。
 | `SoftBreak` | `soft_break` | — | — |
 | `Strikethrough` | `strikethrough` | contents: inline[] | — |
 | `Emoji` | `emoji` | name: str | — |
-| `FootnoteReference` | `footnote_reference` | label: str | — |
+| `FootnoteReference` | `footnote_reference` | label: str | attributes: object |
+| `InlineFootnote` | `inline_footnote` | contents: inline[] | — |
 | `InlineMath` | `inline_math` | text: str | — |
 
 ## リストと表の構成要素
@@ -94,6 +96,8 @@ assert serializer.to_json(doc) == parse_json(source, line_numbers=True)
 脚注定義とリンク参照定義は、ルートの `footnotes` と `link_definitions` にそれぞれ記述順で入ります。空の定義配列は JSON から省略します。
 未使用の定義や重複した定義も保持し、ラベルの解決には正規化したラベルごとに先頭の定義を使います。
 
+- VFM は `FootnoteDefinitionPosition`（DPUB 用の定義位置、本文はルートの定義に保持）と
+  `InlineFootnote`（インライン脚注本文）を生成します。番号はレンダリング時に決めます。
 - 脚注の本文は各定義の `contents` に入り、本文中の脚注参照とは `label` で関連付けます。
 - 参照形式のリンクと画像は、解決済みの `link` と `image` として出力します。リンク先を直接指定した場合や自動リンクの場合は、リンク定義を生成しません。
 

@@ -18,7 +18,10 @@ from .inline import (
     StrongEmphasis, Text, Ruby,
 )
 
+from .vfm import FootnoteDefinitionPosition, InlineFootnote
+
 __all__ = [
+    "FootnoteDefinitionPosition", "InlineFootnote",
     'Alert', 'Emoji', 'FootnoteDefinition', 'FootnoteReference', 'InlineMath', 'MathBlock',
     "BlockNode", "BlockQuote", "CodeBlock", "CodeSpan", "Document", "Emphasis",
     "HardBreak", "Heading", "HtmlBlock", "HtmlInline", "Image", "InlineNode", "Link",

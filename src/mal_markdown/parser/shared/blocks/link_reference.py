@@ -5,6 +5,7 @@ from ..common.link_syntax import record_target, scan_label, scan_destination, sc
 from ..common.references import ReferenceDefinition
 from ....nodes import LinkDefinition, SourceSpan
 from ...context import ParseContext
+from ...spec import MarkdownSpec
 from .state import Frame
 
 
@@ -64,6 +65,8 @@ def extract_definitions(frame: Frame, context: ParseContext) -> int:
     pos = 0
     consumed = 0
     while pos < len(text):
+        if context.spec == MarkdownSpec.VFM and text.startswith('[^', pos):
+            break
         found = scan_definition(text, pos, syntax=syntax)
         if found is None:
             break

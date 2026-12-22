@@ -4,7 +4,7 @@ import re
 import unittest
 
 from mal_markdown import (
-    HtmlRenderer, MarkdownParser, MarkdownSpec, RenderSpec, UnsupportedNodeError,
+    HtmlRenderer, MarkdownParser, MarkdownSpec, RenderSpec,
     analyze, highlight, highlight_json, parse, parse_ast, parse_blocks, parse_inlines,
     render, render_html,
 )
@@ -49,9 +49,9 @@ class VfmPhase1Tests(unittest.TestCase):
                                      full_document=False), '<p><del>one</del> <del>two</del></p>')
         self.assertEqual(render_html(parse_ast(text), spec='vfm', full_document=False),
                          '<p>~one~ ~~two~~</p>')
-        with self.assertRaises(UnsupportedNodeError):
-            render('[^n]\n\n[^n]: note', parse_spec='gfm-on-github',
-                   spec='vfm', full_document=False, unsupported='error')
+        self.assertIn('role="doc-endnote"',
+                      render('[^n]\n\n[^n]: note', parse_spec='gfm-on-github',
+                             spec='vfm', full_document=False, unsupported='error'))
 
     def test_table_paragraph_and_positions(self):
         source = 'a | b\n-- | --\n1 | 2 | 3\nx'

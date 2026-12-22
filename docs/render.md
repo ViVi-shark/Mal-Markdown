@@ -79,7 +79,7 @@ assert html == "".join(renderer.iter_html(doc, full_document=True))
 | `"commonmark"` | 基本のブロック、インライン、文書セクション |
 | `"gfm"` | CommonMark に加え、表、打ち消し線、タスクリスト、拡張自動リンク、HTML タグフィルター |
 | `"gfm-on-github"` | GFM に加え、YAML フロントマター、脚注、注意・補足ブロック、インライン数式、ブロック数式、絵文字 |
-| `"vfm"` | [VFM](vfm.md)（開発中）。表、タスク、打ち消し線、改行、YAML フロントマター・文書設定、ルビ、属性、見出し ID、セクション、画像・コードの図版とキャプション、表の配置設定。 |
+| `"vfm"` | [VFM](vfm.md)（開発中）。表、タスク、打ち消し線、改行、YAML フロントマター・文書設定、ルビ、属性、見出し ID、セクション、画像・コードの図版とキャプション、表の配置設定、pandoc / dpub / gcpm の脚注。 |
 
 出力仕様には `RenderSpec.COMMONMARK`、`RenderSpec.GFM`、`RenderSpec.GFM_ON_GITHUB`、`RenderSpec.VFM` も使えます。
 入力仕様は出力仕様から自動選択しません。Markdown を渡すときは `parse_spec` と `spec` を個別に選びます。

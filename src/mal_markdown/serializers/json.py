@@ -6,7 +6,8 @@ from collections.abc import Iterator, Mapping
 
 from ..nodes.front_matter import YamlValue
 from ..nodes import (
-    Alert, Emoji, FootnoteDefinition, FootnoteReference, InlineMath, MathBlock, Ruby,
+    Alert, Emoji, FootnoteDefinition, FootnoteDefinitionPosition, FootnoteReference,
+    InlineFootnote, InlineMath, MathBlock, Ruby,
     BlockQuote, CodeBlock, CodeSpan, Document, Emphasis, HardBreak, Heading, LinkDefinition,
     HtmlBlock, HtmlInline, Image, Link, ListBlock, ListItem, Node, Paragraph, Section,
     SoftBreak, Strikethrough, StrongEmphasis, Table, TableCell, TableRow, Text, ThematicBreak,
@@ -88,7 +89,7 @@ class JsonSerializer:
             elif isinstance(node, (Heading, ListBlock, Link, Image, Paragraph,
                                    BlockQuote, ListItem, Emphasis, StrongEmphasis,
                                    Strikethrough, Table, TableRow, TableCell,
-                                   Alert, FootnoteDefinition, Ruby)):
+                                   Alert, FootnoteDefinition, Ruby, InlineFootnote)):
                 nested: list[JsonValue] = []
                 result['contents'] = nested
                 stack.append((iter(node.contents), nested))
@@ -135,7 +136,8 @@ class JsonSerializer:
             HtmlBlock, CodeBlock, Heading, ListBlock, Link, Image, LinkDefinition,
             Paragraph, BlockQuote, ListItem, Emphasis, StrongEmphasis, Section,
             Strikethrough, Table, TableRow, TableCell,
-            Alert, Emoji, FootnoteDefinition, FootnoteReference, InlineMath, MathBlock, Ruby,
+            Alert, Emoji, FootnoteDefinition, FootnoteDefinitionPosition, FootnoteReference,
+            InlineFootnote, InlineMath, MathBlock, Ruby,
         ) or node.type is None:
             raise TypeError(f'unsupported AST node: {type(node).__name__}')
         result: JsonObject = {'type': node.type}
@@ -160,7 +162,7 @@ class JsonSerializer:
         if isinstance(node, Emoji):
             result['name'] = node.name
             return result
-        if isinstance(node, (FootnoteReference, FootnoteDefinition)):
+        if isinstance(node, (FootnoteReference, FootnoteDefinition, FootnoteDefinitionPosition)):
             result['label'] = node.label
             return result
         if isinstance(node, Alert):
@@ -198,6 +200,6 @@ class JsonSerializer:
                     result['reference'] = True
         if isinstance(node, (Heading, Section, ListBlock, Link, Image, Paragraph,
                              BlockQuote, ListItem, Emphasis, StrongEmphasis,
-                             Strikethrough, Table, TableRow, TableCell)):
+                             Strikethrough, Table, TableRow, TableCell, InlineFootnote)):
             return result
         raise AssertionError('unhandled known AST node')

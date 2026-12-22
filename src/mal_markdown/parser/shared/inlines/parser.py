@@ -1,4 +1,5 @@
 """Shared phase 2 dispatcher and specification-specific inline rules."""
+from .vfm_footnotes import VfmFootnoteReferenceRule, VfmInlineFootnoteRule
 from ...gfm_on_github.emoji import EmojiRule
 from ...gfm_on_github.inlines import FootnoteRule, InlineMathRule
 from ...spec import MarkdownSpec, features_for, normalize_spec
@@ -46,6 +47,9 @@ class InlineParser:
             stops += '$'
         if features.github_footnotes:
             rules.append(FootnoteRule())
+        if features.vfm_footnotes:
+            rules.extend((VfmFootnoteReferenceRule(), VfmInlineFootnoteRule()))
+            stops += '^'
         if features.github_emoji:
             rules.append(EmojiRule())
             stops += ':'
@@ -104,11 +108,16 @@ class InlineParser:
                           allow_ruby=not isinstance(key, tuple))
 
     def _scan(self, source: str, context: ParseContext, line: int | None,
-              syntax: Fragment | None, *, allow_ruby: bool = True) -> tuple[InlineNode, ...]:
+              syntax: Fragment | None, *, allow_ruby: bool = True,
+              depth: int = 0) -> tuple[InlineNode, ...]:
         state = InlineState(InlineScanner(source, line=line), syntax=syntax,
-                            allow_ruby=allow_ruby)
+                            allow_ruby=allow_ruby, allow_inline_footnotes=depth < 32)
         if context.spec == MarkdownSpec.VFM:
-            state.nested_parse = self._scan
+            def nested_parse(raw: str, ctx: ParseContext, ln: int | None,
+                             fragment: Fragment | None) -> tuple[InlineNode, ...]:
+                return self._scan(raw, ctx, ln, fragment, allow_ruby=allow_ruby,
+                                  depth=depth + 1)
+            state.nested_parse = nested_parse
         rules = self._profile_rules.get(context.spec, self._rules)
         try:
             while not state.scanner.done:

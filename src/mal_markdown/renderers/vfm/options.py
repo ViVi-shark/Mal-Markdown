@@ -1,5 +1,8 @@
 """Public, implemented VFM output options and their document-level overrides."""
-from dataclasses import dataclass
+from collections.abc import Mapping
+from dataclasses import dataclass, field
+
+from .footnote_options import parse_footnote_option
 
 from ...nodes.base import require_optional_string, require_string
 from ...nodes.front_matter import YamlValue
@@ -34,6 +37,7 @@ class VfmOptions:
     captionless_image_policy: str = 'paragraph'
     parse_figcaption_as_inline: bool = False
     table_cell: str = 'align-attribute'
+    footnote: str | Mapping[str, object] = field(default='pandoc', hash=False)
 
     def __post_init__(self) -> None:
         require_optional_string(self.language, 'language')
@@ -57,6 +61,7 @@ class VfmOptions:
                 raise TypeError(f'{name} must be a string')
             if value not in allowed:
                 raise ValueError(f'{name} must be one of {", ".join(allowed)}')
+        object.__setattr__(self, 'footnote', parse_footnote_option(self.footnote).public())
         extensions = self.rewrite_relative_href_extensions
         if not isinstance(extensions, bool):
             object.__setattr__(self, 'rewrite_relative_href_extensions',

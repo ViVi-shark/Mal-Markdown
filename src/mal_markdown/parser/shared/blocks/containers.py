@@ -3,7 +3,8 @@ from dataclasses import dataclass, field, replace
 from typing import Literal
 
 from ...context import ParseContext
-from ....nodes import SourceSpan
+from ...spec import MarkdownSpec
+from ....nodes import FootnoteDefinitionPosition, SourceSpan
 from .model import RawAlert, RawBlock, RawBlockQuote, RawFootnoteDefinition, RawList, RawListItem
 
 
@@ -53,6 +54,9 @@ class ContainerFrame:
         elif self.kind == 'footnote':
             notes.append(RawFootnoteDefinition(self.label, children, span,
                                                line=context.line_at(self.start)))
+            if context.spec == MarkdownSpec.VFM:
+                parent.children.append(FootnoteDefinitionPosition(
+                    self.label, source=span, line=context.line_at(self.start)))
         elif self.alert is not None:
             parent.children.append(RawAlert(self.alert, children, span))
         elif self.kind == 'quote':

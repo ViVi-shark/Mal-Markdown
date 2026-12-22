@@ -1,7 +1,9 @@
 """VFM ruby and attributes attached to eligible inline constructs."""
 from dataclasses import replace
 
-from ....nodes import CodeSpan, Emphasis, Image, Link, Ruby, Strikethrough, StrongEmphasis
+from ....nodes import (
+    CodeSpan, Emphasis, FootnoteReference, Image, Link, Ruby, Strikethrough, StrongEmphasis,
+)
 from ..._syntax import FragmentView
 from ...context import ParseContext
 from ...vfm.attributes import parse_attributes
@@ -17,7 +19,7 @@ class AttributeRule:
         assert previous is not None
         node = previous.node
         if not isinstance(node, (CodeSpan, Emphasis, Image, Link, Strikethrough,
-                                 StrongEmphasis, DelimiterRun)):
+                                 StrongEmphasis, FootnoteReference, DelimiterRun)):
             return False
         start = scanner.position
         parsed = parse_attributes(scanner.text, start)

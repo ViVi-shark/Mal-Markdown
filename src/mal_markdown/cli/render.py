@@ -37,6 +37,8 @@ def configure(subparser: argparse.ArgumentParser) -> None:
     subparser.add_argument('--table-cell',
                            choices=('align-attribute', 'align-class', 'align-style'),
                            help='VFM table cell alignment policy')
+    subparser.add_argument('--footnote', choices=('pandoc', 'dpub', 'gcpm'),
+                           help='VFM footnote output mode')
     subparser.add_argument('--unsupported', choices=('ignore', 'warn', 'error'), default='warn',
                            help='handle unsupported AST nodes (default: warn and omit)')
     subparser.add_argument('--line-numbers', action='store_true',
@@ -64,7 +66,7 @@ def run(args: argparse.Namespace) -> int:
             or args.rewrite_relative_href_extensions or args.rewrite_extension
             or args.img_figcaption_order or args.assign_id_to_figcaption
             or args.captionless_image_policy or args.parse_figcaption_as_inline
-            or args.table_cell):
+            or args.table_cell or args.footnote):
         if args.spec != 'vfm':
             args.command_parser.error('VFM output options require --spec vfm')
         vfm_options = VfmOptions(
@@ -75,6 +77,7 @@ def run(args: argparse.Namespace) -> int:
             captionless_image_policy=args.captionless_image_policy or 'paragraph',
             parse_figcaption_as_inline=args.parse_figcaption_as_inline,
             table_cell=args.table_cell or 'align-attribute',
+            footnote=args.footnote or 'pandoc',
             rewrite_relative_href_extensions=(tuple(args.rewrite_extension)
                                               if args.rewrite_extension
                                               else args.rewrite_relative_href_extensions),

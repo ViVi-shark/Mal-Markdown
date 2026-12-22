@@ -1,9 +1,11 @@
 """Phase 1: line-oriented container stack with reusable leaf rules."""
 from collections.abc import Iterator
 from itertools import chain, islice, tee
+import re
 
 from ...gfm_on_github.alerts import alert_kind
-from ...gfm_on_github.footnotes import definition
+from ...gfm_on_github.footnotes import definition as github_definition
+from ...vfm.footnotes import definition as vfm_definition
 from ...gfm_on_github.front_matter import front_matter
 from ...vfm.front_matter import front_matter as vfm_yaml_front_matter
 from ....nodes import VfmYamlFrontMatter, GitHubYamlFrontMatter
@@ -174,12 +176,19 @@ class _BlockSession:
             return marker
         return None
 
+    def _note_definition(self, line: LineScanner) -> re.Match[str] | None:
+        if self.features.github_footnotes:
+            return github_definition(line)
+        if self.features.vfm_footnotes:
+            return vfm_definition(line)
+        return None
+
     def _interrupts(self, line: LineScanner) -> bool:
         if line.blank:
             return True
         if line.indent >= 4:
             return False
-        if ((self.features.github_footnotes and definition(line))
+        if (self._note_definition(line)
                 or (self.features.github_math and line.content.startswith('$$'))):
             return True
         text = line.content
@@ -297,16 +306,20 @@ class _BlockSession:
                 return
             if self.features.github_math and line.first == '$' and self._math(line):
                 return
-            if self.features.github_footnotes:
-                note = definition(line)
-                if note and self.parent.kind != 'footnote':
+            if self.features.github_footnotes or self.features.vfm_footnotes:
+                note = self._note_definition(line)
+                # VFM definitions do not interrupt an ordinary paragraph.
+                if (note and self.parent.kind != 'footnote'
+                        and (not self.features.vfm_footnotes
+                             or self.state.rule is not self.paragraph)):
                     if (syntax := self.context._syntax) is not None:
                         start = syntax.content_start(line)
                         syntax.marker('footnote', start, start + note.start(1))
                         syntax.content('footnote.definition', start + note.start(1),
                                        start + note.end(1))
                         syntax.marker('footnote', start + note.end(1), start + note.end())
-                    key = normalize_label(note[1])
+                    key = (note[1].lower() if self.features.vfm_footnotes
+                           else normalize_label(note[1]))
                     self.context.footnotes.setdefault(key, note[1])
                     self._push(ContainerFrame('footnote', physical.start, physical.end,
                                               width=4, label=note[1]))

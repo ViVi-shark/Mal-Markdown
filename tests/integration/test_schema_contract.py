@@ -80,4 +80,6 @@ class SchemaContractTests(unittest.TestCase):
             encoding='utf-8')))
         walk(json.loads((ROOT / 'tests/fixtures/ast_example_vfm_phase3.json').read_text(
             encoding='utf-8')))
+        walk(json.loads((ROOT / 'tests/fixtures/ast_example_vfm_phase5.json').read_text(
+            encoding='utf-8')))
         self.assertEqual(seen, {'root'} | set(self.defs) - {'block', 'inline'})

@@ -107,13 +107,14 @@ class MarkdownParser:
     def _document(self, blocks: BlockDocument, context: ParseContext) -> Document:
         # Postorder traversal: completed children are collected by their parent.
         # No Python call-stack depth depends on Markdown nesting depth.
-        notes = tuple(FootnoteDefinition(
-            label=note.label, source=note.source, line=note.line,
-            contents=self._convert(note.contents, context),
-        ) for note in blocks.footnotes)
         slugger = Slugger() if context.spec == MarkdownSpec.VFM else None
         ends: set[int] = set()
-        return Document(group_sections(self._convert(blocks.contents, context, slugger, ends),
+        body = self._convert(blocks.contents, context, slugger, ends)
+        notes = tuple(FootnoteDefinition(
+            label=note.label, source=note.source, line=note.line,
+            contents=self._convert(note.contents, context, slugger, ends),
+        ) for note in blocks.footnotes)
+        return Document(group_sections(body,
                                        section_ends=ends if slugger is not None else None),
                         footnotes=notes, link_definitions=blocks.link_definitions,
                         front_matter=blocks.front_matter, line=blocks.line)
