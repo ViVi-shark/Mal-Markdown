@@ -6,6 +6,14 @@ Mal Markdown は Markdown を解析し、文書の構造を Python オブジェ�
 > **当面は後方互換性を保証しません。** Python API、CLI、AST の構造、JSON や HTML の出力形式に破壊的な変更を加えることがあります。
 > 特定の動作に依存する場合は、利用するバージョンを固定し、更新前に動作を確認してください。
 
+**0.3.0 から 0.4.0 へ更新する場合**
+
+GFM on GitHub の JSON では、`front_matter.type` が `yaml_front_matter` から `github_yaml_front_matter` に変わります。
+旧版の JSON も読み込む場合は両方の値を受け付けてください。
+Python の `mal_markdown.nodes.YamlFrontMatter` は `GitHubYamlFrontMatter` の別名として使えます。
+新しい VFM の型は `VfmYamlFrontMatter` で、JSON では `vfm_yaml_front_matter` です。
+詳細は [JSON の仕様](docs/json_schema.md) を参照してください。
+
 ## インストール
 
 Python 3.11 以上が必要です。YAML フロントマターの解析には [Yamlgreipr](https://pypi.org/project/yamlgreipr/) を、JSON の出力には [Jsongreipr](https://pypi.org/project/jsongreipr/) を使用します。
