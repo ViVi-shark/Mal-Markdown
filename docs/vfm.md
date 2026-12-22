@@ -3,7 +3,7 @@
 [VFM 記法リファレンス](https://docs.vivliostyle.org/ja/vfm/vfm/) と
 [VFM 2.7.2](https://github.com/vivliostyle/vfm/tree/@vivliostyle/vfm@2.7.2) を参照する開発中の仕様です。
 [Phase 0](vfm-phase0.md) で固定した参照出力に基づき、段階的に実装します。
-Phase 1 はプロファイルと基礎記法、Phase 2 は YAML フロントマターと文書設定、Phase 3 はルビ・属性・見出し ID・セクション構造、Phase 4 は画像・コードの図版とキャプション、表の配置設定、Phase 5 は VFM の脚注、Phase 6 は数式記法・ショートコード（目次プレースホルダー）です。
+Phase 1 はプロファイルと基礎記法、Phase 2 は YAML フロントマターと文書設定、Phase 3 はルビ・属性・見出し ID・セクション構造、Phase 4 は画像・コードの図版とキャプション、表の配置設定、Phase 5 は VFM の脚注、Phase 6 は数式記法・ショートコード（目次プレースホルダー）、Phase 7 は生 HTML と Markdown の境界処理・互換性の横断検証です。
 現時点では VFM 全記法への適合を保証するものではありません。
 
 ## 選択方法
@@ -509,6 +509,28 @@ Python 側で外部の組版をしたい場合は上記の明示的な差し替�
 - `mathRenderer` の指定によっても JavaScript のエンジンや外部プラグインは読み込みません。
   公式の MathML 参照ケースは今後の検証用として維持します。
 
+## Phase 7 生 HTML と Markdown の境界
+
+VFM では次の例の空行から Markdown の解析が再開され、太字の段落が生成されます。
+空行を除くと全体が1個の `HtmlBlock` になり、`**本文**` はそのまま残ります。
+
+```markdown
+<div>
+
+**本文**
+</div>
+```
+
+- `hgroup`、`meta`、`source` は段落を中断できます。`search` は通常のタグとして扱います。
+  `pre`、`script`、`style` 内では空行で Markdown に戻りません。`textarea` はこの対象外です。
+- 生 HTML の開始タグと、ブロック末尾の対応する終了タグの間にある見出しは、その終了タグの前でセクションを閉じます。
+  タグ名の大小文字を区別せず、コメントや引用符付き属性、同一ブロック内の script・style の内容にある見かけ上のタグを無視します。
+- ブロック先頭の `pre` 開始タグ直後の LF は VFM の HTML 出力で1つだけ除きます。AST のテキストは保持します。
+- HTML5 の DOM 構築や不正な入れ子の自動修復は行いません。複数の終了タグを含むブロックや、終了タグの後に本文が続く場合などは公式出力と異なることがあります。
+
+既定では生 HTML を出力しません。上の例では太字の段落だけが残ります。
+タグを出力する場合は `allow_raw_html=True` を指定します。タグフィルターの解除は次節を参照してください。
+
 ## Mal-Markdown 固有の安全制限の解除
 
 `VfmOptions` は VFM 本来の出力設定です。これに対し、`VfmSafetyOverrides` は
@@ -566,8 +588,27 @@ Phase 6 は51件追加して241件（以前の190件の参照出力は不変）�
 正規化します。数式そのものやショートコードの内容・出力要素は書き換えません。
 不正 YAML、非有限数、安全なメタデータ出力、AST・CLI・位置情報は別のアサーションで検証します。
 
+Phase 7 では18件を追加し、既存241件の参照結果を維持しました。
+`audits.vfm.compatibility` は固定した入力だけを信頼済みとして比較します。
+既定の安全設定は `test_vfm_phase7.py` などで別途検証します。
+
+| 公式 VFM 2.7.2 との比較 | 件数 | 内容 |
+|---|---:|---|
+| 完全一致 | 122 | HTML 文字列が一致 |
+| 正規化後に一致 | 123 | 構造上の改行・末尾 LF、タグ名の大小、属性順、文字参照、重複脚注の参照先の符号化など |
+| 外部処理 | 8 | Prism の装飾だけが異なる4件、MathJax の自動挿入だけが異なる3件、MathML 変換オプション未対応1件 |
+| 両方が拒否 | 2 | 不正な YAML、重複キー |
+| 出力差 | 4 | 下記の既知の差 |
+
+`phase3-yaml-binary` では `0b101` を文字列として保持し、`phase3-yaml-bigint` では
+`9007199254740993` を丸めず保持します。公式出力はそれぞれ `5`、`9007199254740992` です。
+`metadata-unclosed`（閉じ区切りなし）と `metadata-trailing`（区切りの末尾に空白）では、
+両者ともフロントマターとして扱いませんが、本文の段落・区切り線・見出しの解釈が異なります。
+この4件は一致したケースに含めません。
+
 ```sh
-uv run --locked python -m unittest tests.integration.test_vfm_phase1 tests.integration.test_vfm_phase2 tests.integration.test_vfm_phase3 tests.integration.test_vfm_phase4 tests.integration.test_vfm_phase5 tests.integration.test_vfm_phase6 -v
+uv run --locked python -m unittest tests.integration.test_vfm_phase1 tests.integration.test_vfm_phase2 tests.integration.test_vfm_phase3 tests.integration.test_vfm_phase4 tests.integration.test_vfm_phase5 tests.integration.test_vfm_phase6 tests.integration.test_vfm_phase7 -v
+uv run --locked python -m audits.vfm.compatibility
 uv run --locked python audits/vfm/compare.py --spec vfm
 uv run --locked python audits/vfm/compare.py --spec vfm --trusted-vfm
 ```

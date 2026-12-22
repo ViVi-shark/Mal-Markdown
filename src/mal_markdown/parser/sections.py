@@ -2,7 +2,13 @@
 from dataclasses import dataclass, field
 import re
 
+from ..shared.html_tags import CLOSE_TAG, OPEN_TAG
 from ..nodes import BlockNode, Heading, HtmlBlock, Section, SourceSpan
+
+
+# Ignore apparent tags in comments, quoted attributes and raw text.
+_HTML_TOKEN = re.compile(rf'<!--.*?(?:-->|$)|{OPEN_TAG}|{CLOSE_TAG}', re.DOTALL)
+_TAG_NAME = re.compile(r'<(/?)([A-Za-z][A-Za-z0-9-]*)')
 
 
 @dataclass(slots=True)
@@ -42,10 +48,20 @@ def group_sections(blocks: tuple[BlockNode, ...], *,
             # A raw closing HTML tag can end a section whose opening tag
             # precedes the section heading, without inserting a fake heading.
             tail = len(block.text.rstrip())
-            for match in re.finditer(r'<(/?)([A-Za-z][\w:-]*)\b[^<>]*>', block.text):
-                name = match[2]
-                if not match[1]:
-                    if not match[0].endswith('/>'):
+            raw = ''
+            for match in _HTML_TOKEN.finditer(block.text):
+                tag = _TAG_NAME.match(match[0])
+                if not tag:
+                    continue
+                name = tag[2].lower()
+                if raw:
+                    if tag[1] and name == raw:
+                        raw = ''
+                    continue
+                if not tag[1]:
+                    if name in ('script', 'style', 'textarea', 'title'):
+                        raw = name
+                    elif not match[0].endswith('/>'):
                         openings.setdefault(name, []).append(block.source.start)
                 elif openings.get(name):
                     begin = openings[name].pop()

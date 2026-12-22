@@ -2,6 +2,7 @@
 import re
 from collections.abc import Mapping
 
+from ...shared.html_tags import OPEN_TAG
 from ...nodes import (
     BlockNode, CodeBlock, CodeSpan, DisplayMath, Document, Emphasis, FootnoteDefinition,
     FootnoteDefinitionPosition, FootnoteReference, HardBreak, Heading, HtmlBlock, HtmlInline,
@@ -292,9 +293,14 @@ class VfmOutput(GfmOutput):
                 + escaped(self.formula_text(node)) + '</span>')
 
     def raw_html(self, node: HtmlBlock | HtmlInline) -> str:
-        if self.safety.allow_unfiltered_raw_html:
-            return node.text
-        return super().raw_html(node)
+        html = node.text if self.safety.allow_unfiltered_raw_html else super().raw_html(node)
+        # VFM parses the HTML fragment before serializing it. A pre start
+        # tag consumes exactly one leading LF, leaving the AST untouched.
+        if isinstance(node, HtmlBlock) and re.match(r'^[ \t]*<pre(?=[ \t>])', html, re.I):
+            tag = re.match(rf'[ \t]*{OPEN_TAG}', html)
+            if tag and html.startswith('\n', tag.end()):
+                html = html[:tag.end()] + html[tag.end() + 1:]
+        return html
 
     def expand(self, node: Node, depth: int) -> Parts:
         if isinstance(node, (Heading, Section)):

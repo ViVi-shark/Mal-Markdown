@@ -1,7 +1,7 @@
 """Raw inline HTML grammar, including multiline attributes, with no DOM parsing."""
 import re
 
-from ..common.html_tags import TAG_NAME, ATTRIBUTE_NAME, ATTRIBUTE_VALUE
+from ....shared.html_tags import TAG_NAME, ATTRIBUTE_NAME, ATTRIBUTE_VALUE
 from ...context import ParseContext
 from ...spec import features_for
 from ...commonmark import policy as commonmark

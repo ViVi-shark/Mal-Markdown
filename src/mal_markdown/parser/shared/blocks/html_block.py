@@ -38,13 +38,21 @@ _PATTERNS = {
     False: _patterns(commonmark.RAW_NAMES, commonmark.EXTRA_BLOCK),
     True: _patterns(gfm.RAW_NAMES, gfm.EXTRA_BLOCK),
 }
+# remark-parse's block-elements list and raw-text rules in VFM 2.7.2.
+_VFM_PATTERNS = _patterns('pre|script|style', 'hgroup|meta|pre|source')
+
+
+def _html_patterns(spec: str) -> tuple[re.Pattern[str], ...]:
+    if features_for(spec).vfm_rules:
+        return _VFM_PATTERNS
+    return _PATTERNS[features_for(spec).legacy_gfm]
 
 
 def html_block_type(content: str, spec: str = MarkdownSpec.COMMONMARK) -> int | None:
     """Classify a line after indentation; ordering is normative."""
     if not content.startswith("<"):
         return None
-    start, _, block, excluded = _PATTERNS[features_for(spec).legacy_gfm]
+    start, _, block, excluded = _html_patterns(spec)
     if start.match(content):
         return 1
     if content.startswith("<!--"):
@@ -65,7 +73,7 @@ def html_block_type(content: str, spec: str = MarkdownSpec.COMMONMARK) -> int | 
 
 def ends_on_line(kind: int, text: str, spec: str = MarkdownSpec.COMMONMARK) -> bool:
     if kind == 1:
-        return _PATTERNS[features_for(spec).legacy_gfm][1].search(text) is not None
+        return _html_patterns(spec)[1].search(text) is not None
     delimiter = {2: "-->", 3: "?>", 4: ">", 5: "]]>"}.get(kind)
     return delimiter is not None and delimiter in text
 

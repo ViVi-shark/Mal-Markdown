@@ -1764,6 +1764,108 @@
         },
         "title": "Title"
       }
+    },
+    {
+      "id": "phase7-blank",
+      "html": "<div>\n<p><strong>Markdown inside HTML</strong></p>\n</div>",
+      "metadata": {}
+    },
+    {
+      "id": "phase7-literal",
+      "html": "<div>\n**Markdown inside HTML**\n</div>",
+      "metadata": {}
+    },
+    {
+      "id": "phase7-section",
+      "html": "<div class=\"custom\">\n<section class=\"level1\"><h1 id=\"heading\">Heading</h1></section></div><p>After</p>",
+      "metadata": {
+        "title": "Heading"
+      }
+    },
+    {
+      "id": "phase7-mixed",
+      "html": "<div>\n<section class=\"level1\"><h1 id=\"hi\">Hi</h1></section></div><p>Next</p>",
+      "metadata": {
+        "title": "Hi"
+      }
+    },
+    {
+      "id": "phase7-comment",
+      "html": "<div>\n<section class=\"level1\"><h1 id=\"hi\">Hi</h1><!-- <div> --></section></div>",
+      "metadata": {
+        "title": "Hi"
+      }
+    },
+    {
+      "id": "phase7-attribute",
+      "html": "<div title=\"x > y\">\n<section class=\"level1\"><h1 id=\"hi\">Hi</h1></section></div>",
+      "metadata": {
+        "title": "Hi"
+      }
+    },
+    {
+      "id": "phase7-nested",
+      "html": "<div>\n<section class=\"level1\"><h1 id=\"hi\">Hi</h1><div><section class=\"level2\"><h2 id=\"nested\">Nested</h2></section></div><p>Text</p></section></div>",
+      "metadata": {
+        "title": "Hi"
+      }
+    },
+    {
+      "id": "phase7-script",
+      "html": "<div>\n<section class=\"level1\"><h1 id=\"hi\">Hi</h1><script>const s = \"<div>\";</script></section></div>",
+      "metadata": {
+        "title": "Hi"
+      }
+    },
+    {
+      "id": "phase7-pre",
+      "html": "<pre class=\"sample\">\n*x*\n</pre>\n<p><strong>after</strong></p>",
+      "metadata": {}
+    },
+    {
+      "id": "phase7-hgroup",
+      "html": "<p>text</p>\n<hgroup>**literal**</hgroup>",
+      "metadata": {}
+    },
+    {
+      "id": "phase7-meta",
+      "html": "<p>text</p>\n<meta name=\"author\" content=\"a\">\n**literal**",
+      "metadata": {}
+    },
+    {
+      "id": "phase7-source",
+      "html": "<p>text</p>\n<source src=\"a\">\n**literal**",
+      "metadata": {}
+    },
+    {
+      "id": "phase7-search",
+      "html": "<p><search><em>term</em></search></p>",
+      "metadata": {}
+    },
+    {
+      "id": "phase7-quote",
+      "html": "<blockquote>\n<div>\n<p><em>text</em></p>\n</div>\n</blockquote>",
+      "metadata": {}
+    },
+    {
+      "id": "phase7-list",
+      "html": "<ul>\n<li>\n<div>\n<p><strong>text</strong></p>\n</div>\n</li>\n</ul>",
+      "metadata": {}
+    },
+    {
+      "id": "phase7-inline",
+      "html": "<p>a <span title=\"x\"><strong>b</strong></span> c</p>",
+      "metadata": {}
+    },
+    {
+      "id": "phase7-fenced",
+      "html": "<pre class=\"language-text\"><code class=\"language-text\">&#x3C;div>\n\n# Heading\n&#x3C;/div></code></pre>",
+      "metadata": {}
+    },
+    {
+      "id": "phase7-ruby",
+      "html": "<div>\n<p><ruby>東京<rt>とうきょう</rt></ruby></p>\n</div>",
+      "metadata": {}
     }
   ]
 }

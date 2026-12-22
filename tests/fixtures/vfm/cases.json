@@ -1725,5 +1725,117 @@
     "options": {
       "partial": false
     }
+  },
+  {
+    "id": "phase7-blank",
+    "group": "html",
+    "markdown": "<div>\n\n**Markdown inside HTML**\n</div>",
+    "options": {},
+    "upstream": "packages/vfm/tests/markdown-inside-html.test.ts",
+    "upstream_html": "<div>\n<p><strong>Markdown inside HTML</strong></p>\n</div>"
+  },
+  {
+    "id": "phase7-literal",
+    "group": "html",
+    "markdown": "<div>\n**Markdown inside HTML**\n</div>",
+    "options": {},
+    "upstream": "packages/vfm/tests/markdown-inside-html.test.ts",
+    "upstream_html": "<div>\n**Markdown inside HTML**\n</div>"
+  },
+  {
+    "id": "phase7-section",
+    "group": "html",
+    "markdown": "<div class=\"custom\">\n\n# Heading\n\n</div>\n\nAfter",
+    "options": {}
+  },
+  {
+    "id": "phase7-mixed",
+    "group": "html",
+    "markdown": "<DIV>\n\n# Hi\n\n</div>\n\nNext",
+    "options": {}
+  },
+  {
+    "id": "phase7-comment",
+    "group": "html",
+    "markdown": "<div>\n\n# Hi\n\n<!-- <div> -->\n\n</div>",
+    "options": {}
+  },
+  {
+    "id": "phase7-attribute",
+    "group": "html",
+    "markdown": "<div title=\"x > y\">\n\n# Hi\n\n</div>",
+    "options": {}
+  },
+  {
+    "id": "phase7-nested",
+    "group": "html",
+    "markdown": "<div>\n\n# Hi\n\n<div>\n\n## Nested\n\n</div>\n\nText\n\n</div>",
+    "options": {}
+  },
+  {
+    "id": "phase7-script",
+    "group": "html",
+    "markdown": "<div>\n\n# Hi\n\n<script>const s = \"<div>\";</script>\n\n</div>",
+    "options": {}
+  },
+  {
+    "id": "phase7-pre",
+    "group": "html",
+    "markdown": "<pre class=\"sample\">\n\n*x*\n</pre>\n\n**after**",
+    "options": {}
+  },
+  {
+    "id": "phase7-hgroup",
+    "group": "html",
+    "markdown": "text\n<hgroup>**literal**</hgroup>",
+    "options": {}
+  },
+  {
+    "id": "phase7-meta",
+    "group": "html",
+    "markdown": "text\n<meta name=\"author\" content=\"a\">\n**literal**",
+    "options": {}
+  },
+  {
+    "id": "phase7-source",
+    "group": "html",
+    "markdown": "text\n<source src=\"a\">\n**literal**",
+    "options": {}
+  },
+  {
+    "id": "phase7-search",
+    "group": "html",
+    "markdown": "<search>*term*</search>",
+    "options": {}
+  },
+  {
+    "id": "phase7-quote",
+    "group": "html",
+    "markdown": "> <div>\n>\n> *text*\n>\n> </div>",
+    "options": {}
+  },
+  {
+    "id": "phase7-list",
+    "group": "html",
+    "markdown": "- <div>\n\n  **text**\n\n  </div>",
+    "options": {}
+  },
+  {
+    "id": "phase7-inline",
+    "group": "html",
+    "markdown": "a <span title=\"x\">**b**</span> c",
+    "options": {}
+  },
+  {
+    "id": "phase7-fenced",
+    "group": "html",
+    "markdown": "```\n<div>\n\n# Heading\n</div>\n```",
+    "options": {}
+  },
+  {
+    "id": "phase7-ruby",
+    "group": "html",
+    "markdown": "<div>\n\n{東京|とうきょう}\n\n</div>",
+    "options": {}
   }
 ]
