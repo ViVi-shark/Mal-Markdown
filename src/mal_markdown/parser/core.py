@@ -139,10 +139,10 @@ class MarkdownParser:
                     node = Alert(kind=parent.kind, source=parent.source, line=parent.line,
                                  contents=cast(tuple[BlockNode, ...], tuple(output)))
                 elif isinstance(parent, RawListItem):
-                    body = cast(tuple[BlockNode, ...], tuple(output))
+                    item_contents = cast(tuple[BlockNode, ...], tuple(output))
                     if slugger is not None:
-                        body = group_sections(body, section_ends=ends)
-                    node = ListItem(body,
+                        item_contents = group_sections(item_contents, section_ends=ends)
+                    node = ListItem(item_contents,
                                     source=parent.source, line=parent.line, checked=parent.checked)
                 else:
                     node = ListBlock(

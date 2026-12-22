@@ -10,7 +10,7 @@ from ..nodes import (
     BlockQuote, CodeBlock, CodeSpan, Document, Emphasis, HardBreak, Heading, LinkDefinition,
     HtmlBlock, HtmlInline, Image, Link, ListBlock, ListItem, Node, Paragraph, Section,
     SoftBreak, Strikethrough, StrongEmphasis, Table, TableCell, TableRow, Text, ThematicBreak,
-    VfmYamlFrontMatter, Ruby,
+    VfmYamlFrontMatter,
 )
 
 JsonValue: TypeAlias = 'str | int | float | bool | None | list[JsonValue] | dict[str, JsonValue]'
