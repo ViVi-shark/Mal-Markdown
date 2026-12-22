@@ -22,6 +22,7 @@ class InlineState:
     nested_parse: Callable[[str, ParseContext, int | None, Fragment | None],
                            tuple[InlineNode, ...]] | None = None
     allow_ruby: bool = True
+    nested_alt_size: int = field(default=0, init=False)
     _text: list[str] = field(default_factory=list, repr=False)
     _text_line: int | None = field(default=None, init=False, repr=False)
 

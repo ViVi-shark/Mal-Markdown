@@ -128,6 +128,8 @@ assert (utf8[-1].start, utf8[-1].end) == (11, 13)
 参照形式のリンクと脚注は文書内の定義を解決してから判定します。脚注タグは識別子に付き、定義本文は通常の Markdown として扱います。
 VFM の認識済み YAML フロントマターも Yamlgreipr のタグに `yaml.` を付けて返し、区切りを `punctuation.front_matter` とします。
 不正な VFM フロントマターは通常のパースと同じ `VfmFrontMatterError` になります。
+VFM の fenced code の言語とキャプションを `code.language`、`code.caption` で取得できます。
+属性リストは `punctuation.attribute`、コード本体は従来の `code.block` です。
 コードや数式の中の言語は解析しません。`math` を指定したフェンスは GFM on GitHub で数式として扱い、情報文字列は `code.info` で取得できます。
 
 ## JSON と CLI

@@ -90,7 +90,7 @@ class VfmPhase1Tests(unittest.TestCase):
         doc = parse_ast('~~~math\nx\n~~~', spec='vfm')
         self.assertIsInstance(doc.contents[0], CodeBlock)
         self.assertEqual(render_html(doc, spec='vfm', full_document=False),
-                         '<pre><code class="language-math">x\n</code></pre>')
+                         '<pre class="language-math"><code class="language-math">x</code></pre>')
 
     def test_raw_html_policy(self):
         source = '<script>alert(1)</script>\n\n<iframe src="about:blank"></iframe>'

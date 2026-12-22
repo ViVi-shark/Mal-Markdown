@@ -84,7 +84,8 @@ class InlineParser:
         return self._parse_fragment(source, context, line, None)
 
     def _parse_fragment(self, source: str, context: ParseContext, line: int | None,
-                        key: FragmentKey | None) -> tuple[InlineNode, ...]:
+                        key: FragmentKey | None, *, preserve_trailing: bool = False
+                        ) -> tuple[InlineNode, ...]:
         """Block inputs have already been trimmed and mapped by their producing rule."""
         require_string(source, "inline source")
         # BlockParser already normalizes these; support direct API calls too.
@@ -98,7 +99,8 @@ class InlineParser:
                 syntax = fragments.pop(key)
             else:
                 syntax = fragments.pop(key, None)
-        return self._scan(source.strip(' \t\n'), context, line, syntax,
+        prepared = source.lstrip(' \t\n') if preserve_trailing else source.strip(' \t\n')
+        return self._scan(prepared, context, line, syntax,
                           allow_ruby=not isinstance(key, tuple))
 
     def _scan(self, source: str, context: ParseContext, line: int | None,

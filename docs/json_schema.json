@@ -398,6 +398,18 @@
           "additionalProperties": {
             "type": "string"
           }
+        },
+        "alt_text": {
+          "type": "string"
+        },
+        "reference": {
+          "type": "boolean"
+        },
+        "caption_contents": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/inline"
+          }
         }
       },
       "required": [
@@ -619,6 +631,12 @@
           "additionalProperties": {
             "type": "string"
           }
+        },
+        "language": {
+          "type": "string"
+        },
+        "caption": {
+          "type": "string"
         }
       },
       "required": [

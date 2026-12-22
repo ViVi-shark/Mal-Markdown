@@ -70,16 +70,22 @@ class CommonMarkOutput:
     def item_attributes(self, item: ListItem) -> str:
         return ''
 
+    def paragraph_is_block(self, node: Paragraph) -> bool:
+        """Profiles may project a paragraph as a non-paragraph block."""
+        return False
+
     def item(self, item: ListItem, tight: bool, depth: int) -> Parts:
         pad = self.indent(depth)
         yield f'{pad}<li{self.item_attributes(item)}{self.location(item)}>'
-        simple = tight and len(item.contents) == 1 and isinstance(item.contents[0], Paragraph)
+        simple = (tight and len(item.contents) == 1 and isinstance(item.contents[0], Paragraph)
+                  and not self.paragraph_is_block(item.contents[0]))
         multiline = bool(item.contents) and not simple and self.pretty
         if multiline:
             yield self.nl
         for index, child in enumerate(item.contents):
             marker = self.task_marker(item) if index == 0 else ''
-            if isinstance(child, Paragraph) and (tight or marker):
+            if (isinstance(child, Paragraph) and (tight or marker)
+                    and not self.paragraph_is_block(child)):
                 if multiline:
                     yield self.indent(depth + 1)
                 if not tight:
@@ -93,6 +99,8 @@ class CommonMarkOutput:
                 if multiline:
                     yield self.nl
             else:
+                if marker:
+                    yield self.indent(depth + 1) + marker.rstrip() + self.nl
                 yield child, depth + 1
         if multiline:
             yield pad

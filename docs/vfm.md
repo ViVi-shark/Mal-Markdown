@@ -3,7 +3,7 @@
 [VFM 記法リファレンス](https://docs.vivliostyle.org/ja/vfm/vfm/) と
 [VFM 2.7.2](https://github.com/vivliostyle/vfm/tree/@vivliostyle/vfm@2.7.2) を参照する開発中の仕様です。
 [Phase 0](vfm-phase0.md) で固定した参照出力に基づき、段階的に実装します。
-Phase 1 はプロファイルと基礎記法、Phase 2 は YAML フロントマターと文書設定、Phase 3 はルビ・属性・見出し ID・セクション構造の対応です。
+Phase 1 はプロファイルと基礎記法、Phase 2 は YAML フロントマターと文書設定、Phase 3 はルビ・属性・見出し ID・セクション構造、Phase 4 は画像・コードの図版とキャプション、表の配置設定の対応です。
 現時点では VFM 全記法への適合を保証するものではありません。
 
 ## 選択方法
@@ -121,6 +121,11 @@ CLI でファイルから読み込む場合はファイル名を最後の候補�
 | `VfmOptions(style=())`（文字列または複数のパス） | `--style PATH`（繰り返し可） | YAML の link の後に追加 |
 | `VfmOptions(hard_line_breaks=False)` | `--hard-line-breaks` | `vfm.hardLineBreaks` |
 | `VfmOptions(rewrite_relative_href_extensions=False)` | `--rewrite-relative-href-extensions` / `--rewrite-extension EXT`（繰り返し可） | `vfm.rewriteRelativeHrefExtensions` |
+| `VfmOptions(img_figcaption_order="img-figcaption")` | `--img-figcaption-order` | `vfm.imgFigcaptionOrder` |
+| `VfmOptions(assign_id_to_figcaption=False)` | `--assign-id-to-figcaption` | `vfm.assignIdToFigcaption` |
+| `VfmOptions(captionless_image_policy="paragraph")` | `--captionless-image-policy` | `vfm.captionlessImagePolicy` |
+| `VfmOptions(parse_figcaption_as_inline=False)` | `--parse-figcaption-as-inline` | `vfm.parseFigcaptionAsInline` |
+| `VfmOptions(table_cell="align-attribute")` | `--table-cell` | `vfm.table.cell` |
 | `full_document` | `--full` / `--fragment` | `vfm.partial`（逆の真偽値） |
 | `pretty=False` | `--pretty` | `vfm.disableFormatHtml`（逆の真偽値） |
 
@@ -131,9 +136,9 @@ CLI でファイルから読み込む場合はファイル名を最後の候補�
 相対リンク変換は Markdown から解析されたリンクが対象で、画像・絶対 URL・ルート相対パス・
 生 HTML の href には適用しません。クエリ・フラグメントは保持し、拡張子の配列指定にも対応します。
 
-未実装項目（math、mathRenderer、toc、theme、figure、footnote、table 等）は
+未実装項目（math、mathRenderer、toc、theme、footnote、任意の table.cell コールバック等）は
 YAML データに保持しますが動作には反映せず、公開オプション型にも含めません。
-書籍用の生成処理（脚注・図表・目次など）は後続フェーズで扱います。
+脚注・数式記法・目次などは後続フェーズで扱います。
 stylesheet や base の指定は HTML を生成するだけで、ファイル・URL の読み込みは行いません。
 
 ## Phase 3: ルビ・属性・見出し・セクション
@@ -165,6 +170,108 @@ stylesheet や base の指定は HTML を生成するだけで、ファイル・
   複雑な HTML の整形は今後の互換性検証対象です。
   非 VFM の解析プロファイルではこの構文を有効にしません。
 
+## Phase 4: 画像・コードの図版とキャプション、表の配置
+
+### 画像
+
+```markdown
+![**第1図** {資料|しりょう}](image.svg){#fig-1}
+```
+
+- 直接リンク形式の画像が段落の唯一の内容であれば `figure` に変換し、
+  画像の説明を `figcaption` にも出力します。直結した HTML コメントは判定から除外し、
+  生 HTML を有効にした場合に限り保持します。空白（末尾空白を含む）、他のインライン要素、
+  複数の画像、参照形式の画像を含む場合は通常の段落です。
+- 既定では画像説明を Markdown 非展開の文字列として出力します
+  （エスケープ・文字参照は解決済み）。インライン画像もこの alt 形式を用います。
+- `img_figcaption_order` は `img-figcaption` / `figcaption-img`。
+  `assign_id_to_figcaption=True` は、キャプションがある場合に画像の ID を
+  キャプションへ移動します。
+- `captionless_image_policy` は `paragraph`（既定）、`figure`（キャプションなし）、
+  `figure-with-figcaption`（空のキャプション）。空の説明には通常 alt 属性を出力しません。
+- `parse_figcaption_as_inline=True` なら、画像説明を独立した Markdown として再解析した
+  最初の段落をキャプションに使います。強調、リンク、ルビ、コードスパン等を利用でき、
+  alt は生成するインラインノードから導出します。ルビの読みも含み、
+  生成ノードの `aria-label`、`aria-hidden`、`hidden` 属性を考慮します。
+  キャプションと alt が同じ説明の重複となる場合は `figcaption` を
+  `aria-hidden="true"` にします。明示した alt が元の説明と異なる場合は非空の
+  キャプションを隠しません。インライン再解析時は明示 alt も導出結果に置き換わるのが
+  VFM 2.7.2 の挙動です。
+
+### コード
+
+````markdown
+```python:example.py {#code-1 .sample}
+print("hello")
+```
+````
+
+- fenced code の言語名とキャプションを分離し、`lang:caption`、
+  後続の `title=caption` / `title="with spaces"`、最初の有効な属性リストの
+  `title` の順に後者を優先します。最後の title メタデータが空ならコロン指定を保持し、
+  属性リストの空 title はキャプションを取り消します。
+- `pre` / `code` に `language-*` クラスを付けます。言語指定のない fenced code と
+  indented code は `language-text`。キャプションがあれば同じクラスの figure を作ります。
+  code の追加クラスは言語クラスに連結し、ID は設定次第で figcaption へ移動します。
+  コードのキャプション順序は常に先頭です。AST が持つコード末尾 LF を一つだけ
+  HTML 出力から除きます。
+- **言語別のシンタックスハイライト（Prism 等）は実行しません。**
+  コードはエスケープした原文を出力します。Markdown 記法自体のハイライトは
+  `code.info`、`code.language`、`code.caption`、`punctuation.attribute` で取得できます
+  （属性内の title は属性の一部として扱います）。
+
+### 表
+
+`table_cell` は VFM の `table.cell` を表す Python の文字列オプションです。
+
+| 値 | 左寄せの例 |
+|---|---|
+| `align-attribute`（既定） | `<td align="left">` |
+| `align-class` | `<td class="table-align-left">` |
+| `align-style` | `<td style="text-align: left">` |
+
+ヘッダーと本文セルの left / center / right に適用し、指定なしのセルは属性を付けません。
+style は検証済みの配置値からだけ生成するため、任意の CSS を許可する安全オプションとは
+独立しています。JavaScript 関数を渡す拡張 API は対応しません。
+
+### AST・設定・互換性
+
+```python
+from mal_markdown import VfmOptions, render
+
+html = render(
+    "![**第1図**](img.png){#fig-1}",
+    parse_spec="vfm", spec="vfm", full_document=False,
+    vfm_options=VfmOptions(
+        parse_figcaption_as_inline=True,
+        assign_id_to_figcaption=True,
+        img_figcaption_order="figcaption-img",
+        table_cell="align-class",
+    ),
+)
+```
+
+- Image は従来の `contents` / `destination` / `title` に加え、VFM 入力では
+  `alt_text`、参照形式の `reference=True`、単独画像の再解析済み `caption_contents`
+  （最初の段落がある場合）を保持します。再解析ノードの位置は合成位置のため line は
+  付与しません。原文の構文ハイライトと figure 自体の位置情報は維持します。
+  入れ子になった画像の説明文字列を重複保持する量には入力長に比例した上限を設け、
+  極端な入れ子では通常のプレーンテキスト説明へのフォールバックがあり得ます。
+- CodeBlock は従来の `text` / `info` に加え、VFM の fenced code の
+  `language` / `caption` を保持します。属性リストは `attributes`。
+  共通 AST の新フィールドは任意です。非 VFM プロファイルの解析・通常出力は変更しません。
+  他の出力プロファイルに VFM 図版情報を渡す場合は既存の unsupported 方針に従います。
+- VFM 出力の選択は独立しています。VFM 以外で解析された画像・手作りの AST には
+  VFM の元の alt や参照形式情報がない場合があり、既存の contents から補います。
+- AST への再解析は出力オプションから独立して行うため、同一 AST から
+  プレーンキャプションとマークアップ付きキャプションを出し分けられます。
+- 留保事項: 数式・脚注のキャプション内部での展開は各記法フェーズまで保留。
+  ブラウザによる完全なアクセシブルネーム計算、CSS、任意の生 HTML を DOM に展開した
+  状態での名前計算や HTML の修復は行いません。複雑なメタデータの引用・エスケープ、
+  不正な属性リストや HTML の境界には参照実装との差が残り得ます。
+  画像ファイル・外部 URL の取得やコード実行も行いません。
+  [YAML スキーマの互換性と留保事項](vfm-yaml-compatibility.md) は Phase 2 から変更していません。
+
 ## Mal-Markdown 固有の安全オプション
 
 `VfmSafetyOptions` は `VfmOptions` とは別の不変設定です。
@@ -176,7 +283,7 @@ CLI の対応する明示フラグで指定します。フロントマターか�
 |---|---|---|
 | `allow_unfiltered_raw_html` | `--vfm-allow-unfiltered-raw-html` | `allow_raw_html=True` と併用した場合に GFM タグフィルターを解除 |
 | `allow_scripts` | `--vfm-allow-scripts` | YAML script の要素を生成 |
-| `allow_unsafe_attributes` | `--vfm-allow-unsafe-attributes` | style・YAML のイベント属性・http-equiv・HTML import 等、VFM が許可する追加属性や要素を出力 |
+| `allow_unsafe_attributes` | `--vfm-allow-unsafe-attributes` | style・YAML と fenced code メタデータのイベント属性・http-equiv・HTML import 等、VFM が許可する追加属性や要素を出力 |
 | `allow_unsafe_urls` | `--vfm-allow-unsafe-urls` | 生成される href / src 等の URL フィルターを解除（エスケープは維持） |
 
 たとえば信頼済み入力の script メタデータだけを許可する場合:
@@ -194,8 +301,9 @@ html = render(
 設定は独立しています。生 HTML のフィルター解除は、生 HTML 自体の有効化を
 暗黙に行いません。URL の制限解除と属性の制限解除も別々です。ただし任意の属性
 （style や srcset など）や生 HTML を許可すれば、その中の URL まで個別に検証するものではありません。
-VFM 自体が remark-attr の Markdown 属性で拒否するイベントハンドラーは
-引き続き拒否します。HTML 構造を壊す属性名は常に拒否し、値のエスケープは維持します。
+VFM 自体が remark-attr の通常の Markdown インライン・見出し属性で拒否するイベントハンドラーは
+引き続き拒否します。fenced code の専用属性パーサに限って VFM が許容するイベント属性を
+保持し、明示的な `allow_unsafe_attributes=True` の場合だけ出力します。HTML 構造を壊す属性名は常に拒否し、値のエスケープは維持します。
 
 これらは **信頼済みの入力限定** の機能です。既定でも完全な HTML サニタイザーではありません。
 外部リソースの読み込み、スクリプト実行、数式の本格組版、コードの言語ハイライト、

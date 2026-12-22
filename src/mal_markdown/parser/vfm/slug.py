@@ -15,7 +15,10 @@ def heading_text(nodes: tuple[InlineNode, ...]) -> str:
         if isinstance(node, (Text, CodeSpan, HtmlInline)):
             parts.append(node.text)
         elif isinstance(node, Image):
-            stack.extend(reversed(node.contents))
+            if node.alt_text is None:
+                stack.extend(reversed(node.contents))
+            else:
+                parts.append(node.alt_text)
         elif isinstance(node, Ruby):
             stack.extend(reversed(node.contents))
         elif isinstance(node, Strikethrough) or hasattr(node, 'contents'):

@@ -25,6 +25,18 @@ def configure(subparser: argparse.ArgumentParser) -> None:
                          help='rewrite VFM relative .md links to .html')
     rewrite.add_argument('--rewrite-extension', action='append', metavar='EXT',
                          help='rewrite VFM relative links with EXT to .html (repeatable)')
+    subparser.add_argument('--img-figcaption-order', choices=('img-figcaption', 'figcaption-img'),
+                           help='VFM image and caption order')
+    subparser.add_argument('--assign-id-to-figcaption', action='store_true',
+                           help='move VFM image/code ID to figcaption')
+    subparser.add_argument('--captionless-image-policy',
+                           choices=('paragraph', 'figure', 'figure-with-figcaption'),
+                           help='VFM rendering policy for an image without a caption')
+    subparser.add_argument('--parse-figcaption-as-inline', action='store_true',
+                           help='render VFM image captions as inline Markdown')
+    subparser.add_argument('--table-cell',
+                           choices=('align-attribute', 'align-class', 'align-style'),
+                           help='VFM table cell alignment policy')
     subparser.add_argument('--unsupported', choices=('ignore', 'warn', 'error'), default='warn',
                            help='handle unsupported AST nodes (default: warn and omit)')
     subparser.add_argument('--line-numbers', action='store_true',
@@ -49,12 +61,20 @@ def run(args: argparse.Namespace) -> int:
 
     vfm_options = None
     if (args.language is not None or args.style or args.hard_line_breaks
-            or args.rewrite_relative_href_extensions or args.rewrite_extension):
+            or args.rewrite_relative_href_extensions or args.rewrite_extension
+            or args.img_figcaption_order or args.assign_id_to_figcaption
+            or args.captionless_image_policy or args.parse_figcaption_as_inline
+            or args.table_cell):
         if args.spec != 'vfm':
             args.command_parser.error('VFM output options require --spec vfm')
         vfm_options = VfmOptions(
             language=args.language, style=tuple(args.style or ()),
             hard_line_breaks=args.hard_line_breaks,
+            img_figcaption_order=args.img_figcaption_order or 'img-figcaption',
+            assign_id_to_figcaption=args.assign_id_to_figcaption,
+            captionless_image_policy=args.captionless_image_policy or 'paragraph',
+            parse_figcaption_as_inline=args.parse_figcaption_as_inline,
+            table_cell=args.table_cell or 'align-attribute',
             rewrite_relative_href_extensions=(tuple(args.rewrite_extension)
                                               if args.rewrite_extension
                                               else args.rewrite_relative_href_extensions),

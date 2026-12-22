@@ -10,7 +10,8 @@ _EVENT = re.compile(r'on[a-z]+\Z', re.IGNORECASE | re.ASCII)
 
 
 def parse_attributes(text: str, start: int = 0, *,
-                     heading: bool = False) -> tuple[dict[str, str], int] | None:
+                     heading: bool = False, allow_events: bool = False
+                     ) -> tuple[dict[str, str], int] | None:
     """Return a complete brace-delimited list and its exclusive source end."""
     if start >= len(text) or text[start] != '{':
         return None
@@ -46,7 +47,7 @@ def parse_attributes(text: str, start: int = 0, *,
         i = key.end()
         if text[i:i + 1] != '=':
             # The ATX attribute tokenizer preserves valueless names.
-            if heading and not _EVENT.fullmatch(name):
+            if heading and (allow_events or not _EVENT.fullmatch(name)):
                 props.setdefault(name, '')
             continue
         i += 1
@@ -66,7 +67,7 @@ def parse_attributes(text: str, start: int = 0, *,
             value = val[0] if val else ""
             if val:
                 i = val.end()
-        if not _EVENT.fullmatch(name):
+        if allow_events or not _EVENT.fullmatch(name):
             if name == 'class' and name in props and value:
                 props[name] += ' ' + value
             elif name not in props:

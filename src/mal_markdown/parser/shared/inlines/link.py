@@ -17,6 +17,7 @@ _BLANK_LINE = re.compile(r'\n[ \t]*\n')
 class LinkTarget:
     definition: ReferenceDefinition
     end: int
+    reference: bool = False
 
 
 def scan_inline_target(scanner: InlineScanner, start: int,
@@ -88,4 +89,4 @@ def resolve_target(
         label = implicit[0]
         finish = end + 2 if text.startswith('[]', end) else end
     definition = references.resolve(label)
-    return LinkTarget(definition, finish) if definition is not None else None
+    return LinkTarget(definition, finish, reference=True) if definition is not None else None

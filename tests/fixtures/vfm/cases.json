@@ -815,5 +815,200 @@
     "options": {
       "partial": false
     }
+  },
+  {
+    "id": "phase4-image-reference",
+    "group": "figure",
+    "markdown": "![**caption**][ref]\n\n[ref]: img.png \"title\"",
+    "options": {}
+  },
+  {
+    "id": "phase4-image-literal",
+    "group": "figure",
+    "markdown": "![**bold** &amp; \\* {字|じ}](img.png)",
+    "options": {}
+  },
+  {
+    "id": "phase4-image-inline-caption",
+    "group": "figure",
+    "markdown": "![**bold** {字|じ} `code`](img.png)",
+    "options": {
+      "parseFigcaptionAsInline": true
+    }
+  },
+  {
+    "id": "phase4-image-explicit-alt",
+    "group": "figure",
+    "markdown": "![**caption**](img.png){alt=\"different\" #id}",
+    "options": {}
+  },
+  {
+    "id": "phase4-image-explicit-alt-inline",
+    "group": "figure",
+    "markdown": "![**caption**](img.png){alt=\"different\" #id}",
+    "options": {
+      "parseFigcaptionAsInline": true,
+      "assignIdToFigcaption": true
+    }
+  },
+  {
+    "id": "phase4-image-captionless-id",
+    "group": "figure",
+    "markdown": "![](img.png){#id}",
+    "options": {
+      "captionlessImagePolicy": "figure",
+      "assignIdToFigcaption": true
+    }
+  },
+  {
+    "id": "phase4-image-captionless-explicit",
+    "group": "figure",
+    "markdown": "![](img.png){alt=\"other\" #id}",
+    "options": {
+      "captionlessImagePolicy": "figure-with-figcaption",
+      "parseFigcaptionAsInline": true,
+      "assignIdToFigcaption": true
+    }
+  },
+  {
+    "id": "phase4-image-space-comment",
+    "group": "figure",
+    "markdown": "![caption](img.png) <!-- comment -->",
+    "options": {}
+  },
+  {
+    "id": "phase4-image-list",
+    "group": "figure",
+    "markdown": "- ![caption](img.png)\n- [x] ![task](img.png)",
+    "options": {}
+  },
+  {
+    "id": "phase4-image-inline-alt",
+    "group": "figure",
+    "markdown": "x ![**caption**](img.png) y",
+    "options": {}
+  },
+  {
+    "id": "phase4-image-yaml",
+    "group": "figure",
+    "markdown": "---\nvfm: {imgFigcaptionOrder: figcaption-img, assignIdToFigcaption: true, parseFigcaptionAsInline: true}\n---\n![**caption**](img.png){#id}",
+    "options": {
+      "imgFigcaptionOrder": "img-figcaption"
+    }
+  },
+  {
+    "id": "phase4-code-indented",
+    "group": "code",
+    "markdown": "    first\n    second",
+    "options": {}
+  },
+  {
+    "id": "phase4-code-no-info",
+    "group": "code",
+    "markdown": "```\na\n\n```",
+    "options": {}
+  },
+  {
+    "id": "phase4-code-attrs",
+    "group": "code",
+    "markdown": "~~~js:colon title=\"metadata\" {#id .extra title=\"last\"}\na\n~~~",
+    "options": {
+      "assignIdToFigcaption": true,
+      "imgFigcaptionOrder": "figcaption-img"
+    }
+  },
+  {
+    "id": "phase4-code-quoted-equals",
+    "group": "code",
+    "markdown": "```text:colon title=\"a=b\"\nhello\n```",
+    "options": {}
+  },
+  {
+    "id": "phase4-code-attribute-middle",
+    "group": "code",
+    "markdown": "```text title=\"caption\" {#id} other=1\nhello\n```",
+    "options": {}
+  },
+  {
+    "id": "phase4-code-yaml",
+    "group": "code",
+    "markdown": "---\nvfm: {assignIdToFigcaption: true}\n---\n```text:caption {#id}\nhello\n```",
+    "options": {}
+  },
+  {
+    "id": "phase4-table-style",
+    "group": "table",
+    "markdown": "| L | C | R | N |\n| :- | :-: | -: | - |\n| a | b | c | d |",
+    "options": {
+      "table": {
+        "cell": "align-style"
+      }
+    }
+  },
+  {
+    "id": "phase4-table-yaml",
+    "group": "table",
+    "markdown": "---\nvfm: {table: {cell: align-class}}\n---\n| L | R |\n| :- | -: |\n| a | b |",
+    "options": {
+      "table": {
+        "cell": "align-style"
+      }
+    }
+  },
+  {
+    "id": "phase4-image-trailing-space",
+    "group": "figure",
+    "markdown": "![caption](img.png) ",
+    "options": {}
+  },
+  {
+    "id": "phase4-image-aria-hidden",
+    "group": "figure",
+    "markdown": "![a**b**{aria-hidden=true}c](img.png)",
+    "options": {
+      "parseFigcaptionAsInline": true
+    }
+  },
+  {
+    "id": "phase4-image-nested",
+    "group": "figure",
+    "markdown": "![before ![inner alt](inner.png) after](outer.png)",
+    "options": {
+      "parseFigcaptionAsInline": true
+    }
+  },
+  {
+    "id": "phase4-image-nonparagraph-caption",
+    "group": "figure",
+    "markdown": "![# x](img.png)",
+    "options": {
+      "parseFigcaptionAsInline": true
+    }
+  },
+  {
+    "id": "phase4-image-aria-label",
+    "group": "figure",
+    "markdown": "![a**b**{aria-label=\"label\"}c](img.png)",
+    "options": {
+      "parseFigcaptionAsInline": true
+    }
+  },
+  {
+    "id": "phase4-code-empty-meta-title",
+    "group": "code",
+    "markdown": "~~~text:colon title=\"first\" title=\"\"\nx\n~~~",
+    "options": {}
+  },
+  {
+    "id": "phase4-code-title-braces",
+    "group": "code",
+    "markdown": "~~~text title=\"title {#not-attr}\" {#real-attr}\nx\n~~~",
+    "options": {}
+  },
+  {
+    "id": "phase4-heading-image-slug",
+    "group": "section",
+    "markdown": "# ![**x** {語|ご}](a)",
+    "options": {}
   }
 ]

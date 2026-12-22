@@ -136,12 +136,16 @@ class CodeBlock(BlockNode):
     type: ClassVar[str] = "code_block"
     text: str
     info: str | None = None
+    language: str | None = field(default=None, kw_only=True)
+    caption: str | None = field(default=None, kw_only=True)
     attributes: Mapping[str, str] = field(default_factory=dict, hash=False, kw_only=True)
 
     def __post_init__(self) -> None:
         Node.__post_init__(self)
         require_string(self.text, "text")
         require_optional_string(self.info, "info")
+        require_optional_string(self.language, "language")
+        require_optional_string(self.caption, "caption")
         freeze_attributes(self)
 
 

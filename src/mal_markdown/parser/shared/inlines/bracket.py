@@ -16,18 +16,23 @@ class Bracket:
 class BracketStack:
     _openings: list[Bracket] = field(default_factory=list)
     _last_link: int = -1
+    image_depth: int = field(default=0, init=False)
 
     def push(self, bracket: Bracket) -> None:
         self._openings.append(bracket)
+        self.image_depth += int(bracket.image)
 
     def clear(self) -> None:
         self._openings.clear()
+        self.image_depth = 0
 
     def peek(self) -> Bracket | None:
         return self._openings[-1] if self._openings else None
 
     def pop(self) -> Bracket:
-        return self._openings.pop()
+        bracket = self._openings.pop()
+        self.image_depth -= int(bracket.image)
+        return bracket
 
     def active(self, bracket: Bracket) -> bool:
         return bracket.image or bracket.position > self._last_link

@@ -40,14 +40,15 @@ def _resource(value: str, safety: VfmSafetyOptions) -> str | None:
 
 
 def attrs(tag: str, properties: Mapping[str, str], safety: VfmSafetyOptions, *,
-          markdown: bool = False) -> str:
+          markdown: bool = False, code: bool = False) -> str:
     """Only allow inert/explicitly supported attributes on generated elements."""
     result = []
     emitted: set[str] = set()
     for key, value in properties.items():
         name = key.lower()
         if (name in emitted or not _ATTR.fullmatch(name)
-                or (markdown and name.startswith('on'))
+                or (markdown and name.startswith('on')
+                    and not (code and safety.allow_unsafe_attributes))
                 or not (safety.allow_unsafe_attributes or name in _ALLOWED.get(tag, _GLOBAL)
                         or (markdown and name in ('width', 'height', 'alt', 'src', 'href',
                                                   'loading', 'decoding', 'target', 'rel'))

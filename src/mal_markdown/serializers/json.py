@@ -92,6 +92,10 @@ class JsonSerializer:
                 nested: list[JsonValue] = []
                 result['contents'] = nested
                 stack.append((iter(node.contents), nested))
+                if isinstance(node, Image) and node.caption_contents is not None:
+                    caption: list[JsonValue] = []
+                    result['caption_contents'] = caption
+                    stack.append((iter(node.caption_contents), caption))
         return root
 
     def to_json(self, document: Document, *, indent: int | None = None) -> str:
@@ -167,8 +171,10 @@ class JsonSerializer:
             result['text'] = node.text
             if isinstance(node, (HtmlBlock, HtmlInline)) and node.tagfilter is not None:
                 result['tagfilter'] = node.tagfilter
-            if isinstance(node, CodeBlock) and node.info is not None:
-                result['info'] = node.info
+            if isinstance(node, CodeBlock):
+                for key in ('info', 'language', 'caption'):
+                    if (value := getattr(node, key)) is not None:
+                        result[key] = value
             return result
         if isinstance(node, (Heading, Section)):
             result['level'] = node.level
@@ -185,6 +191,11 @@ class JsonSerializer:
             result['destination'] = node.destination
             if node.title is not None:
                 result['title'] = node.title
+            if isinstance(node, Image):
+                if node.alt_text is not None:
+                    result['alt_text'] = node.alt_text
+                if node.reference:
+                    result['reference'] = True
         if isinstance(node, (Heading, Section, ListBlock, Link, Image, Paragraph,
                              BlockQuote, ListItem, Emphasis, StrongEmphasis,
                              Strikethrough, Table, TableRow, TableCell)):

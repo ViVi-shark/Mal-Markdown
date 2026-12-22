@@ -53,6 +53,8 @@ VFM の完全 HTML では YAML のタイトル、最初の見出し、`--title`�
 VFM では `vfm.partial` が出力範囲を上書きできます。
 `--language`、繰り返し指定できる `--style`、`--hard-line-breaks`、
 `--rewrite-relative-href-extensions` または繰り返し指定できる `--rewrite-extension EXT` は `--spec vfm` 専用です。
+図版・表の VFM 専用フラグは `--img-figcaption-order`、`--assign-id-to-figcaption`、
+`--captionless-image-policy`、`--parse-figcaption-as-inline`、`--table-cell` です。
 詳細は [VFM の設定](vfm.md) を参照してください。
 生 HTML、未対応ノード、その他のオプションは [HTML レンダラー](render.md) を参照してください。
 

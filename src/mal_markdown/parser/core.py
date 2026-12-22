@@ -15,10 +15,13 @@ from .context import ParseContext, check_line_numbers
 from .spec import MarkdownSpec, normalize_spec
 from .sections import group_sections
 from .vfm.slug import Slugger
+from .vfm.front_matter import VfmFrontMatterError
 from .shared.inlines import InlineParser
 from .gfm.tables import resolve_table
 from ..nodes import Alert, FootnoteDefinition
-from ..nodes import BlockNode, BlockQuote, Document, Heading, ListBlock, ListItem, Paragraph
+from ..nodes import BlockNode, BlockQuote, Document, Heading, Image, ListBlock, ListItem, Paragraph
+from ..nodes import InlineNode
+from ..nodes.vfm import lone_image_index
 
 
 _Container = RawBlockQuote | RawList | RawListItem | RawAlert
@@ -158,7 +161,10 @@ class MarkdownParser:
             elif isinstance(child, RawParagraph):
                 first = None if child.line is None else child.line + child.skipped_lines
                 body = self.inlines._parse_fragment(child.raw, context, first,
-                                                    child.source.start)
+                                                    child.source.start,
+                                                    preserve_trailing=slugger is not None)
+                if slugger is not None:
+                    body = self._figure_caption(body)
                 output.append(Paragraph(body, source=child.source, line=child.line))
             elif isinstance(child, RawHeading):
                 title = self.inlines._parse_fragment(child.raw, context, child.line,
@@ -176,6 +182,30 @@ class MarkdownParser:
             else:
                 output.append(child)
         raise AssertionError('missing document frame')
+
+    def _figure_caption(self, contents: tuple[InlineNode, ...]) -> tuple[InlineNode, ...]:
+        index = lone_image_index(contents)
+        if index is None:
+            return contents
+        image = contents[index]
+        assert isinstance(image, Image)
+        if not image.alt_text:
+            return contents
+        # VFM re-parses the decoded alt text as its own Markdown input and
+        # uses the first paragraph. Keep both forms so render-time options
+        # can change the projection without importing a parser into renderers.
+        # No recursive figure conversion: nested images are inline content.
+        context = ParseContext(spec=MarkdownSpec.VFM)
+        try:
+            parsed = self.blocks.parse(image.alt_text, context=context)
+        except VfmFrontMatterError:
+            return contents
+        if not parsed.contents or not isinstance(parsed.contents[0], RawParagraph):
+            return contents
+        caption = self.inlines._parse_fragment(parsed.contents[0].raw, context, None, None,
+                                               preserve_trailing=True)
+        return (*contents[:index], replace(image, caption_contents=caption),
+                *contents[index + 1:])
 
 
 def parse_ast(source: str, *, spec: str = MarkdownSpec.COMMONMARK,

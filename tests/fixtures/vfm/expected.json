@@ -1063,6 +1063,163 @@
           ]
         ]
       }
+    },
+    {
+      "id": "phase4-image-reference",
+      "html": "<p><img src=\"img.png\" alt=\"**caption**\" title=\"title\"></p>",
+      "metadata": {}
+    },
+    {
+      "id": "phase4-image-literal",
+      "html": "<figure><img src=\"img.png\" alt=\"**bold** &#x26; * {字|じ}\"><figcaption aria-hidden=\"true\">**bold** &#x26; * {字|じ}</figcaption></figure>",
+      "metadata": {}
+    },
+    {
+      "id": "phase4-image-inline-caption",
+      "html": "<figure><img src=\"img.png\" alt=\"bold 字じ code\"><figcaption aria-hidden=\"true\"><strong>bold</strong> <ruby>字<rt>じ</rt></ruby> <code>code</code></figcaption></figure>",
+      "metadata": {}
+    },
+    {
+      "id": "phase4-image-explicit-alt",
+      "html": "<figure><img src=\"img.png\" alt=\"different\" id=\"id\"><figcaption>**caption**</figcaption></figure>",
+      "metadata": {}
+    },
+    {
+      "id": "phase4-image-explicit-alt-inline",
+      "html": "<figure><img src=\"img.png\" alt=\"caption\"><figcaption id=\"id\"><strong>caption</strong></figcaption></figure>",
+      "metadata": {}
+    },
+    {
+      "id": "phase4-image-captionless-id",
+      "html": "<figure><img src=\"img.png\" id=\"id\"></figure>",
+      "metadata": {}
+    },
+    {
+      "id": "phase4-image-captionless-explicit",
+      "html": "<figure><img src=\"img.png\" alt=\"\"><figcaption aria-hidden=\"true\" id=\"id\"></figcaption></figure>",
+      "metadata": {}
+    },
+    {
+      "id": "phase4-image-space-comment",
+      "html": "<p><img src=\"img.png\" alt=\"caption\"> <!-- comment --></p>",
+      "metadata": {}
+    },
+    {
+      "id": "phase4-image-list",
+      "html": "<ul class=\"contains-task-list\">\n<li>\n<figure><img src=\"img.png\" alt=\"caption\"><figcaption aria-hidden=\"true\">caption</figcaption></figure>\n</li>\n<li class=\"task-list-item\"><input type=\"checkbox\" checked disabled>\n<figure><img src=\"img.png\" alt=\"task\"><figcaption aria-hidden=\"true\">task</figcaption></figure>\n</li>\n</ul>",
+      "metadata": {}
+    },
+    {
+      "id": "phase4-image-inline-alt",
+      "html": "<p>x <img src=\"img.png\" alt=\"**caption**\"> y</p>",
+      "metadata": {}
+    },
+    {
+      "id": "phase4-image-yaml",
+      "html": "<figure><figcaption aria-hidden=\"true\" id=\"id\"><strong>caption</strong></figcaption><img src=\"img.png\" alt=\"caption\"></figure>",
+      "metadata": {
+        "vfm": {
+          "toc": false,
+          "assignIdToFigcaption": true,
+          "imgFigcaptionOrder": "figcaption-img",
+          "parseFigcaptionAsInline": true
+        }
+      }
+    },
+    {
+      "id": "phase4-code-indented",
+      "html": "<pre class=\"language-text\"><code class=\"language-text\">first\nsecond</code></pre>",
+      "metadata": {}
+    },
+    {
+      "id": "phase4-code-no-info",
+      "html": "<pre class=\"language-text\"><code class=\"language-text\">a\n</code></pre>",
+      "metadata": {}
+    },
+    {
+      "id": "phase4-code-attrs",
+      "html": "<figure class=\"language-js\"><figcaption id=\"id\">last</figcaption><pre class=\"language-js\"><code class=\"language-js extra\">a</code></pre></figure>",
+      "metadata": {}
+    },
+    {
+      "id": "phase4-code-quoted-equals",
+      "html": "<figure class=\"language-text\"><figcaption>a</figcaption><pre class=\"language-text\"><code class=\"language-text\">hello</code></pre></figure>",
+      "metadata": {}
+    },
+    {
+      "id": "phase4-code-attribute-middle",
+      "html": "<figure class=\"language-text\"><figcaption>caption</figcaption><pre class=\"language-text\"><code id=\"id\" class=\"language-text\">hello</code></pre></figure>",
+      "metadata": {}
+    },
+    {
+      "id": "phase4-code-yaml",
+      "html": "<figure class=\"language-text\"><figcaption id=\"id\">caption</figcaption><pre class=\"language-text\"><code class=\"language-text\">hello</code></pre></figure>",
+      "metadata": {
+        "vfm": {
+          "toc": false,
+          "assignIdToFigcaption": true
+        }
+      }
+    },
+    {
+      "id": "phase4-table-style",
+      "html": "\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n<table><thead><tr><th style=\"text-align: left\">L</th><th style=\"text-align: center\">C</th><th style=\"text-align: right\">R</th><th>N</th></tr></thead><tbody><tr><td style=\"text-align: left\">a</td><td style=\"text-align: center\">b</td><td style=\"text-align: right\">c</td><td>d</td></tr></tbody></table>",
+      "metadata": {}
+    },
+    {
+      "id": "phase4-table-yaml",
+      "html": "\n\n\n\n\n\n\n\n\n\n\n\n\n<table><thead><tr><th class=\"table-align-left\">L</th><th class=\"table-align-right\">R</th></tr></thead><tbody><tr><td class=\"table-align-left\">a</td><td class=\"table-align-right\">b</td></tr></tbody></table>",
+      "metadata": {
+        "vfm": {
+          "toc": false,
+          "assignIdToFigcaption": false,
+          "table": {
+            "cell": "align-class"
+          }
+        }
+      }
+    },
+    {
+      "id": "phase4-image-trailing-space",
+      "html": "<p><img src=\"img.png\" alt=\"caption\"> </p>",
+      "metadata": {}
+    },
+    {
+      "id": "phase4-image-aria-hidden",
+      "html": "<figure><img src=\"img.png\" alt=\"ac\"><figcaption aria-hidden=\"true\">a<strong aria-hidden=\"true\">b</strong>c</figcaption></figure>",
+      "metadata": {}
+    },
+    {
+      "id": "phase4-image-nested",
+      "html": "<figure><img src=\"outer.png\" alt=\"before inner alt after\"><figcaption aria-hidden=\"true\">before <img src=\"inner.png\" alt=\"inner alt\"> after</figcaption></figure>",
+      "metadata": {}
+    },
+    {
+      "id": "phase4-image-nonparagraph-caption",
+      "html": "<figure><img src=\"img.png\" alt=\"# x\"><figcaption aria-hidden=\"true\"># x</figcaption></figure>",
+      "metadata": {}
+    },
+    {
+      "id": "phase4-image-aria-label",
+      "html": "<figure><img src=\"img.png\" alt=\"alabelc\"><figcaption aria-hidden=\"true\">a<strong aria-label=\"label\">b</strong>c</figcaption></figure>",
+      "metadata": {}
+    },
+    {
+      "id": "phase4-code-empty-meta-title",
+      "html": "<figure class=\"language-text\"><figcaption>colon</figcaption><pre class=\"language-text\"><code class=\"language-text\">x</code></pre></figure>",
+      "metadata": {}
+    },
+    {
+      "id": "phase4-code-title-braces",
+      "html": "<figure class=\"language-text\"><figcaption>title {#not-attr}</figcaption><pre class=\"language-text\"><code id=\"real-attr\" class=\"language-text\">x</code></pre></figure>",
+      "metadata": {}
+    },
+    {
+      "id": "phase4-heading-image-slug",
+      "html": "<section class=\"level1\"><h1 id=\"x-語ご\"><img src=\"a\" alt=\"**x** {語|ご}\"></h1></section>",
+      "metadata": {
+        "title": "**x** 語"
+      }
     }
   ]
 }

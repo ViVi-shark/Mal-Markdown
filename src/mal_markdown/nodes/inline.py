@@ -84,9 +84,21 @@ class Link(_ResourceInline):
 
 @dataclass(frozen=True, slots=True)
 class Image(_ResourceInline):
-    """Image description is stored as inline children, not flattened text."""
+    """Image description plus optional VFM literal and reparsed caption data."""
 
     type: ClassVar[str] = "image"
+    alt_text: str | None = field(default=None, kw_only=True)
+    reference: bool = field(default=False, kw_only=True)
+    caption_contents: tuple[InlineNode, ...] | None = field(default=None, kw_only=True)
+
+    def __post_init__(self) -> None:
+        _ResourceInline.__post_init__(self)
+        require_optional_string(self.alt_text, 'alt_text')
+        if type(self.reference) is not bool:
+            raise TypeError('reference must be a boolean')
+        if self.caption_contents is not None:
+            object.__setattr__(self, 'caption_contents',
+                               children_tuple(self.caption_contents, InlineNode))
 
 
 @dataclass(frozen=True, slots=True)

@@ -1,6 +1,7 @@
 """Paragraph accumulation; continuation indentation is not inline content."""
 
 from ...context import ParseContext
+from ...spec import MarkdownSpec
 from ...gfm.tasks import task_marker
 from .base import Continuation
 from .model import RawParagraph
@@ -47,9 +48,11 @@ class ParagraphRule:
                     fragment.record(kind, 0, 3)
                 trim = len(text) - len(body)
                 skipped = text.count('\n', 0, trim)
-                raw = body.strip(" \t")
+                raw = (body.lstrip(" \t") if context.spec == MarkdownSpec.VFM
+                       else body.strip(" \t"))
             else:
-                raw = paragraph_raw(frame)
+                raw = ("\n".join(frame.lines).lstrip(" \t") if context.spec == MarkdownSpec.VFM
+                       else paragraph_raw(frame))
             if context._syntax is not None:
                 context._syntax.paragraph(frame.start, frame.lines, frame.line_starts, raw, trim)
             state.blocks.append(RawParagraph(raw, frame.span, skipped))

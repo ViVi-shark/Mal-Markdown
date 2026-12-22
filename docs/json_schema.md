@@ -31,7 +31,7 @@ Python のクラスは `mal_markdown.nodes` からインポートできます。
 | `ThematicBreak` | `thematic_break` | — | — |
 | `BlockQuote` | `block_quote` | contents: block[] | — |
 | `ListBlock` | `list` | ordered: bool, tight: bool, contents: list_item[] | start: int（順序付きの場合のみ必須） |
-| `CodeBlock` | `code_block` | text: str | info: str |
+| `CodeBlock` | `code_block` | text: str | info: str, language: str, caption: str, attributes: object |
 | `HtmlBlock` | `html_block` | text: str | tagfilter: true |
 | `Section` | `section` | level: int (1–6), heading: inline[], contents: block[] | heading_attributes: object |
 | `Table` | `table` | alignments: string[], contents: table_row[] | — |
@@ -48,7 +48,7 @@ Python のクラスは `mal_markdown.nodes` からインポートできます。
 | `StrongEmphasis` | `strong_emphasis` | contents: inline[] | — |
 | `CodeSpan` | `code_span` | text: str | — |
 | `Link` | `link` | destination: str, contents: inline[] | title: str |
-| `Image` | `image` | destination: str, contents: inline[] | title: str |
+| `Image` | `image` | destination: str, contents: inline[] | title: str, attributes: object, alt_text: str, reference: bool, caption_contents: inline[] |
 | `HtmlInline` | `html_inline` | text: str | tagfilter: true |
 | `HardBreak` | `hard_break` | — | — |
 | `SoftBreak` | `soft_break` | — | — |
@@ -96,6 +96,11 @@ assert serializer.to_json(doc) == parse_json(source, line_numbers=True)
 
 - 脚注の本文は各定義の `contents` に入り、本文中の脚注参照とは `label` で関連付けます。
 - 参照形式のリンクと画像は、解決済みの `link` と `image` として出力します。リンク先を直接指定した場合や自動リンクの場合は、リンク定義を生成しません。
+
+VFM では CodeBlock の言語・キャプション（`language` / `caption`）と Image の
+説明・参照形式・合成インライン（`alt_text` / `reference` / `caption_contents`）を
+必要に応じて保持します。合成キャプションの line は省略します。
+詳細と留保事項: [Phase 4](vfm.md#phase-4-画像コードの図版とキャプション表の配置)。
 
 ## 行番号
 
