@@ -113,10 +113,10 @@ def _freeze_value(data: object, non_finite: dict[str, str] | None = None) -> Yam
 
 
 @dataclass(frozen=True, slots=True)
-class YamlFrontMatter(Node):
+class GitHubYamlFrontMatter(Node):
     """Normalized text between fences and the decoded, ordered metadata."""
 
-    type: ClassVar[str] = 'yaml_front_matter'
+    type: ClassVar[str] = 'github_yaml_front_matter'
     text: str
     data: Mapping[str, YamlValue] = field(hash=False)
 
@@ -130,14 +130,14 @@ class YamlFrontMatter(Node):
 
 
 @dataclass(frozen=True, slots=True)
-class VfmFrontMatter(Node):
+class VfmYamlFrontMatter(Node):
     """A VFM YAML document, including non-mapping roots and non-finite numbers.
 
     Non-finite values are null in data; non_finite records their JSON Pointers.
     This keeps the immutable AST JSON-compatible without confusing null and NaN.
     """
 
-    type: ClassVar[str] = 'vfm_front_matter'
+    type: ClassVar[str] = 'vfm_yaml_front_matter'
     text: str
     data: YamlValue = field(hash=False)
     non_finite: Mapping[str, str] = field(default_factory=dict, hash=False, kw_only=True)
@@ -166,3 +166,8 @@ class VfmFrontMatter(Node):
             numbers[pointer] = name
         object.__setattr__(self, 'data', frozen)
         object.__setattr__(self, 'non_finite', MappingProxyType(numbers))
+
+
+# Backwards-compatible Python imports; JSON uses the canonical names.
+YamlFrontMatter = GitHubYamlFrontMatter
+VfmFrontMatter = VfmYamlFrontMatter

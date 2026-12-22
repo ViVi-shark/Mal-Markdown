@@ -26,7 +26,7 @@ class SyntaxFeatures:
     github_math: bool = False
     github_emoji: bool = False
     vfm_rules: bool = False
-    vfm_front_matter: bool = False
+    vfm_yaml_front_matter: bool = False
 
 
 _GFM = SyntaxFeatures(tables=True, tasks=True, extended_autolinks=True,
@@ -40,7 +40,7 @@ _FEATURES: dict[str, SyntaxFeatures] = {
         github_footnotes=True, github_alerts=True, github_math=True, github_emoji=True),
     MarkdownSpec.VFM: SyntaxFeatures(
         tables=True, tasks=True, extended_autolinks=True, strikethrough=True,
-        tagfilter=True, vfm_rules=True, vfm_front_matter=True),
+        tagfilter=True, vfm_rules=True, vfm_yaml_front_matter=True),
 }
 
 

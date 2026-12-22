@@ -215,3 +215,15 @@ class SyntaxRecorder:
         self.captures.sort(key=lambda c: (c.start, -c.end, c.role, c.local,
                                           _priority(c.kind), c.kind))
         return tuple(self.captures)
+
+
+class FragmentView(Fragment):
+    """Project child inline offsets into the containing fragment and cache log."""
+
+    def __init__(self, parent: Fragment, offset: int) -> None:
+        super().__init__((), parent.captures)
+        self.parent = parent
+        self.offset = offset
+
+    def record(self, kind: str, start: int, end: int, role: Role = 'content') -> None:
+        self.parent.record(kind, start + self.offset, end + self.offset, role)

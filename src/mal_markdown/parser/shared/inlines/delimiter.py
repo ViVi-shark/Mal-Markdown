@@ -3,7 +3,7 @@ from dataclasses import dataclass
 
 from ..._syntax import Fragment
 from ....nodes import Emphasis, StrongEmphasis, Strikethrough
-from .sequence import DelimiterRun, InlineSequence, Token
+from .sequence import DelimiterRun, InlineSequence, PendingAttributes, Token
 
 
 @dataclass(slots=True, eq=False)
@@ -95,7 +95,17 @@ class DelimiterStack:
             syntax.record(kind, right, right + count, 'marker')
         children = sequence.take_between(opener.token, closer.token)
         assert isinstance(opener.token.node, DelimiterRun)
-        sequence.insert_after(opener.token, node_type(children, line=opener.token.node.line))
+        properties: dict[str, str] = {}
+        pending = closer.token.following
+        if (closer.remaining == count and pending is not None
+                and isinstance(pending.node, PendingAttributes)):
+            attr = pending.node
+            properties = attr.properties
+            if syntax is not None:
+                syntax.record('attribute', attr.start, attr.start + len(attr.raw), 'marker')
+            sequence.remove(pending)
+        sequence.insert_after(opener.token, node_type(children, line=opener.token.node.line,
+                                                     attributes=properties))
         while opener.following is not closer:
             assert opener.following is not None
             self.remove(opener.following)

@@ -1,14 +1,14 @@
 """Recognize one YAML prefix before any Markdown rules consume lines."""
 import re
 
-from ...nodes import SourceSpan, YamlFrontMatter
+from ...nodes import SourceSpan, GitHubYamlFrontMatter
 from ...nodes.front_matter import MAX_DEPTH
 from ..context import ParseContext
 
 _FENCE = re.compile(r'^---[ \t]*(?:\n|\Z)', re.MULTILINE)
 
 
-def front_matter(text: str, context: ParseContext) -> YamlFrontMatter | None:
+def front_matter(text: str, context: ParseContext) -> GitHubYamlFrontMatter | None:
     opening = _FENCE.match(text)
     if opening is None or (closing := _FENCE.search(text, opening.end())) is None:
         return None
@@ -35,7 +35,7 @@ def front_matter(text: str, context: ParseContext) -> YamlFrontMatter | None:
     if not isinstance(data, dict):
         return None
     try:
-        node = YamlFrontMatter(body, data, source=SourceSpan(0, closing.end()),
+        node = GitHubYamlFrontMatter(body, data, source=SourceSpan(0, closing.end()),
                                line=context.line_at(0))
     except (TypeError, ValueError):
         # The decoded YAML graph cannot be represented by the metadata tree.

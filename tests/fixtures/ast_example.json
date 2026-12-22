@@ -1,7 +1,7 @@
 {
   "type": "root",
   "front_matter": {
-    "type": "yaml_front_matter",
+    "type": "github_yaml_front_matter",
     "text": "title: 日本語\n",
     "data": {
       "title": "日本語"

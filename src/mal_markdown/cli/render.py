@@ -31,6 +31,9 @@ def configure(subparser: argparse.ArgumentParser) -> None:
                            help='add data-source-line to generated elements')
     subparser.add_argument('--allow-raw-html', action='store_true',
                            help='keep raw HTML from trusted Markdown (default: remove)')
+    for feature in ('unfiltered-raw-html', 'scripts', 'unsafe-attributes', 'unsafe-urls'):
+        subparser.add_argument('--vfm-allow-' + feature, action='store_true',
+                               help='VFM trusted-input opt-in: allow ' + feature)
     subparser.add_argument('--pretty', action='store_true',
                            help='indent HTML blocks by two spaces per level')
     subparser.set_defaults(handler=run, command_parser=subparser)
@@ -41,7 +44,7 @@ def run(args: argparse.Namespace) -> int:
         args.command_parser.error('--title requires --full')
     from ..parser import parse_ast
     from ..renderers import (
-        HtmlRenderer, UnsupportedNodeError, UnsupportedNodeWarning, VfmOptions,
+        HtmlRenderer, UnsupportedNodeError, UnsupportedNodeWarning, VfmOptions, VfmSafetyOptions,
     )
 
     vfm_options = None
@@ -57,13 +60,22 @@ def run(args: argparse.Namespace) -> int:
                                               else args.rewrite_relative_href_extensions),
         )
 
+    safety = None
+    flags = {name: getattr(args, 'vfm_' + name) for name in (
+        'allow_unfiltered_raw_html', 'allow_scripts',
+        'allow_unsafe_attributes', 'allow_unsafe_urls')}
+    if any(flags.values()):
+        if args.spec != 'vfm':
+            args.command_parser.error('VFM safety options require --spec vfm')
+        safety = VfmSafetyOptions(**flags)
+
     diagnostics = (args.parse_spec != 'commonmark' and args.parse_spec != args.spec
                    and args.unsupported != 'ignore')
     document = parse_ast(_read_source(args.input), spec=args.parse_spec,
                          line_numbers=args.line_numbers or diagnostics)
     renderer = HtmlRenderer(spec=args.spec, unsupported=args.unsupported,
                             line_numbers=args.line_numbers, allow_raw_html=args.allow_raw_html,
-                            pretty=args.pretty, vfm_options=vfm_options)
+                            pretty=args.pretty, vfm_options=vfm_options, vfm_safety_options=safety)
     title = args.title
     if args.full and title is None and args.input != '-':
         title = renderer.document_title(document) or Path(args.input).name.removesuffix('.md')

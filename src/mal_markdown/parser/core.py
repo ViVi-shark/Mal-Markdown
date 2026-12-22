@@ -1,6 +1,6 @@
 """Compose the two parsing phases without introducing a rendering dependency."""
 from collections.abc import Iterator, Mapping
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import cast
 
 from .shared.blocks import (
@@ -14,6 +14,7 @@ from .shared.common.references import ReferenceDefinition
 from .context import ParseContext, check_line_numbers
 from .spec import MarkdownSpec, normalize_spec
 from .sections import group_sections
+from .vfm.slug import Slugger
 from .shared.inlines import InlineParser
 from .gfm.tables import resolve_table
 from ..nodes import Alert, FootnoteDefinition
@@ -28,7 +29,7 @@ class InlineCache:
     """One session's preceding inputs, with all document-wide inline dependencies."""
     references: Mapping[str, ReferenceDefinition] = field(default_factory=dict)
     footnotes: dict[str, str] = field(default_factory=dict)
-    entries: dict[str, tuple[LocalCapture, ...]] = field(default_factory=dict)
+    entries: dict[tuple[str, bool], tuple[LocalCapture, ...]] = field(default_factory=dict)
 
 
 class MarkdownParser:
@@ -59,27 +60,28 @@ class MarkdownParser:
         # rules. No semantic block tree or section grouping is needed here.
         references = self.blocks.parse(source, context=context).references
         syntax.content_starts.clear()
-        previous: dict[str, tuple[LocalCapture, ...]] = {}
-        current: dict[str, tuple[LocalCapture, ...]] = {}
+        previous: dict[tuple[str, bool], tuple[LocalCapture, ...]] = {}
+        current: dict[tuple[str, bool], tuple[LocalCapture, ...]] = {}
         if (cache is not None and references == cache.references
                 and context.footnotes == cache.footnotes):
             previous = cache.entries
         for key in list(syntax.fragments):
             fragment = syntax.fragments[key]
             raw = fragment.raw
-            saved = previous.get(raw) if cache is not None else None
+            cache_key = (raw, self.spec == MarkdownSpec.VFM and isinstance(key, tuple))
+            saved = previous.get(cache_key) if cache is not None else None
             if saved is not None:
                 del syntax.fragments[key]
                 for item in saved:
                     fragment.record(*item)
                 fragment.finish()
-                current[raw] = saved
+                current[cache_key] = saved
             else:
                 if cache is not None:
                     fragment.log = []
                 self.inlines._parse_fragment(raw, context, None, key)
                 if fragment.log is not None:
-                    current[raw] = tuple(fragment.log)
+                    current[cache_key] = tuple(fragment.log)
         if cache is not None:
             cache.references = references
             cache.footnotes = context.footnotes
@@ -106,12 +108,16 @@ class MarkdownParser:
             label=note.label, source=note.source, line=note.line,
             contents=self._convert(note.contents, context),
         ) for note in blocks.footnotes)
-        return Document(group_sections(self._convert(blocks.contents, context)),
+        slugger = Slugger() if context.spec == MarkdownSpec.VFM else None
+        ends: set[int] = set()
+        return Document(group_sections(self._convert(blocks.contents, context, slugger, ends),
+                                       section_ends=ends if slugger is not None else None),
                         footnotes=notes, link_definitions=blocks.link_definitions,
                         front_matter=blocks.front_matter, line=blocks.line)
 
     def _convert(self, blocks: tuple[RawBlock, ...],
-                 context: ParseContext) -> tuple[BlockNode, ...]:
+                 context: ParseContext, slugger: Slugger | None = None,
+                 ends: set[int] | None = None) -> tuple[BlockNode, ...]:
         # Each entry is (container to finish, iterator over its children, output).
         # A None container represents the document root.
         stack: list[tuple[_Container | None,
@@ -133,7 +139,10 @@ class MarkdownParser:
                     node = Alert(kind=parent.kind, source=parent.source, line=parent.line,
                                  contents=cast(tuple[BlockNode, ...], tuple(output)))
                 elif isinstance(parent, RawListItem):
-                    node = ListItem(cast(tuple[BlockNode, ...], tuple(output)),
+                    body = cast(tuple[BlockNode, ...], tuple(output))
+                    if slugger is not None:
+                        body = group_sections(body, section_ends=ends)
+                    node = ListItem(body,
                                     source=parent.source, line=parent.line, checked=parent.checked)
                 else:
                     node = ListBlock(
@@ -154,8 +163,16 @@ class MarkdownParser:
             elif isinstance(child, RawHeading):
                 title = self.inlines._parse_fragment(child.raw, context, child.line,
                                                      child.source.start)
-                output.append(Heading(level=child.level, contents=title,
-                                      source=child.source, line=child.line))
+                heading = Heading(level=child.level, contents=title,
+                                  source=child.source, line=child.line,
+                                  attributes=child.attributes, standalone=child.standalone)
+                if slugger is not None:
+                    heading = replace(heading, attributes={
+                        **heading.attributes, 'id': slugger.slug(heading),
+                    })
+                    if child.section_end and ends is not None:
+                        ends.add(child.source.start)
+                output.append(heading)
             else:
                 output.append(child)
         raise AssertionError('missing document frame')

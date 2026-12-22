@@ -16,7 +16,7 @@ if TYPE_CHECKING:
         UnsupportedNodeWarning as UnsupportedNodeWarning,
         UnsupportedPolicy as UnsupportedPolicy,
         HtmlRenderer as HtmlRenderer, RenderSpec as RenderSpec, render_html as render_html,
-        VfmOptions as VfmOptions,
+        VfmOptions as VfmOptions, VfmSafetyOptions as VfmSafetyOptions,
     )
     from .api import dump_json as dump_json, parse as parse, parse_json as parse_json
     from .nodes import Document as Document, Section as Section
@@ -39,6 +39,7 @@ _EXPORTS = {
     'UnsupportedNodeWarning': '.renderers',
     'render': '._render', 'render_html': '.renderers',
     'HtmlRenderer': '.renderers', 'RenderSpec': '.renderers', 'VfmOptions': '.renderers',
+    'VfmSafetyOptions': '.renderers',
     'BlockDocument': '.parser', 'BlockParser': '.parser',
     'InlineParser': '.parser', 'MarkdownParser': '.parser',
     'MarkdownSpec': '.parser', 'VfmFrontMatterError': '.parser',
@@ -52,7 +53,7 @@ __all__ = [
     'Analysis', 'HighlightSpan', 'analyze', 'highlight', 'convert_offsets', 'highlight_json',
     'MathRenderer', 'code_math',
     'UnsupportedPolicy', 'UnsupportedNodeError', 'UnsupportedNodeWarning',
-    'render', 'render_html', 'HtmlRenderer', 'RenderSpec', 'VfmOptions',
+    'render', 'render_html', 'HtmlRenderer', 'RenderSpec', 'VfmOptions', 'VfmSafetyOptions',
     'BlockDocument', 'BlockParser', 'Document', 'InlineParser', 'MarkdownParser',
     'parse_blocks', 'parse_inlines', 'parse_ast', 'parse', 'parse_json', 'dump_json',
     'JsonSerializer', 'Section', 'MarkdownSpec', 'VfmFrontMatterError',

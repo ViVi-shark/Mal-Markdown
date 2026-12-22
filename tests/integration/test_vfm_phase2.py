@@ -15,19 +15,17 @@ from mal_markdown import (
     VfmFrontMatterError, VfmOptions, analyze, dump_json, highlight, parse, parse_ast, parse_blocks,
     parse_json, render, render_html,
 )
-from mal_markdown.nodes import SourceSpan, SoftBreak, VfmFrontMatter
+from mal_markdown.nodes import SourceSpan, SoftBreak, VfmYamlFrontMatter
 from tests.integration.test_cli import invoke_raw
 from tests.integration.test_vfm_reference import FIXTURE
 from audits.vfm.compare import output_options
 
 
 def compact_document(html):
-    """Ignore inter-block layout and heading IDs/classes owned by Phase 3.
+    """Ignore inter-block layout only.
 
     Inline whitespace, metadata attribute values and their order are preserved.
     """
-    html = re.sub(r'<section class="level[1-6]">', '<section>', html)
-    html = re.sub(r'<(h[1-6]) id="[^"]*">', r'<\1>', html)
     return re.sub(r'(?<=>)\n+(?=</?(?:html|head|body|meta|title|base|link|section|h[1-6]|p)\b)',
                   '', html).strip('\n')
 
@@ -71,7 +69,7 @@ class VfmPhase2Tests(unittest.TestCase):
         self.assertEqual(json.loads(stream.getvalue()), expected)
         self.assertEqual(ast, parse_ast(source, spec='vfm'))
         node = ast.front_matter
-        self.assertIsInstance(node, VfmFrontMatter)
+        self.assertIsInstance(node, VfmYamlFrontMatter)
         self.assertEqual(node.non_finite, {'/value/2': 'Infinity', '/value/3': '-Infinity',
                                           '/value/4': 'NaN'})
         with self.assertRaises(TypeError):
@@ -80,9 +78,9 @@ class VfmPhase2Tests(unittest.TestCase):
         self.assertEqual(node.data['value'], (42, None, None, None, None))
         self.assertEqual(replace(node, line=2).non_finite, node.non_finite)
         with self.assertRaises(ValueError):
-            VfmFrontMatter('', {'x': 1}, non_finite={'/x': 'NaN'})
+            VfmYamlFrontMatter('', {'x': 1}, non_finite={'/x': 'NaN'})
         with self.assertRaises(ValueError):
-            VfmFrontMatter('', {'x': None}, non_finite={'/x~': 'NaN'})
+            VfmYamlFrontMatter('', {'x': None}, non_finite={'/x~': 'NaN'})
         self.assertEqual(parse('---\n"a~/": .nan\n---', spec='vfm')['front_matter']
                          ['non_finite'], {'/a~0~1': 'NaN'})
 

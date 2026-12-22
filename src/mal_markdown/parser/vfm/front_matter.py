@@ -2,7 +2,7 @@
 import re
 from typing import cast
 
-from ...nodes import SourceSpan, VfmFrontMatter
+from ...nodes import SourceSpan, VfmYamlFrontMatter
 from ...nodes.front_matter import MAX_DEPTH, YamlValue
 from ..context import ParseContext
 
@@ -17,7 +17,7 @@ class VfmFrontMatterError(ValueError):
     """A recognized VFM YAML prefix is invalid or cannot be safely represented."""
 
 
-def front_matter(text: str, context: ParseContext) -> VfmFrontMatter | None:
+def front_matter(text: str, context: ParseContext) -> VfmYamlFrontMatter | None:
     opening = _OPEN.match(text)
     if opening is None or (closing := _CLOSE.search(text, opening.end())) is None:
         return None
@@ -40,7 +40,7 @@ def front_matter(text: str, context: ParseContext) -> VfmFrontMatter | None:
         tail = _TAIL.match(text, end)
         if tail is not None:
             end = tail.end()
-        node = VfmFrontMatter(body, cast(YamlValue, data),
+        node = VfmYamlFrontMatter(body, cast(YamlValue, data),
                               source=SourceSpan(start, end), line=context.line_at(start))
     except yamlgreipr.YAMLDecodeError as exc:
         line = text.count('\n', 0, start) + exc.lineno

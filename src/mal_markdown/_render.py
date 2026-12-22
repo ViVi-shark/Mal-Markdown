@@ -1,7 +1,8 @@
 """Convenience composition of optional Markdown parsing and HTML rendering."""
 from .nodes import Document
 from .renderers import (
-    HtmlRenderer, MathRenderer, RenderSpec, UnsupportedPolicy, VfmOptions, code_math,
+    HtmlRenderer, MathRenderer, RenderSpec, UnsupportedPolicy,
+    VfmOptions, VfmSafetyOptions, code_math,
 )
 
 
@@ -10,11 +11,13 @@ def render(source: str | Document, *, full_document: bool,
            title: str | None = None, unsupported: str = UnsupportedPolicy.WARN,
            line_numbers: bool = False, allow_raw_html: bool = False, pretty: bool = False,
            math_renderer: MathRenderer = code_math,
-           vfm_options: VfmOptions | None = None) -> str:
+           vfm_options: VfmOptions | None = None,
+           vfm_safety_options: VfmSafetyOptions | None = None) -> str:
     """Render Markdown or an existing AST. The two specifications are independent."""
     renderer = HtmlRenderer(spec=spec, unsupported=unsupported, line_numbers=line_numbers,
                             allow_raw_html=allow_raw_html, pretty=pretty,
-                            math_renderer=math_renderer, vfm_options=vfm_options)
+                            math_renderer=math_renderer, vfm_options=vfm_options,
+                            vfm_safety_options=vfm_safety_options)
     if isinstance(source, str):
         from .parser import parse_ast
 

@@ -154,3 +154,8 @@ mal-markdown highlight --spec gfm-on-github --pretty input.md -o highlights.json
 
 [ハイライト用 JSON Schema](highlight_schema.json) は [AST 用 JSON Schema](json_schema.json) から独立しています。
 JSON の座標はコードポイント単位に固定しています。CLI の入出力は [コマンドライン](cli.md) を参照してください。
+
+
+VFM Phase 3 のタグ: `punctuation.ruby`（開閉波括弧・区切りパイプ）、
+`ruby.base`（親文字）、`ruby.reading`（読み）、`punctuation.attribute`（認識済みの属性リスト）。
+親文字内の強調・リンクなどのハイライトは元ソースのオフセットで重ねます。

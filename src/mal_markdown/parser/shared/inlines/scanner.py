@@ -11,6 +11,7 @@ class InlineScanner:
     text: str
     position: int = 0
     line: int | None = field(default=None, kw_only=True)
+    _ruby_pipes: list[int] | None = field(default=None, init=False, repr=False)
     _ticks: dict[int, list[int]] = field(init=False, default_factory=dict, repr=False)
 
     email_floor: int = field(init=False, default=0, repr=False)
@@ -57,3 +58,18 @@ class InlineScanner:
         end = self.text.find(marker, start)
         self._terminators[marker] = (start, end)
         return end
+
+    def ruby_bounds(self) -> tuple[int, int] | None:
+        """Find the earliest valid pipe and close brace on this physical line."""
+        start = self.position
+        if self._ruby_pipes is None:
+            self._ruby_pipes = [m.start() for m in re.finditer(r'(?<=[^\\|])\|', self.text)]
+        index = bisect_left(self._ruby_pipes, start + 2)
+        if index >= len(self._ruby_pipes):
+            return None
+        pipe = self._ruby_pipes[index]
+        end = self.find_terminator('}', pipe + 2)
+        newline = self.find_terminator('\n', start + 1)
+        if end == -1 or (newline != -1 and end > newline):
+            return None
+        return pipe, end

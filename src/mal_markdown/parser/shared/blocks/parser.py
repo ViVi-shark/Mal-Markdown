@@ -5,8 +5,8 @@ from itertools import chain, islice, tee
 from ...gfm_on_github.alerts import alert_kind
 from ...gfm_on_github.footnotes import definition
 from ...gfm_on_github.front_matter import front_matter
-from ...vfm.front_matter import front_matter as vfm_front_matter
-from ....nodes import VfmFrontMatter, YamlFrontMatter
+from ...vfm.front_matter import front_matter as vfm_yaml_front_matter
+from ....nodes import VfmYamlFrontMatter, GitHubYamlFrontMatter
 from ...gfm_on_github.math import display_math
 from ..common.references import normalize_label
 from ...spec import features_for, normalize_spec
@@ -17,7 +17,7 @@ from .base import BlockRule, Continuation
 from .block_quote import quote_prefix
 from .code_block import FencedCodeRule, IndentedCodeRule, IndentedFrame, fence_match
 from .containers import ContainerFrame
-from .heading import AtxHeadingRule, try_setext, atx_match
+from .heading import AtxHeadingRule, try_setext, try_vfm_heading_attributes, atx_match
 from .html_block import HtmlBlockRule, html_block_type
 from .list_block import ListMarker, list_marker
 from .model import BlockDocument, RawFootnoteDefinition
@@ -104,9 +104,9 @@ class _BlockSession:
             reader = SourceReader(source)
             self.context.index_source(reader.text)
             first_link = len(self.context.link_definitions)
-            metadata: VfmFrontMatter | YamlFrontMatter | None
-            if self.features.vfm_front_matter:
-                metadata = vfm_front_matter(reader.text, self.context)
+            metadata: VfmYamlFrontMatter | GitHubYamlFrontMatter | None
+            if self.features.vfm_yaml_front_matter:
+                metadata = vfm_yaml_front_matter(reader.text, self.context)
             elif self.features.github_front_matter:
                 metadata = front_matter(reader.text, self.context)
             else:
@@ -287,6 +287,8 @@ class _BlockSession:
                 # Empty item marker itself is not a separating blank line.
                 if self.parent.has_child or self.parent.start != physical.start:
                     self.parent.pending_blank = True
+                return
+            if try_vfm_heading_attributes(self.state, self.context):
                 return
             if self.state.rule is self.paragraph and try_setext(self.state, self.context):
                 return

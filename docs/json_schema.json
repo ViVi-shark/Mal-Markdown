@@ -18,8 +18,12 @@
     },
     "front_matter": {
       "oneOf": [
-        {"$ref": "#/$defs/yaml_front_matter"},
-        {"$ref": "#/$defs/vfm_front_matter"}
+        {
+          "$ref": "#/$defs/github_yaml_front_matter"
+        },
+        {
+          "$ref": "#/$defs/vfm_yaml_front_matter"
+        }
       ]
     },
     "footnotes": {
@@ -41,11 +45,11 @@
   ],
   "additionalProperties": false,
   "$defs": {
-    "yaml_front_matter": {
+    "github_yaml_front_matter": {
       "type": "object",
       "properties": {
         "type": {
-          "const": "yaml_front_matter"
+          "const": "github_yaml_front_matter"
         },
         "text": {
           "type": "string"
@@ -65,11 +69,11 @@
       ],
       "additionalProperties": false
     },
-    "vfm_front_matter": {
+    "vfm_yaml_front_matter": {
       "type": "object",
       "properties": {
         "type": {
-          "const": "vfm_front_matter"
+          "const": "vfm_yaml_front_matter"
         },
         "text": {
           "type": "string"
@@ -142,6 +146,12 @@
         "line": {
           "type": "integer",
           "minimum": 1
+        },
+        "attributes": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
         }
       },
       "required": [
@@ -211,6 +221,12 @@
         "line": {
           "type": "integer",
           "minimum": 1
+        },
+        "attributes": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
         }
       },
       "required": [
@@ -234,6 +250,12 @@
         "line": {
           "type": "integer",
           "minimum": 1
+        },
+        "attributes": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
         }
       },
       "required": [
@@ -334,6 +356,12 @@
         "line": {
           "type": "integer",
           "minimum": 1
+        },
+        "attributes": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
         }
       },
       "required": [
@@ -364,6 +392,12 @@
         "line": {
           "type": "integer",
           "minimum": 1
+        },
+        "attributes": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
         }
       },
       "required": [
@@ -393,6 +427,15 @@
         "line": {
           "type": "integer",
           "minimum": 1
+        },
+        "attributes": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "standalone": {
+          "type": "boolean"
         }
       },
       "required": [
@@ -447,6 +490,11 @@
                 "type": {
                   "const": "section"
                 }
+              },
+              "not": {
+                "required": [
+                  "heading_attributes"
+                ]
               }
             }
           }
@@ -565,6 +613,12 @@
         "line": {
           "type": "integer",
           "minimum": 1
+        },
+        "attributes": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
         }
       },
       "required": [
@@ -593,7 +647,8 @@
             "strikethrough",
             "emoji",
             "footnote_reference",
-            "inline_math"
+            "inline_math",
+            "ruby"
           ]
         }
       },
@@ -752,6 +807,18 @@
           },
           "then": {
             "$ref": "#/$defs/inline_math"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "ruby"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/ruby"
           }
         }
       ]
@@ -938,6 +1005,9 @@
               "properties": {
                 "type": {
                   "const": "heading"
+                },
+                "standalone": {
+                  "const": false
                 }
               }
             }
@@ -946,6 +1016,12 @@
         "line": {
           "type": "integer",
           "minimum": 1
+        },
+        "heading_attributes": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
         }
       },
       "required": [
@@ -1159,6 +1235,12 @@
         "line": {
           "type": "integer",
           "minimum": 1
+        },
+        "attributes": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
         }
       },
       "required": [
@@ -1440,6 +1522,33 @@
         "type",
         "label",
         "destination"
+      ],
+      "additionalProperties": false
+    },
+    "ruby": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "ruby"
+        },
+        "contents": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/inline"
+          }
+        },
+        "reading": {
+          "type": "string"
+        },
+        "line": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "type",
+        "contents",
+        "reading"
       ],
       "additionalProperties": false
     }

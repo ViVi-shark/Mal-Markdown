@@ -14,10 +14,10 @@ def escaped(value: str) -> str:
     return escape(value, quote=False).replace('"', '&quot;')
 
 
-def url(value: str) -> str:
+def url(value: str, *, allow_unsafe: bool = False) -> str:
     """Escape the URL separately from the attribute that contains it."""
     scheme, separator, _ = value.partition(':')
-    if separator:
+    if separator and not allow_unsafe:
         scheme = re.sub(r'[\x00-\x20]', '', scheme).lower()
         if scheme in ('javascript', 'vbscript', 'data', 'file'):
             return ''

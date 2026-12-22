@@ -23,3 +23,8 @@ and the source blob identifiers are included in the module.
 The Unicode mapping in renderers/gfm_on_github/emoji_data.py is derived
 from github/gemoji, Copyright (c) 2019 GitHub, Inc. (MIT). The license and
 source blob identifier are included in the module.
+
+The VFM heading slug character ranges in parser/vfm/_slug_chars.py are
+generated from github-slugger 2.0.0, Copyright (c) 2015 Dan Flettre (ISC).
+The full license is included in the module; the generator and lockfile are
+in audits/vfm/. The npm package is used only for reference generation.

@@ -9,7 +9,7 @@ import json
 from collections import Counter
 from pathlib import Path
 
-from mal_markdown import VfmFrontMatterError, VfmOptions, parse_ast, render_html
+from mal_markdown import VfmFrontMatterError, VfmOptions, VfmSafetyOptions, parse_ast, render_html
 
 ROOT = Path(__file__).resolve().parents[2] / 'tests' / 'fixtures' / 'vfm'
 PROFILES = ('commonmark', 'gfm', 'gfm-on-github', 'vfm')
@@ -39,7 +39,7 @@ def output_options(options, spec):
     return result
 
 
-def compare(spec):
+def compare(spec, *, trusted_vfm=False):
     cases = json.loads((ROOT / 'cases.json').read_text(encoding='utf-8'))
     reference = json.loads((ROOT / 'expected.json').read_text(encoding='utf-8'))
     results = {item['id']: item for item in reference['results']}
@@ -65,7 +65,12 @@ def compare(spec):
             row['status'] = 'unmapped-options'
         else:
             try:
-                actual = render_html(doc, spec=spec, **output_options(options, spec))
+                kwargs = output_options(options, spec)
+                if spec == 'vfm' and trusted_vfm:
+                    kwargs['vfm_safety_options'] = VfmSafetyOptions(
+                        allow_unfiltered_raw_html=True, allow_scripts=True,
+                        allow_unsafe_attributes=True, allow_unsafe_urls=True)
+                actual = render_html(doc, spec=spec, **kwargs)
             except ValueError as exc:
                 row['status'] = 'render-error'
                 row['error'] = str(exc)
@@ -80,9 +85,11 @@ def compare(spec):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--spec', choices=PROFILES, action='append')
+    parser.add_argument('--trusted-vfm', action='store_true',
+                        help='Compare VFM with all Mal-specific safety opt-ins enabled')
     parser.add_argument('--json', action='store_true', help='Include per-case differences')
     args = parser.parse_args()
-    results = {spec: compare(spec) for spec in args.spec or PROFILES}
+    results = {spec: compare(spec, trusted_vfm=args.trusted_vfm) for spec in args.spec or PROFILES}
     if args.json:
         print(json.dumps(results, ensure_ascii=False, indent=2))
     else:

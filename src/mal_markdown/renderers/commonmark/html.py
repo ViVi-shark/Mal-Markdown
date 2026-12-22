@@ -24,8 +24,7 @@ class CommonMarkOutput:
     def document_title(cls, document: Document) -> str | None:
         return document_title(document, cls.extra_text)
 
-    @staticmethod
-    def raw_html(node: HtmlBlock | HtmlInline) -> str:
+    def raw_html(self, node: HtmlBlock | HtmlInline) -> str:
         return escaped(node.text) if node.tagfilter else node.text
 
     def task_marker(self, item: ListItem) -> str:

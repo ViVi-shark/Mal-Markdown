@@ -2,7 +2,7 @@
 from ...gfm_on_github.emoji import EmojiRule
 from ...gfm_on_github.inlines import FootnoteRule, InlineMathRule
 from ...spec import MarkdownSpec, features_for, normalize_spec
-from ..._syntax import FragmentKey
+from ..._syntax import Fragment, FragmentKey
 from ...context import ParseContext, check_line_numbers, resolve_context
 from ....nodes.base import require_string
 from ....nodes import InlineNode
@@ -18,6 +18,7 @@ from .line_break import LineBreakRule
 from .scanner import InlineScanner
 from .state import InlineState
 from .text import EntityRule, EscapeRule, TextRule
+from .vfm import AttributeRule, RubyRule
 
 
 class InlineParser:
@@ -56,6 +57,9 @@ class InlineParser:
             LineBreakRule(), EscapeRule(), EntityRule(), CodeSpanRule(),
             AutolinkRule(), HtmlInlineRule(), EmphasisRule(), BracketRule(),
         ))
+        if features.vfm_rules:
+            rules.extend((AttributeRule(), RubyRule()))
+            stops += '{'
         if features.extended_autolinks or features.strikethrough or stops:
             rules.append(TextRule(plain_pattern(stops)))
         else:
@@ -87,13 +91,22 @@ class InlineParser:
         source = source.replace('\r\n', '\n').replace('\r', '\n').replace('\x00', '\ufffd')
         if line is not None:
             line += source.count('\n', 0, len(source) - len(source.lstrip(' \t\n')))
-        state = InlineState(InlineScanner(source.strip(' \t\n'), line=line))
+        syntax = None
         if context._syntax is not None and key is not None:
             fragments = context._syntax.fragments
             if context._syntax.window is None:
-                state.syntax = fragments.pop(key)
+                syntax = fragments.pop(key)
             else:
-                state.syntax = fragments.pop(key, None)
+                syntax = fragments.pop(key, None)
+        return self._scan(source.strip(' \t\n'), context, line, syntax,
+                          allow_ruby=not isinstance(key, tuple))
+
+    def _scan(self, source: str, context: ParseContext, line: int | None,
+              syntax: Fragment | None, *, allow_ruby: bool = True) -> tuple[InlineNode, ...]:
+        state = InlineState(InlineScanner(source, line=line), syntax=syntax,
+                            allow_ruby=allow_ruby)
+        if context.spec == MarkdownSpec.VFM:
+            state.nested_parse = self._scan
         rules = self._profile_rules.get(context.spec, self._rules)
         try:
             while not state.scanner.done:

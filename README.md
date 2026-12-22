@@ -57,7 +57,7 @@ CommonMark・GFM・GFM on GitHub の完全な文書にはタイトルが必要�
 | `commonmark`（既定） | [CommonMark 0.31.2](https://spec.commonmark.org/0.31.2/) |
 | `gfm` | [GFM 0.29-gfm](https://github.github.com/gfm/) の形式仕様。表、タスクリスト、打ち消し線、拡張自動リンク、HTML タグフィルターを含む |
 | `gfm-on-github` | GFM に [YAML フロントマター](docs/gfm-on-github.md#yaml-フロントマター)、脚注、注意・補足ブロック、インライン数式、ブロック数式、絵文字ショートコードを追加 |
-| `vfm` | [VFM 2.7.2](docs/vfm.md)（開発中）。基礎記法、表、タスクリスト、打ち消し線、拡張自動リンク、YAML フロントマター・文書設定に対応 |
+| `vfm` | [VFM 2.7.2](docs/vfm.md)（開発中）。基礎記法、表、タスクリスト、打ち消し線、拡張自動リンク、YAML フロントマター・文書設定、ルビ、属性、見出し ID、セクションに対応 |
 
 パースとレンダリングの仕様は独立しています。`parse_ast` の `spec` は入力の仕様、`render_html` の `spec` は出力の仕様です。
 Markdown 文字列から直接 HTML を生成する `render` では、`parse_spec` が入力、`spec` が出力です。

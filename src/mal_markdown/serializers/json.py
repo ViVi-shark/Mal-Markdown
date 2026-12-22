@@ -6,11 +6,11 @@ from collections.abc import Iterator, Mapping
 
 from ..nodes.front_matter import YamlValue
 from ..nodes import (
-    Alert, Emoji, FootnoteDefinition, FootnoteReference, InlineMath, MathBlock,
+    Alert, Emoji, FootnoteDefinition, FootnoteReference, InlineMath, MathBlock, Ruby,
     BlockQuote, CodeBlock, CodeSpan, Document, Emphasis, HardBreak, Heading, LinkDefinition,
     HtmlBlock, HtmlInline, Image, Link, ListBlock, ListItem, Node, Paragraph, Section,
     SoftBreak, Strikethrough, StrongEmphasis, Table, TableCell, TableRow, Text, ThematicBreak,
-    VfmFrontMatter,
+    VfmYamlFrontMatter, Ruby,
 )
 
 JsonValue: TypeAlias = 'str | int | float | bool | None | list[JsonValue] | dict[str, JsonValue]'
@@ -59,7 +59,7 @@ class JsonSerializer:
                                   'data': _metadata(metadata.data)}
             if metadata.line is not None:
                 fields['line'] = metadata.line
-            if isinstance(metadata, VfmFrontMatter):
+            if isinstance(metadata, VfmYamlFrontMatter):
                 fields['non_finite'] = dict(metadata.non_finite)
             root['front_matter'] = fields
         stack: list[tuple[Iterator[Node], list[JsonValue]]] = []
@@ -88,7 +88,7 @@ class JsonSerializer:
             elif isinstance(node, (Heading, ListBlock, Link, Image, Paragraph,
                                    BlockQuote, ListItem, Emphasis, StrongEmphasis,
                                    Strikethrough, Table, TableRow, TableCell,
-                                   Alert, FootnoteDefinition)):
+                                   Alert, FootnoteDefinition, Ruby)):
                 nested: list[JsonValue] = []
                 result['contents'] = nested
                 stack.append((iter(node.contents), nested))
@@ -131,12 +131,20 @@ class JsonSerializer:
             HtmlBlock, CodeBlock, Heading, ListBlock, Link, Image, LinkDefinition,
             Paragraph, BlockQuote, ListItem, Emphasis, StrongEmphasis, Section,
             Strikethrough, Table, TableRow, TableCell,
-            Alert, Emoji, FootnoteDefinition, FootnoteReference, InlineMath, MathBlock,
+            Alert, Emoji, FootnoteDefinition, FootnoteReference, InlineMath, MathBlock, Ruby,
         ) or node.type is None:
             raise TypeError(f'unsupported AST node: {type(node).__name__}')
         result: JsonObject = {'type': node.type}
         if node.line is not None:
             result['line'] = node.line
+        for name in ('attributes', 'heading_attributes'):
+            if (attributes := getattr(node, name, None)):
+                result[name] = dict(attributes)
+        if isinstance(node, Heading) and node.standalone:
+            result['standalone'] = True
+        if isinstance(node, Ruby):
+            result['reading'] = node.reading
+            return result
         if isinstance(node, LinkDefinition):
             result['label'] = node.label
             result['destination'] = node.destination

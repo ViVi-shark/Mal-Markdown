@@ -21,8 +21,7 @@ class GfmOutput(CommonMarkOutput):
             return node.contents
         return CommonMarkOutput.extra_text(node)
 
-    @staticmethod
-    def raw_html(node: HtmlBlock | HtmlInline) -> str:
+    def raw_html(self, node: HtmlBlock | HtmlInline) -> str:
         # Also filter raw HTML from manually constructed and CommonMark ASTs.
         return filter_html(node.text)
 

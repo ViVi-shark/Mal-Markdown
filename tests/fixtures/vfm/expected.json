@@ -879,6 +879,190 @@
           "disableFormatHtml": true
         }
       }
+    },
+    {
+      "id": "phase3-heading-explicit-collision",
+      "html": "<section class=\"level1\"><h1 id=\"a\">A</h1></section>\n<section class=\"level1\"><h1 id=\"a-1\">A</h1></section>\n<section class=\"level1\"><h1 id=\"a-1-1\">A-1</h1></section>\n<section class=\"level1\"><h1 id=\"a-2\">X</h1></section>\n<section class=\"level1\"><h1 id=\"a-3\">X</h1></section>\n<section class=\"level1\"><h1 id=\"Case\">Hi</h1></section>",
+      "metadata": {
+        "title": "A"
+      }
+    },
+    {
+      "id": "phase3-heading-unicode",
+      "html": "<section class=\"level1\"><h1 id=\"a--b--á-中文-foobar-a_b-ab\">a &#x26; b 🎉 Á 中文 foo.bar a_b A/B</h1></section>\n<section class=\"level1\"><h1 id=\"字\"><ruby>字<rt>じ</rt></ruby></h1></section>\n<section class=\"level1\"><h1 id=\"alt\"><img src=\"img\" alt=\"alt\"></h1></section>",
+      "metadata": {
+        "title": "a & b 🎉 Á 中文 foo.bar a_b A/B"
+      }
+    },
+    {
+      "id": "phase3-heading-standalone-root",
+      "html": "<h1 id=\"a\">A</h1>\n<p>text</p>\n<section class=\"level2\"><h2 id=\"b\">B</h2></section>\n<h1 id=\"c\">C</h1>\n<p>Last</p>",
+      "metadata": {
+        "title": "A"
+      }
+    },
+    {
+      "id": "phase3-unmatched-close",
+      "html": "<section class=\"level2\"><h2 id=\"\"></h2><p>Outside</p></section>",
+      "metadata": {}
+    },
+    {
+      "id": "phase3-raw-boundary",
+      "html": "<section class=\"level1\"><h1 id=\"a\">A</h1><div><section class=\"level2\"><h2 id=\"b\">B</h2></section></div><p>C</p></section>",
+      "metadata": {
+        "title": "A"
+      }
+    },
+    {
+      "id": "phase3-list-section",
+      "html": "<ul>\n<li>\n<section class=\"level1\"><h1 id=\"a\">A</h1><section class=\"level2\"><h2 id=\"b\">B</h2><p>text</p></section></section>\n</li>\n</ul>",
+      "metadata": {
+        "title": "A"
+      }
+    },
+    {
+      "id": "phase3-heading-hidden",
+      "html": "<section class=\"level1\"><h1 hidden id=\"a\">A</h1></section>\n<section class=\"level1\"><h1 id=\"B\" class=\"x y\">A</h1></section>",
+      "metadata": {
+        "title": "A"
+      }
+    },
+    {
+      "id": "phase3-heading-adjacent",
+      "html": "<section class=\"level1\"><h1 id=\"a\" class=\"x\">A</h1></section>\n<section class=\"level1\"><h1 id=\"foo\">{#foo}</h1></section>",
+      "metadata": {
+        "title": "A"
+      }
+    },
+    {
+      "id": "phase3-inline-forms",
+      "html": "<p><em class=\"foo\">em</em> <strong id=\"ab\">str</strong> <del class=\"a\">del</del> <code class=\"y\">x</code> <a href=\"abc\" class=\"a\" title=\"x y\">x</a> <img src=\"b\" alt=\"a\" width=\"1\"></p>",
+      "metadata": {}
+    },
+    {
+      "id": "phase3-reference-attribute",
+      "html": "<p><a href=\"/x\" class=\"a\">a</a> <a href=\"https://example.org\" class=\"a\">https://example.org</a></p>",
+      "metadata": {}
+    },
+    {
+      "id": "phase3-fenced-attribute",
+      "html": "<pre class=\"language-js\"><code class=\"language-js a\" id=\"x\">hello</code></pre>",
+      "metadata": {}
+    },
+    {
+      "id": "phase3-ruby-nested",
+      "html": "<p><ruby><em>em</em><rt>**rt**</rt></ruby> <ruby>a|b<rt>c</rt></ruby> <ruby>a<rt>} {|b</rt></ruby></p>",
+      "metadata": {}
+    },
+    {
+      "id": "phase3-safety-opt-in",
+      "html": "<!doctype html>\n<html style=\"color:red\" onload=\"foo()\">\n<head>\n<meta charset=\"utf-8\">\n<base href=\"javascript:foo()\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta http-equiv=\"refresh\" content=\"0;url=x\">\n\n<link rel=\"import\" href=\"x.html\">\n\n<script src=\"a.js\" defer></script>\n<script type=\"module\" src=\"b.js\"></script>\n</head>\n<body onclick=\"foo()\">\n<script>foo()</script>\n</body>\n</html>\n",
+      "metadata": {
+        "html": [
+          {
+            "name": "style",
+            "value": "color:red"
+          },
+          {
+            "name": "onload",
+            "value": "foo()"
+          }
+        ],
+        "body": [
+          {
+            "name": "onclick",
+            "value": "foo()"
+          }
+        ],
+        "base": [
+          {
+            "name": "href",
+            "value": "javascript:foo()"
+          }
+        ],
+        "meta": [
+          [
+            {
+              "name": "http-equiv",
+              "value": "refresh"
+            },
+            {
+              "name": "content",
+              "value": "0;url=x"
+            }
+          ]
+        ],
+        "link": [
+          [
+            {
+              "name": "rel",
+              "value": "import"
+            },
+            {
+              "name": "href",
+              "value": "x.html"
+            }
+          ]
+        ],
+        "script": [
+          [
+            {
+              "name": "src",
+              "value": "a.js"
+            },
+            {
+              "name": "defer",
+              "value": "true"
+            }
+          ],
+          [
+            {
+              "name": "type",
+              "value": "module"
+            },
+            {
+              "name": "src",
+              "value": "b.js"
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "id": "phase3-yaml-binary",
+      "html": "<!doctype html>\n<html>\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"x\" content=\"5\">\n</head>\n<body>\n<p>Body</p>\n</body>\n</html>\n",
+      "metadata": {
+        "meta": [
+          [
+            {
+              "name": "name",
+              "value": "x"
+            },
+            {
+              "name": "content",
+              "value": "5"
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "id": "phase3-yaml-bigint",
+      "html": "<!doctype html>\n<html>\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"x\" content=\"9007199254740992\">\n</head>\n<body>\n<p>Body</p>\n</body>\n</html>\n",
+      "metadata": {
+        "meta": [
+          [
+            {
+              "name": "name",
+              "value": "x"
+            },
+            {
+              "name": "content",
+              "value": "9007199254740992"
+            }
+          ]
+        ]
+      }
     }
   ]
 }

@@ -1,5 +1,8 @@
 """Per-inline mutable state; semantic nodes become immutable on reduction."""
+from collections.abc import Callable
 from dataclasses import dataclass, field, replace
+
+from ...context import ParseContext
 
 from ..._syntax import Fragment
 from ....nodes import InlineNode, Link, Text
@@ -16,6 +19,9 @@ class InlineState:
     delimiters: DelimiterStack = field(default_factory=DelimiterStack)
     brackets: BracketStack = field(default_factory=BracketStack)
     syntax: Fragment | None = None
+    nested_parse: Callable[[str, ParseContext, int | None, Fragment | None],
+                           tuple[InlineNode, ...]] | None = None
+    allow_ruby: bool = True
     _text: list[str] = field(default_factory=list, repr=False)
     _text_line: int | None = field(default=None, init=False, repr=False)
 

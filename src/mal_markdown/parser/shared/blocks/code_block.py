@@ -5,6 +5,7 @@ from dataclasses import dataclass, field
 
 from ..common.escapes import decode_escapes_and_entities
 from ...context import ParseContext
+from ...vfm.attributes import suffix_attributes
 from ...spec import features_for
 from ....nodes import CodeBlock, MathBlock, SourceSpan
 from ...source import LineScanner
@@ -20,6 +21,7 @@ class FencedFrame(Frame):
     length: int = 0
     indent: int = 0
     info: str | None = None
+    attributes: dict[str, str] = field(default_factory=dict)
 
 
 def _is_math(frame: FencedFrame, context: ParseContext) -> bool:
@@ -42,10 +44,17 @@ class FencedCodeRule:
         if match is None:
             return False
         info = match[2].strip(" \t")
+        original_info = info
+        attrs: dict[str, str] = {}
+        attr_start = None
+        if features_for(context.spec).vfm_rules and (suffix := suffix_attributes(info)):
+            prefix, properties, offset = suffix
+            if prefix and prefix[-1:] != "{" and offset > len(info.split()[0]):
+                info, attrs, attr_start = prefix, dict(properties), offset
         frame = FencedFrame(
             line.line.start, line.line.start, marker=match[1][0],
             length=len(match[1]), indent=line.indent,
-            info=decode_escapes_and_entities(info) if info else None,
+            info=decode_escapes_and_entities(info) if info else None, attributes=attrs,
         )
         if (syntax := context._syntax) is not None:
             start = syntax.content_start(line)
@@ -53,7 +62,10 @@ class FencedCodeRule:
             syntax.marker(kind, start, start + frame.length)
             if info:
                 end = start + len(line.content.rstrip(' \t'))
-                syntax.content('code.info', end - len(info), end)
+                begin = end - len(original_info)
+                syntax.content('code.info', begin, begin + len(info))
+                if attr_start is not None:
+                    syntax.marker('attribute', begin + attr_start, end)
         state.begin(self, frame, context)
         state.consume()
         return True
@@ -84,6 +96,7 @@ class FencedCodeRule:
             return
         state.blocks.append(CodeBlock(
             text="".join(frame.lines), info=frame.info, source=frame.span,
+            attributes=frame.attributes,
         ))
 
 

@@ -36,6 +36,7 @@ assert render("前半\n後半", full_document=False) == "<p>前半<wbr>後半</p
 | `line_numbers` | `--line-numbers` | `False` | 対応する要素に `data-source-line` を追加 |
 | `allow_raw_html` | `--allow-raw-html` | `False` | 元の Markdown に含まれる生 HTML を有効化 |
 | `math_renderer` | Python のみ | `code_math` | GFM on GitHub の数式を HTML に変換する関数 |
+| `vfm_safety_options` | VFM 専用の安全解除フラグ | `None` | [VfmSafetyOptions](vfm.md#mal-markdown-固有の安全オプション)。信頼済み入力限定 |
 | `vfm_options` | VFM 専用フラグ | `None` | [VfmOptions](vfm.md#文書設定) による VFM の出力オプション |
 | `pretty` | `--pretty` | `False` | 改行と2スペース単位のインデントで整形 |
 
@@ -78,7 +79,7 @@ assert html == "".join(renderer.iter_html(doc, full_document=True))
 | `"commonmark"` | 基本のブロック、インライン、文書セクション |
 | `"gfm"` | CommonMark に加え、表、打ち消し線、タスクリスト、拡張自動リンク、HTML タグフィルター |
 | `"gfm-on-github"` | GFM に加え、YAML フロントマター、脚注、注意・補足ブロック、インライン数式、ブロック数式、絵文字 |
-| `"vfm"` | [VFM](vfm.md)（開発中）。表、タスク、打ち消し線、改行、YAML フロントマター・文書設定。 |
+| `"vfm"` | [VFM](vfm.md)（開発中）。表、タスク、打ち消し線、改行、YAML フロントマター・文書設定、ルビ、属性、見出し ID、セクション。 |
 
 出力仕様には `RenderSpec.COMMONMARK`、`RenderSpec.GFM`、`RenderSpec.GFM_ON_GITHUB`、`RenderSpec.VFM` も使えます。
 入力仕様は出力仕様から自動選択しません。Markdown を渡すときは `parse_spec` と `spec` を個別に選びます。

@@ -1,8 +1,10 @@
 """Semantic inline nodes for CommonMark 0.31.2."""
 
-from dataclasses import dataclass
+from collections.abc import Mapping
+from dataclasses import dataclass, field
 from typing import ClassVar
 
+from .attributes import freeze_attributes
 from .base import InlineNode, Node, children_tuple, require_optional_string, require_string
 
 
@@ -23,6 +25,11 @@ class Text(_TextInline):
 @dataclass(frozen=True, slots=True)
 class CodeSpan(_TextInline):
     type: ClassVar[str] = "code_span"
+    attributes: Mapping[str, str] = field(default_factory=dict, hash=False, kw_only=True)
+
+    def __post_init__(self) -> None:
+        _TextInline.__post_init__(self)
+        freeze_attributes(self)
 
 
 @dataclass(frozen=True, slots=True)
@@ -39,10 +46,12 @@ class HtmlInline(_TextInline):
 @dataclass(frozen=True, slots=True)
 class _InlineContainer(InlineNode):
     contents: tuple[InlineNode, ...] = ()
+    attributes: Mapping[str, str] = field(default_factory=dict, hash=False, kw_only=True)
 
     def __post_init__(self) -> None:
         Node.__post_init__(self)
         object.__setattr__(self, "contents", children_tuple(self.contents, InlineNode))
+        freeze_attributes(self)
 
 
 @dataclass(frozen=True, slots=True)
@@ -88,3 +97,17 @@ class HardBreak(InlineNode):
 @dataclass(frozen=True, slots=True)
 class SoftBreak(InlineNode):
     type: ClassVar[str] = "soft_break"
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class Ruby(InlineNode):
+    """VFM ruby: parsed base text and a literal reading."""
+
+    type: ClassVar[str] = 'ruby'
+    contents: tuple[InlineNode, ...]
+    reading: str
+
+    def __post_init__(self) -> None:
+        Node.__post_init__(self)
+        object.__setattr__(self, 'contents', children_tuple(self.contents, InlineNode))
+        require_string(self.reading, 'reading')

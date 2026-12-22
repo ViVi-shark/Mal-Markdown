@@ -16,9 +16,9 @@ Python のクラスは `mal_markdown.nodes` からインポートできます。
 
 | Python | JSON の `type` | 必須フィールド（`type` 以外） | 任意フィールド（`line` 以外） |
 |---|---|---|---|
-| `Document` | `root` | contents: block[] | front_matter: yaml_front_matter または vfm_front_matter, footnotes: footnote_definition[], link_definitions: link_definition[] |
-| `YamlFrontMatter` | `yaml_front_matter` | text: str, data: object | — |
-| `VfmFrontMatter` | `vfm_front_matter` | text: str, data: JSON 値, non_finite: object | — |
+| `Document` | `root` | contents: block[] | front_matter: github_yaml_front_matter または vfm_yaml_front_matter, footnotes: footnote_definition[], link_definitions: link_definition[] |
+| `GitHubYamlFrontMatter` | `github_yaml_front_matter` | text: str, data: object | — |
+| `VfmYamlFrontMatter` | `vfm_yaml_front_matter` | text: str, data: JSON 値, non_finite: object | — |
 | `LinkDefinition` | `link_definition` | label: str, destination: str | title: str |
 | `FootnoteDefinition` | `footnote_definition` | label: str, contents: block[] | — |
 
@@ -27,13 +27,13 @@ Python のクラスは `mal_markdown.nodes` からインポートできます。
 | Python | JSON の `type` | 必須フィールド（`type` 以外） | 任意フィールド（`line` 以外） |
 |---|---|---|---|
 | `Paragraph` | `paragraph` | contents: inline[] | — |
-| `Heading` | `heading` | level: int (1–6), contents: inline[] | — |
+| `Heading` | `heading` | level: int (1–6), contents: inline[] | attributes: object, standalone: bool |
 | `ThematicBreak` | `thematic_break` | — | — |
 | `BlockQuote` | `block_quote` | contents: block[] | — |
 | `ListBlock` | `list` | ordered: bool, tight: bool, contents: list_item[] | start: int（順序付きの場合のみ必須） |
 | `CodeBlock` | `code_block` | text: str | info: str |
 | `HtmlBlock` | `html_block` | text: str | tagfilter: true |
-| `Section` | `section` | level: int (1–6), heading: inline[], contents: block[] | — |
+| `Section` | `section` | level: int (1–6), heading: inline[], contents: block[] | heading_attributes: object |
 | `Table` | `table` | alignments: string[], contents: table_row[] | — |
 | `Alert` | `alert` | kind: note / tip / important / warning / caution, contents: block[] | — |
 | `MathBlock` | `math_block` | text: str | — |
@@ -43,6 +43,7 @@ Python のクラスは `mal_markdown.nodes` からインポートできます。
 | Python | JSON の `type` | 必須フィールド（`type` 以外） | 任意フィールド（`line` 以外） |
 |---|---|---|---|
 | `Text` | `text` | text: str | — |
+| `Ruby` | `ruby` | contents: inline[], reading: str | — |
 | `Emphasis` | `emphasis` | contents: inline[] | — |
 | `StrongEmphasis` | `strong_emphasis` | contents: inline[] | — |
 | `CodeSpan` | `code_span` | text: str | — |
@@ -86,7 +87,7 @@ assert serializer.to_json(doc) == parse_json(source, line_numbers=True)
 
 [YAML フロントマター](gfm-on-github.md#yaml-フロントマター) はルートの `front_matter` に入ります。存在しない場合は Python では `None`、JSON では省略します。
 `data` 内の読み取り専用マッピングとタプルは、JSON ではオブジェクトと配列になります。YAML の null は JSON の null として残ります。
-[VFM フロントマター](vfm.md#phase-2-yaml-フロントマター) は独立した `vfm_front_matter` 型です。配列・スカラー・null のルートも `data` に保持します。
+[VFM フロントマター](vfm.md#phase-2-yaml-フロントマター) は独立した `vfm_yaml_front_matter` 型です。配列・スカラー・null のルートも `data` に保持します。
 非有限数は `data` の該当箇所を null にし、`non_finite` に JSON Pointer と `Infinity`、`-Infinity`、`NaN` の対応を保持します。
 例えば `a: [.inf, null]` なら `data: {"a":[null,null]}`、`non_finite: {"/a/0":"Infinity"}` です。
 
@@ -163,3 +164,21 @@ Markdown と AST の文字列属性は Unicode スカラー値だけを受け付
 入力の正規化は [パーサー](parse.md) を参照してください。
 
 JSON は生 HTML とリンク先をデータとして保持します。HTML への挿入や外部アクセスの前に、利用側で [安全性](../SECURITY.md) を確認してください。
+
+
+### Phase 3 の変更
+
+Python のフロントマター型を対称な名前に統一します。
+`YamlFrontMatter` → `GitHubYamlFrontMatter`、`VfmFrontMatter` → `VfmYamlFrontMatter`。
+旧 Python import は別名として維持しますが、**JSON の type は
+`github_yaml_front_matter` と `vfm_yaml_front_matter` に変更**します。
+既存 JSON を処理するコードは discriminator を更新してください。
+
+VFM が生成した属性は Heading、CodeBlock、CodeSpan、Emphasis、StrongEmphasis、
+Strikethrough、Link、Image の任意の `attributes: object<string, string>` に保持します。
+Section の見出しには任意の `heading_attributes` を用います。
+空の場合は省略します。Heading の `standalone` は true のときのみ出力します。
+Section の直下には standalone な Heading を置けます。
+VFM のリスト項目内の Section は見出し属性を持ちます。
+Ruby は `{ "type": "ruby", "contents": [...], "reading": "..." }` で、
+親文字のインラインノード列と読みの文字列を分けます。

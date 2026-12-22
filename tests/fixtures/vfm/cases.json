@@ -719,5 +719,101 @@
       "partial": false,
       "disableFormatHtml": false
     }
+  },
+  {
+    "id": "phase3-heading-explicit-collision",
+    "group": "section",
+    "markdown": "# A\n# A\n# A-1\n# X {#a}\n# X {#a}\n# Hi {#Case}",
+    "options": {}
+  },
+  {
+    "id": "phase3-heading-unicode",
+    "group": "section",
+    "markdown": "# a & b 🎉 Á 中文 foo.bar a_b A/B\n# {字|じ}\n# ![alt](img)",
+    "options": {}
+  },
+  {
+    "id": "phase3-heading-standalone-root",
+    "group": "section",
+    "markdown": "# A ##\n\ntext\n\n## B\n\n# C #\n\nLast",
+    "options": {}
+  },
+  {
+    "id": "phase3-unmatched-close",
+    "group": "section",
+    "markdown": "##\n\nOutside",
+    "options": {}
+  },
+  {
+    "id": "phase3-raw-boundary",
+    "group": "section",
+    "markdown": "# A\n\n<div>\n\n## B\n\n</div>\n\nC",
+    "options": {}
+  },
+  {
+    "id": "phase3-list-section",
+    "group": "section",
+    "markdown": "- # A\n\n  ## B\n\n  text",
+    "options": {}
+  },
+  {
+    "id": "phase3-heading-hidden",
+    "group": "attribute",
+    "markdown": "# A {hidden}\n\n# A {id=foo #B .x .x class=y}",
+    "options": {}
+  },
+  {
+    "id": "phase3-heading-adjacent",
+    "group": "attribute",
+    "markdown": "# A{#a .x}\n\n# {#foo}",
+    "options": {}
+  },
+  {
+    "id": "phase3-inline-forms",
+    "group": "attribute",
+    "markdown": "*em*{.foo} **str**{#ab} ~~del~~{.a} `x`{.y} [x](abc){.a title=\"x y\"} ![a](b){width=1}",
+    "options": {}
+  },
+  {
+    "id": "phase3-reference-attribute",
+    "group": "attribute",
+    "markdown": "[a][k]{.a} <https://example.org>{.a}\n\n[k]: /x",
+    "options": {}
+  },
+  {
+    "id": "phase3-fenced-attribute",
+    "group": "attribute",
+    "markdown": "~~~js {.a #x}\nhello\n~~~",
+    "options": {}
+  },
+  {
+    "id": "phase3-ruby-nested",
+    "group": "ruby",
+    "markdown": "{*em*|**rt**} {a\\|b|c} {a|} {|b}",
+    "options": {}
+  },
+  {
+    "id": "phase3-safety-opt-in",
+    "group": "html",
+    "markdown": "---\nhtml: {style: \"color:red\", onload: \"foo()\"}\nbody: {onclick: \"foo()\"}\nbase: {href: \"javascript:foo()\"}\nmeta: [{http-equiv: refresh, content: \"0;url=x\"}]\nlink: [{rel: import, href: x.html}]\nscript: [{src: a.js, defer: true}, {type: module, src: b.js}]\n---\n<script>foo()</script>",
+    "options": {
+      "partial": false
+    }
+  },
+  {
+    "id": "phase3-yaml-binary",
+    "group": "metadata",
+    "markdown": "---\nx: 0b101\n---\nBody",
+    "options": {
+      "partial": false
+    }
+  },
+  {
+    "id": "phase3-yaml-bigint",
+    "group": "metadata",
+    "markdown": "---\nx: 9007199254740993\n---\nBody",
+    "options": {
+      "partial": false
+    }
   }
 ]

@@ -1,7 +1,7 @@
 {
   "type": "root",
   "front_matter": {
-    "type": "vfm_front_matter",
+    "type": "vfm_yaml_front_matter",
     "text": "value: [42, null, .inf, -.inf, .nan]\n",
     "data": {
       "value": [
@@ -28,7 +28,10 @@
           "text": "VFM"
         }
       ],
-      "contents": []
+      "contents": [],
+      "heading_attributes": {
+        "id": "vfm"
+      }
     }
   ]
 }

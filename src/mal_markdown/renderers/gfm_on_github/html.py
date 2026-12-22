@@ -4,7 +4,7 @@ from collections.abc import Mapping
 from ...nodes.front_matter import YamlValue
 from ...nodes import (
     Alert, Document, Emoji, FootnoteDefinition, FootnoteReference, InlineMath, InlineNode,
-    Link, MathBlock, Node, YamlFrontMatter,
+    Link, MathBlock, Node, GitHubYamlFrontMatter,
 )
 from ...nodes.base import require_string
 from ..commonmark.html import Parts
@@ -24,7 +24,7 @@ class GitHubOutput(GfmOutput):
     capabilities = Capabilities(
         containers=GfmOutput.capabilities.containers + (Alert, FootnoteDefinition),
         leaves=GfmOutput.capabilities.leaves + (
-            Emoji, FootnoteReference, InlineMath, MathBlock, YamlFrontMatter,
+            Emoji, FootnoteReference, InlineMath, MathBlock, GitHubYamlFrontMatter,
         ),
         tasks=True,
     )
@@ -94,7 +94,7 @@ class GitHubOutput(GfmOutput):
 
     def body(self, document: Document, depth: int) -> Parts:
         metadata = document.front_matter
-        if isinstance(metadata, YamlFrontMatter) and metadata.data:
+        if isinstance(metadata, GitHubYamlFrontMatter) and metadata.data:
             yield self.indent(depth)
             yield from self.metadata(metadata.data, depth, self.location(metadata))
             yield self.nl

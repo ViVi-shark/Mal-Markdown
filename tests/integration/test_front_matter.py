@@ -10,7 +10,7 @@ from mal_markdown import (
     Document, HighlightSession, JsonSerializer, MarkdownParser, UnsupportedNodeError,
     analyze, dump_json, highlight, parse, parse_ast, parse_blocks, parse_json, render, render_html,
 )
-from mal_markdown.nodes import SourceSpan, YamlFrontMatter
+from mal_markdown.nodes import SourceSpan, GitHubYamlFrontMatter
 from tests.integration.test_cli import invoke_raw
 
 SPEC = 'gfm-on-github'
@@ -101,7 +101,7 @@ class FrontMatterTests(unittest.TestCase):
 
     def test_manual_metadata_validation(self):
         original = {'x': [{'key': True}]}
-        node = YamlFrontMatter('x: [{key: true}]\n', original)
+        node = GitHubYamlFrontMatter('x: [{key: true}]\n', original)
         original['x'].clear()
         self.assertTrue(node.data['x'][0]['key'])
         with self.assertRaises(TypeError):
@@ -109,9 +109,9 @@ class FrontMatterTests(unittest.TestCase):
         with self.assertRaises(TypeError):
             Document(front_matter={})
         with self.assertRaises(TypeError):
-            YamlFrontMatter('', {'bad': object()})
+            GitHubYamlFrontMatter('', {'bad': object()})
         with self.assertRaises(ValueError):
-            YamlFrontMatter('', {'large': ['a' * 1000] * 1000})
+            GitHubYamlFrontMatter('', {'large': ['a' * 1000] * 1000})
 
     def test_html_and_cli(self):
         expected = ('<table><tbody><tr><th>title</th><td>Blogging Like a Boss</td></tr>'

@@ -162,7 +162,7 @@ def resolve_table(raw: RawTable, inlines: _InlineParser, context: ParseContext) 
         line = None if raw.line is None else raw.line + index + int(index > 0)
         cells = []
         for column, cell in enumerate(row):
-            key = (raw.source.start, index, column) if context._syntax is not None else None
+            key = (raw.source.start, index, column)
             contents = inlines._parse_fragment(cell, context, line, key) if cell else ()
             cells.append(TableCell(contents, line=line))
         rows.append(TableRow(tuple(cells), line=line))
